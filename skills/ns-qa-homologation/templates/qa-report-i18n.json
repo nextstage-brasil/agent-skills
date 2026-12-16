@@ -1,0 +1,962 @@
+{
+  "i18n_version": 1,
+  "languages": [
+    "en",
+    "pt-BR"
+  ],
+  "description": "Report labels per language (scripts/qa_i18n.py). One row per key; every language column required (test_qa_report). {name} = value filled by the renderer.",
+  "labels": {
+    "decimal_separator": {
+      "en": ".",
+      "pt-BR": ","
+    },
+    "title": {
+      "en": "Homologation report",
+      "pt-BR": "Relatório de homologação"
+    },
+    "s1": {
+      "en": "Summary",
+      "pt-BR": "Resumo"
+    },
+    "s2": {
+      "en": "Failures and blockers ({count})",
+      "pt-BR": "Falhas e bloqueios ({count})"
+    },
+    "s3": {
+      "en": "Acceptance criteria ({total} · {proven} proven)",
+      "pt-BR": "Critérios de aceite ({total} · {proven} comprovados)"
+    },
+    "s3_plan": {
+      "en": "Acceptance criteria ({total})",
+      "pt-BR": "Critérios de aceite ({total})"
+    },
+    "s4": {
+      "en": "What was tested ({count} scenarios)",
+      "pt-BR": "O que foi testado ({count} cenários)"
+    },
+    "s4_plan": {
+      "en": "Test plan ({count} scenarios)",
+      "pt-BR": "Plano de testes ({count} cenários)"
+    },
+    "s5": {
+      "en": "Evidence ({count} screenshots)",
+      "pt-BR": "Evidências ({count} screenshots)"
+    },
+    "s6": {
+      "en": "Affected screens and APIs ({count})",
+      "pt-BR": "Telas e APIs afetadas ({count})"
+    },
+    "s7": {
+      "en": "Technical details (for developers)",
+      "pt-BR": "Detalhes técnicos (para devs)"
+    },
+    "s8": {
+      "en": "Test completeness and next steps",
+      "pt-BR": "Completude dos testes e próximos passos"
+    },
+    "verdict_homologated": {
+      "en": "Homologated",
+      "pt-BR": "Homologado"
+    },
+    "verdict_with_reservations": {
+      "en": "Homologated with reservations",
+      "pt-BR": "Homologado com ressalvas"
+    },
+    "verdict_not_homologated": {
+      "en": "Not homologated",
+      "pt-BR": "Não homologado"
+    },
+    "verdict_blocked": {
+      "en": "Blocked",
+      "pt-BR": "Bloqueado"
+    },
+    "verdict_not_computed": {
+      "en": "Not computed (plan only)",
+      "pt-BR": "Não calculado (só plano)"
+    },
+    "meaning_homologated": {
+      "en": "every acceptance criterion was proven in the test environment",
+      "pt-BR": "todos os critérios de aceite foram comprovados no ambiente de teste"
+    },
+    "meaning_with_reservations": {
+      "en": "it works, but some items need attention (listed below)",
+      "pt-BR": "funciona, mas alguns itens precisam de atenção (listados abaixo)"
+    },
+    "meaning_not_homologated": {
+      "en": "at least one acceptance criterion failed",
+      "pt-BR": "pelo menos um critério de aceite falhou"
+    },
+    "meaning_blocked": {
+      "en": "the test run could not reach a conclusion about the delivery (environment or input problem)",
+      "pt-BR": "a execução não conseguiu concluir nada sobre a entrega (problema de ambiente ou de entrada)"
+    },
+    "summary_verdict": {
+      "en": "**{label}** — {meaning}",
+      "pt-BR": "**{label}** — {meaning}"
+    },
+    "summary_confidence": {
+      "en": "**Confidence:** {value}% — how strongly the test results support this outcome",
+      "pt-BR": "**Confiança:** {value}% — quanto os resultados dos testes sustentam este resultado"
+    },
+    "summary_completeness": {
+      "en": "**Test completeness:** {score}/10 (minimum {minimum}) — how well this delivery was tested, not the product quality",
+      "pt-BR": "**Completude dos testes:** {score}/10 (mínimo {minimum}) — quão bem esta entrega foi testada, não a qualidade do produto"
+    },
+    "summary_loop": {
+      "en": "**Judge loop:** {state} · complement rounds: {rounds}",
+      "pt-BR": "**Laço do juiz:** {state} · rodadas de complemento: {rounds}"
+    },
+    "summary_below_min": {
+      "en": "**Below the minimum score:** published on explicit human decision",
+      "pt-BR": "**Abaixo da nota mínima:** publicado por decisão humana explícita"
+    },
+    "summary_e2e": {
+      "en": "**E2E automation:** {value}",
+      "pt-BR": "**Automação E2E:** {value}"
+    },
+    "summary_partial": {
+      "en": "**Reservation — evidence upload partial:** not uploaded, kept locally in {folder}: {files}",
+      "pt-BR": "**Ressalva — envio de evidências parcial:** não enviados, mantidos localmente em {folder}: {files}"
+    },
+    "summary_withheld": {
+      "en": "**Screenshots withheld ({count}):** personal data not masked, kept in {folder}: {files}",
+      "pt-BR": "**Screenshots retidos ({count}):** dados pessoais sem máscara, guardados em {folder}: {files}"
+    },
+    "loop_passed": {
+      "en": "reached the minimum",
+      "pt-BR": "atingiu o mínimo"
+    },
+    "loop_complement": {
+      "en": "complement round requested",
+      "pt-BR": "rodada de complemento pedida"
+    },
+    "loop_ended_below_min": {
+      "en": "ended below the minimum",
+      "pt-BR": "terminou abaixo do mínimo"
+    },
+    "loop_blocked": {
+      "en": "stopped: nothing a new round can fix",
+      "pt-BR": "parado: nada que uma nova rodada consiga corrigir"
+    },
+    "counts": {
+      "en": "{proven} of {total} criteria proven · {product} product defect(s) · {environment} environment problem(s)",
+      "pt-BR": "{proven} de {total} critérios comprovados · {product} defeito(s) de produto · {environment} problema(s) de ambiente"
+    },
+    "plan_counts": {
+      "en": "{criteria} criteria ({derived} derived) · {scenarios} scenarios planned · {areas} impact areas",
+      "pt-BR": "{criteria} critérios ({derived} derivados) · {scenarios} cenários planejados · {areas} áreas de impacto"
+    },
+    "plan_only": {
+      "en": "Not executed (plan only).",
+      "pt-BR": "Não executado (só plano)."
+    },
+    "next_action": {
+      "en": "**Next action:** Dev: {dev} · QA: {qa}",
+      "pt-BR": "**Próxima ação:** Dev: {dev} · QA: {qa}"
+    },
+    "action_fix": {
+      "en": "fix {ids}",
+      "pt-BR": "corrigir {ids}"
+    },
+    "action_recheck": {
+      "en": "re-check {ids}",
+      "pt-BR": "verificar de novo {ids}"
+    },
+    "action_nothing": {
+      "en": "nothing",
+      "pt-BR": "nada"
+    },
+    "level_downgrade": {
+      "en": "Requested level {declared} ran as {effective}:",
+      "pt-BR": "Nível pedido {declared} executado como {effective}:"
+    },
+    "none": {
+      "en": "None.",
+      "pt-BR": "Nenhum."
+    },
+    "run_blocked": {
+      "en": "**Run blocked:** {reason}",
+      "pt-BR": "**Execução bloqueada:** {reason}"
+    },
+    "card_criteria": {
+      "en": "Criteria",
+      "pt-BR": "Critérios"
+    },
+    "card_where": {
+      "en": "Where",
+      "pt-BR": "Onde"
+    },
+    "card_data": {
+      "en": "Test data",
+      "pt-BR": "Dados de teste"
+    },
+    "card_steps": {
+      "en": "Steps",
+      "pt-BR": "Passos"
+    },
+    "card_expected": {
+      "en": "Expected",
+      "pt-BR": "Esperado"
+    },
+    "card_got": {
+      "en": "Got",
+      "pt-BR": "Obtido"
+    },
+    "card_rerun": {
+      "en": "Rerun",
+      "pt-BR": "Reexecutar"
+    },
+    "card_reproduced": {
+      "en": "Reproduced",
+      "pt-BR": "Reproduzido"
+    },
+    "card_cause": {
+      "en": "Probable cause",
+      "pt-BR": "Causa provável"
+    },
+    "card_reason": {
+      "en": "Why",
+      "pt-BR": "Motivo"
+    },
+    "reproduced_runs": {
+      "en": "{fails} of {runs} run(s)",
+      "pt-BR": "{fails} de {runs} execução(ões)"
+    },
+    "reproduced_healthy": {
+      "en": "{fails} of {runs} run(s), environment healthy",
+      "pt-BR": "{fails} de {runs} execução(ões), ambiente saudável"
+    },
+    "not_recorded": {
+      "en": "not recorded",
+      "pt-BR": "não registrado"
+    },
+    "evidence_count": {
+      "en": "Evidence ({count})",
+      "pt-BR": "Evidências ({count})"
+    },
+    "technical": {
+      "en": "Technical details",
+      "pt-BR": "Detalhes técnicos"
+    },
+    "cause_unclassified": {
+      "en": "Not classified",
+      "pt-BR": "Não classificado"
+    },
+    "status_pass": {
+      "en": "Passed",
+      "pt-BR": "Passou"
+    },
+    "status_fail": {
+      "en": "Failed",
+      "pt-BR": "Falhou"
+    },
+    "status_flaky": {
+      "en": "Unstable",
+      "pt-BR": "Instável"
+    },
+    "status_blocked": {
+      "en": "Blocked",
+      "pt-BR": "Bloqueado"
+    },
+    "status_not_run": {
+      "en": "Not run",
+      "pt-BR": "Não executado"
+    },
+    "criterion_pass": {
+      "en": "Proven",
+      "pt-BR": "Comprovado"
+    },
+    "criterion_fail": {
+      "en": "Failed",
+      "pt-BR": "Falhou"
+    },
+    "criterion_flaky": {
+      "en": "Unstable",
+      "pt-BR": "Instável"
+    },
+    "criterion_blocked": {
+      "en": "Blocked",
+      "pt-BR": "Bloqueado"
+    },
+    "criterion_not_run": {
+      "en": "Not run",
+      "pt-BR": "Não executado"
+    },
+    "triage_ENV": {
+      "en": "Test environment problem (not the product)",
+      "pt-BR": "Problema no ambiente de teste (não no produto)"
+    },
+    "triage_DATA": {
+      "en": "Test data problem (not the product)",
+      "pt-BR": "Problema nos dados de teste (não no produto)"
+    },
+    "triage_TEST": {
+      "en": "Test script problem (fixed by the QA agent)",
+      "pt-BR": "Problema no script de teste (corrigido pelo agente de QA)"
+    },
+    "triage_FLAKY": {
+      "en": "Unstable result (passed and failed with no change)",
+      "pt-BR": "Resultado instável (passou e falhou sem nenhuma mudança)"
+    },
+    "triage_PRODUCT": {
+      "en": "Product defect",
+      "pt-BR": "Defeito no produto"
+    },
+    "lane_runner": {
+      "en": "Automated test (Cypress / Playwright)",
+      "pt-BR": "Teste automatizado (Cypress / Playwright)"
+    },
+    "lane_browser": {
+      "en": "Browser check by the agent",
+      "pt-BR": "Verificação no navegador feita pelo agente"
+    },
+    "data_real": {
+      "en": "Real data (created through the product)",
+      "pt-BR": "Dados reais (criados pelo produto)"
+    },
+    "data_db_fixture": {
+      "en": "Data inserted straight into the test database",
+      "pt-BR": "Dados inseridos direto no banco de teste"
+    },
+    "data_response_intercept": {
+      "en": "Simulated server response (not the real backend)",
+      "pt-BR": "Resposta do servidor simulada (não é o backend real)"
+    },
+    "area_direct": {
+      "en": "Changed by this delivery",
+      "pt-BR": "Alterada por esta entrega"
+    },
+    "area_indirect": {
+      "en": "May have been affected",
+      "pt-BR": "Pode ter sido afetada"
+    },
+    "type_positive": {
+      "en": "Expected use",
+      "pt-BR": "Uso esperado"
+    },
+    "type_negative": {
+      "en": "Invalid input or misuse",
+      "pt-BR": "Entrada inválida ou uso indevido"
+    },
+    "type_business_rule": {
+      "en": "Business rule",
+      "pt-BR": "Regra de negócio"
+    },
+    "type_regression": {
+      "en": "Existing behaviour still works",
+      "pt-BR": "Comportamento existente continua funcionando"
+    },
+    "criticality_critical": {
+      "en": "critical",
+      "pt-BR": "crítico"
+    },
+    "criticality_high": {
+      "en": "high",
+      "pt-BR": "alto"
+    },
+    "criticality_medium": {
+      "en": "medium",
+      "pt-BR": "médio"
+    },
+    "criticality_low": {
+      "en": "low",
+      "pt-BR": "baixo"
+    },
+    "source_issue": {
+      "en": "from issue",
+      "pt-BR": "da issue"
+    },
+    "source_derived": {
+      "en": "derived (assumption)",
+      "pt-BR": "derivado (premissa)"
+    },
+    "source_confirmed": {
+      "en": "inferred, confirmed by a person",
+      "pt-BR": "deduzido, confirmado por uma pessoa"
+    },
+    "criteria_title": {
+      "en": "Criteria to confirm — {issue}",
+      "pt-BR": "Critérios para confirmar — {issue}"
+    },
+    "criteria_why_undocumented": {
+      "en": "No written acceptance criteria were found for this issue: the list below is what QA understood",
+      "pt-BR": "Não foram encontrados critérios de aceite escritos para esta issue: a lista abaixo é o que o QA entendeu"
+    },
+    "criteria_why_derived": {
+      "en": "Some critical or high criteria were inferred, nobody wrote them",
+      "pt-BR": "Há critérios críticos ou altos que foram deduzidos, ninguém os escreveu"
+    },
+    "criteria_col_basis": {
+      "en": "Based on",
+      "pt-BR": "Com base em"
+    },
+    "criteria_searched": {
+      "en": "Documents searched",
+      "pt-BR": "Documentos consultados"
+    },
+    "criteria_question": {
+      "en": "Is this what the delivery should do?",
+      "pt-BR": "É isto que a entrega deve fazer?"
+    },
+    "criteria_answer_approve": {
+      "en": "the list is right; test against it",
+      "pt-BR": "a lista está certa; testar por ela"
+    },
+    "criteria_answer_adjust": {
+      "en": "say what to change; the list comes back for confirmation",
+      "pt-BR": "diga o que mudar; a lista volta para confirmação"
+    },
+    "criteria_answer_plan_only": {
+      "en": "do not test; deliver only the test plan, without a verdict",
+      "pt-BR": "não testar; entregar só o plano de testes, sem veredito"
+    },
+    "criteria_answer_stop": {
+      "en": "end the run here",
+      "pt-BR": "encerrar a execução aqui"
+    },
+    "severity_blocker": {
+      "en": "blocker",
+      "pt-BR": "impeditivo"
+    },
+    "severity_high": {
+      "en": "high",
+      "pt-BR": "alta"
+    },
+    "severity_medium": {
+      "en": "medium",
+      "pt-BR": "média"
+    },
+    "severity_low": {
+      "en": "low",
+      "pt-BR": "baixa"
+    },
+    "dimension_coverage": {
+      "en": "Criteria covered",
+      "pt-BR": "Critérios cobertos"
+    },
+    "dimension_depth": {
+      "en": "Test depth",
+      "pt-BR": "Profundidade dos testes"
+    },
+    "dimension_impact": {
+      "en": "Affected screens verified",
+      "pt-BR": "Telas afetadas verificadas"
+    },
+    "dimension_evidence": {
+      "en": "Evidence quality",
+      "pt-BR": "Qualidade das evidências"
+    },
+    "dimension_data_realism": {
+      "en": "Real data used",
+      "pt-BR": "Dados reais usados"
+    },
+    "dimension_stability": {
+      "en": "Stable results",
+      "pt-BR": "Resultados estáveis"
+    },
+    "evidence_junit": {
+      "en": "Runner report (JUnit)",
+      "pt-BR": "Relatório do runner (JUnit)"
+    },
+    "evidence_screenshot": {
+      "en": "Screenshot",
+      "pt-BR": "Screenshot"
+    },
+    "evidence_console": {
+      "en": "Browser console log",
+      "pt-BR": "Log do console do navegador"
+    },
+    "evidence_network": {
+      "en": "Network log",
+      "pt-BR": "Log de rede"
+    },
+    "evidence_runner_video": {
+      "en": "Runner video",
+      "pt-BR": "Vídeo do runner"
+    },
+    "yes": {
+      "en": "yes",
+      "pt-BR": "sim"
+    },
+    "no": {
+      "en": "no",
+      "pt-BR": "não"
+    },
+    "col_ac": {
+      "en": "AC",
+      "pt-BR": "AC"
+    },
+    "col_criterion": {
+      "en": "Criterion",
+      "pt-BR": "Critério"
+    },
+    "col_result": {
+      "en": "Result",
+      "pt-BR": "Resultado"
+    },
+    "col_criticality": {
+      "en": "Criticality",
+      "pt-BR": "Criticidade"
+    },
+    "col_source": {
+      "en": "Source",
+      "pt-BR": "Origem"
+    },
+    "ac_covered_by": {
+      "en": "{ac} · covered by {count} scenario(s)",
+      "pt-BR": "{ac} · coberto por {count} cenário(s)"
+    },
+    "assumption": {
+      "en": "Assumption",
+      "pt-BR": "Premissa"
+    },
+    "ac_uncovered": {
+      "en": "No scenario covers this criterion.",
+      "pt-BR": "Nenhum cenário cobre este critério."
+    },
+    "status_count": {
+      "en": "{label}: {count}",
+      "pt-BR": "{label}: {count}"
+    },
+    "passed_details": {
+      "en": "Passed ({count})",
+      "pt-BR": "Passaram ({count})"
+    },
+    "not_executed_details": {
+      "en": "Not executed ({count})",
+      "pt-BR": "Não executados ({count})"
+    },
+    "planned_details": {
+      "en": "Planned scenarios ({count})",
+      "pt-BR": "Cenários planejados ({count})"
+    },
+    "col_scenario": {
+      "en": "Scenario",
+      "pt-BR": "Cenário"
+    },
+    "col_title": {
+      "en": "Title",
+      "pt-BR": "Título"
+    },
+    "col_covers": {
+      "en": "Criteria",
+      "pt-BR": "Critérios"
+    },
+    "col_type": {
+      "en": "Type",
+      "pt-BR": "Tipo"
+    },
+    "col_lane": {
+      "en": "How it is tested",
+      "pt-BR": "Como é testado"
+    },
+    "col_data": {
+      "en": "Data",
+      "pt-BR": "Dados"
+    },
+    "col_reason": {
+      "en": "Reason",
+      "pt-BR": "Motivo"
+    },
+    "col_existing": {
+      "en": "Existing coverage",
+      "pt-BR": "Cobertura existente"
+    },
+    "col_automate": {
+      "en": "Automate",
+      "pt-BR": "Automatizar"
+    },
+    "evidence_folder": {
+      "en": "Local evidence folder: {folder}",
+      "pt-BR": "Pasta local de evidências: {folder}"
+    },
+    "not_publishable": {
+      "en": "Not publishable (personal data not masked; kept locally): {files}",
+      "pt-BR": "Não publicáveis (dados pessoais sem máscara; mantidos localmente): {files}"
+    },
+    "scenario_files": {
+      "en": "{scenario} · {count} file(s)",
+      "pt-BR": "{scenario} · {count} arquivo(s)"
+    },
+    "col_kind": {
+      "en": "Kind",
+      "pt-BR": "Tipo"
+    },
+    "col_file": {
+      "en": "File",
+      "pt-BR": "Arquivo"
+    },
+    "col_masked": {
+      "en": "Personal data masked",
+      "pt-BR": "Dados pessoais mascarados"
+    },
+    "col_area": {
+      "en": "Screen / API",
+      "pt-BR": "Tela / API"
+    },
+    "col_change": {
+      "en": "Change",
+      "pt-BR": "Mudança"
+    },
+    "col_verified": {
+      "en": "Verified by",
+      "pt-BR": "Verificada por"
+    },
+    "raw_ids": {
+      "en": "Raw ids",
+      "pt-BR": "Ids crus"
+    },
+    "impact_files": {
+      "en": "Files behind this map: impact.md in the local run folder.",
+      "pt-BR": "Arquivos por trás deste mapa: impact.md na pasta local da execução."
+    },
+    "not_verified": {
+      "en": "not verified",
+      "pt-BR": "não verificada"
+    },
+    "tech_environment": {
+      "en": "Environment and commit proof",
+      "pt-BR": "Ambiente e prova do commit"
+    },
+    "tech_issues": {
+      "en": "Issues and merge request",
+      "pt-BR": "Issues e merge request"
+    },
+    "tech_run": {
+      "en": "Run metadata",
+      "pt-BR": "Metadados da execução"
+    },
+    "tech_plan": {
+      "en": "Test plan details",
+      "pt-BR": "Detalhes do plano de testes"
+    },
+    "tech_verdict": {
+      "en": "Verdict details",
+      "pt-BR": "Detalhes do veredito"
+    },
+    "tech_history": {
+      "en": "Raw ids and triage history",
+      "pt-BR": "Ids crus e histórico de triagem"
+    },
+    "tech_findings": {
+      "en": "Findings",
+      "pt-BR": "Achados"
+    },
+    "tech_glossary": {
+      "en": "Glossary",
+      "pt-BR": "Glossário"
+    },
+    "col_item": {
+      "en": "Item",
+      "pt-BR": "Item"
+    },
+    "col_value": {
+      "en": "Value",
+      "pt-BR": "Valor"
+    },
+    "col_raw": {
+      "en": "Raw value",
+      "pt-BR": "Valor cru"
+    },
+    "col_meaning": {
+      "en": "Meaning",
+      "pt-BR": "Significado"
+    },
+    "row_url": {
+      "en": "Environment URL",
+      "pt-BR": "URL do ambiente"
+    },
+    "row_commit": {
+      "en": "Deployed commit",
+      "pt-BR": "Commit implantado"
+    },
+    "row_health": {
+      "en": "Health",
+      "pt-BR": "Saúde"
+    },
+    "row_resets": {
+      "en": "Environment resets",
+      "pt-BR": "Reinícios do ambiente"
+    },
+    "row_mr": {
+      "en": "Merge request",
+      "pt-BR": "Merge request"
+    },
+    "row_mr_commit": {
+      "en": "Merge request commit",
+      "pt-BR": "Commit do merge request"
+    },
+    "row_ancestry": {
+      "en": "Ancestry proof",
+      "pt-BR": "Prova de ancestralidade"
+    },
+    "row_dev_issue": {
+      "en": "Development issue",
+      "pt-BR": "Issue de desenvolvimento"
+    },
+    "row_qa_issue": {
+      "en": "Homologation issue",
+      "pt-BR": "Issue de homologação"
+    },
+    "row_run_id": {
+      "en": "Run",
+      "pt-BR": "Execução"
+    },
+    "row_level": {
+      "en": "Autonomy level (requested → effective)",
+      "pt-BR": "Nível de autonomia (pedido → efetivo)"
+    },
+    "row_level_caps": {
+      "en": "Level caps",
+      "pt-BR": "Limites de nível"
+    },
+    "row_profile": {
+      "en": "Profile sha256",
+      "pt-BR": "sha256 do perfil"
+    },
+    "row_skill_version": {
+      "en": "Skill version",
+      "pt-BR": "Versão da skill"
+    },
+    "row_env_cache": {
+      "en": "Environment recipe sha256 (local cache)",
+      "pt-BR": "sha256 da receita do ambiente (cache local)"
+    },
+    "row_env_recipe": {
+      "en": "Environment recipe",
+      "pt-BR": "Receita do ambiente"
+    },
+    "env_recipe_review": {
+      "en": "needs review: rediscovered once ({signature}), environment still failed. Changed: {changed}",
+      "pt-BR": "precisa de revisão: redescoberta uma vez ({signature}) e o ambiente continuou falhando. Mudou: {changed}"
+    },
+    "env_recipe_rediscovered": {
+      "en": "rediscovered once ({signature}). Changed: {changed}",
+      "pt-BR": "redescoberta uma vez ({signature}). Mudou: {changed}"
+    },
+    "row_browser_tools": {
+      "en": "Browser tools",
+      "pt-BR": "Ferramentas de navegador"
+    },
+    "row_waivers": {
+      "en": "Waivers",
+      "pt-BR": "Dispensas"
+    },
+    "row_reasons": {
+      "en": "Verdict reasons",
+      "pt-BR": "Motivos do veredito"
+    },
+    "row_caps": {
+      "en": "Verdict caps",
+      "pt-BR": "Limites do veredito"
+    },
+    "row_missing_100": {
+      "en": "Everything that keeps confidence below full",
+      "pt-BR": "Tudo que mantém a confiança abaixo do máximo"
+    },
+    "row_blocked_ratio": {
+      "en": "Blocked scenario ratio",
+      "pt-BR": "Proporção de cenários bloqueados"
+    },
+    "row_mocked": {
+      "en": "Run with mocked data",
+      "pt-BR": "Execução com dados simulados"
+    },
+    "row_judge": {
+      "en": "Judge loop",
+      "pt-BR": "Laço do juiz"
+    },
+    "col_status": {
+      "en": "Status",
+      "pt-BR": "Status"
+    },
+    "col_triage": {
+      "en": "Triage",
+      "pt-BR": "Triagem"
+    },
+    "col_history": {
+      "en": "History",
+      "pt-BR": "Histórico"
+    },
+    "col_severity": {
+      "en": "Severity",
+      "pt-BR": "Severidade"
+    },
+    "col_class": {
+      "en": "Class",
+      "pt-BR": "Classe"
+    },
+    "col_reproduced": {
+      "en": "Reproduced",
+      "pt-BR": "Reproduzido"
+    },
+    "next_steps": {
+      "en": "Next steps",
+      "pt-BR": "Próximos passos"
+    },
+    "next_steps_none": {
+      "en": "No complement round can raise the completeness further.",
+      "pt-BR": "Nenhuma rodada de complemento consegue aumentar a completude."
+    },
+    "next_steps_complete": {
+      "en": "Nothing is missing for 10.",
+      "pt-BR": "Nada falta para 10."
+    },
+    "score_breakdown": {
+      "en": "Score breakdown",
+      "pt-BR": "Detalhamento da nota"
+    },
+    "col_dimension": {
+      "en": "Dimension",
+      "pt-BR": "Dimensão"
+    },
+    "col_weight": {
+      "en": "Weight",
+      "pt-BR": "Peso"
+    },
+    "col_ratio": {
+      "en": "Ratio",
+      "pt-BR": "Proporção"
+    },
+    "col_points": {
+      "en": "Points",
+      "pt-BR": "Pontos"
+    },
+    "missing_for_10": {
+      "en": "What is missing for 10",
+      "pt-BR": "O que falta para 10"
+    },
+    "actionable": {
+      "en": "Actionable",
+      "pt-BR": "Acionável"
+    },
+    "not_actionable": {
+      "en": "Not actionable",
+      "pt-BR": "Não acionável"
+    },
+    "rounds": {
+      "en": "Complement rounds",
+      "pt-BR": "Rodadas de complemento"
+    },
+    "round_line": {
+      "en": "Round {round}: {before} → {after}; added {added}",
+      "pt-BR": "Rodada {round}: {before} → {after}; adicionados {added}"
+    },
+    "kept_resources": {
+      "en": "Kept resources",
+      "pt-BR": "Recursos mantidos"
+    },
+    "kept_after_cleanup": {
+      "en": "Kept after cleanup ({outcome}); remove on request with the leftovers command (references/cleanup.md):",
+      "pt-BR": "Mantidos após a limpeza ({outcome}); remova sob pedido com o comando de sobras (references/cleanup.md):"
+    },
+    "not_scored": {
+      "en": "Not scored (plan only).",
+      "pt-BR": "Sem nota (só plano)."
+    },
+    "continued": {
+      "en": "(continued)",
+      "pt-BR": "(continuação)"
+    },
+    "footer": {
+      "en": "Generated by `ns-qa-homologation` {version} · run `{run_id}`",
+      "pt-BR": "Gerado por `ns-qa-homologation` {version} · execução `{run_id}`"
+    },
+    "evidence_assertion": {
+      "en": "Assertion record (what was checked)",
+      "pt-BR": "Registro de asserção (o que foi verificado)"
+    },
+    "issue_lines_coverage": {
+      "en": "Criteria from the issue: {covered}/{total} covered ({excluded} excluded with reason)",
+      "pt-BR": "Critérios da issue: {covered}/{total} cobertos ({excluded} excluídos com motivo)"
+    },
+    "issue_free_text": {
+      "en": "The issue has no criteria checklist (free text): completeness against the issue was not checked line by line",
+      "pt-BR": "A issue não tem lista de critérios (texto livre): a completude frente à issue não foi conferida linha a linha"
+    },
+    "row_commit_match": {
+      "en": "MR commit vs deployed",
+      "pt-BR": "Commit do MR vs implantado"
+    },
+    "commit_match_exact": {
+      "en": "same commit",
+      "pt-BR": "mesmo commit"
+    },
+    "commit_match_ancestor": {
+      "en": "{ahead} commit(s) deployed on top of the MR commit",
+      "pt-BR": "{ahead} commit(s) implantado(s) sobre o commit do MR"
+    },
+    "commit_match_none": {
+      "en": "not proven (no MR or unverifiable commit)",
+      "pt-BR": "não comprovado (sem MR ou commit não verificável)"
+    },
+    "row_retouched": {
+      "en": "MR files changed after the MR commit",
+      "pt-BR": "Arquivos do MR alterados depois do commit do MR"
+    },
+    "row_e2e_commit": {
+      "en": "E2E commit (runner rounds)",
+      "pt-BR": "Commit de E2E (rodadas do runner)"
+    },
+    "tech_rounds": {
+      "en": "Runner rounds ({count})",
+      "pt-BR": "Rodadas do runner ({count})"
+    },
+    "col_round": {
+      "en": "Round",
+      "pt-BR": "Rodada"
+    },
+    "col_target": {
+      "en": "Target URL",
+      "pt-BR": "URL alvo"
+    },
+    "col_specs": {
+      "en": "Specs",
+      "pt-BR": "Specs"
+    },
+    "col_spec_check": {
+      "en": "Reused / assertions",
+      "pt-BR": "Reaproveitadas / asserções"
+    },
+    "round_specs": {
+      "en": "{new} new or adjusted · {reused} reused",
+      "pt-BR": "{new} novas ou ajustadas · {reused} reaproveitadas"
+    },
+    "round_assertions_ok": {
+      "en": "every tagged test asserts",
+      "pt-BR": "todo teste com tag faz asserção"
+    },
+    "round_assertions_missing": {
+      "en": "without assertion: {specs}",
+      "pt-BR": "sem asserção: {specs}"
+    },
+    "card_cross_check": {
+      "en": "Browser cross-check",
+      "pt-BR": "Conferência no navegador"
+    },
+    "cross_check_confirmed": {
+      "en": "confirmed: the browser showed the same defect",
+      "pt-BR": "confirmado: o navegador mostrou o mesmo defeito"
+    },
+    "cross_check_not_reproduced": {
+      "en": "not reproduced in the browser: reclassified as a test problem",
+      "pt-BR": "não reproduzido no navegador: reclassificado como problema do teste"
+    },
+    "cross_check_inconclusive": {
+      "en": "inconclusive: waiting for the human",
+      "pt-BR": "inconclusivo: aguardando a pessoa"
+    },
+    "cross_check_no_tool": {
+      "en": "not done: no browser tool available",
+      "pt-BR": "não feito: nenhuma ferramenta de navegador disponível"
+    },
+    "spec_fix_diff": {
+      "en": "Spec fix, run {run} (+{added} −{removed})",
+      "pt-BR": "Correção da spec, execução {run} (+{added} −{removed})"
+    },
+    "diff_truncated": {
+      "en": "… {count} more line(s) in {path}",
+      "pt-BR": "… mais {count} linha(s) em {path}"
+    }
+  }
+}

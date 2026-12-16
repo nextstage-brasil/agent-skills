@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HARNESS_ROOT } from './agentsLayout.js';
+import { defaultSubagentByName } from './subagentsCatalog.js';
 
 export function subagentCanonicalRel(entry) {
   if (entry?.canonical) {
@@ -12,10 +13,25 @@ export function subagentCanonicalRel(entry) {
   throw new Error('Subagent entry requires a name');
 }
 
-export function buildDefaultSubagentBody(entry) {
+/** Bridge-specific steps of a built-in bridge (catalog `extraSteps`); none for custom or remapped bridges. */
+function catalogExtraSteps(entry) {
+  const def = defaultSubagentByName(entry.name);
+  return def && def.skill === entry.skill ? def.extraSteps ?? [] : [];
+}
+
+const BASE_STEPS = 3;
+
+/**
+ * Canonical body: three generic bridge steps, then the catalog's bridge-specific steps.
+ * `legacy: true` = the body generated before those steps existed (upgrade detection only).
+ */
+export function buildDefaultSubagentBody(entry, options = {}) {
+  const { legacy = false } = options;
   const workflowPath = entry.skillReference
     ? `.agents/skills/${entry.skill}/${entry.skillReference}`
     : `.agents/skills/${entry.skill}/SKILL.md`;
+  const extra = legacy ? [] : catalogExtraSteps(entry);
+  const extraLines = extra.map((step, index) => `${BASE_STEPS + 1 + index}. ${step}\n`).join('');
   return `# ${entry.name}
 
 Thin skill bridge — do not invent a separate workflow. The skill below is the source of truth.
@@ -23,7 +39,12 @@ Thin skill bridge — do not invent a separate workflow. The skill below is the 
 1. Obey \`AGENTS.md\` already in host context — **do not** tool-Read it. Complete Session boot per \`.agents/skills/ns-harness/references/session-boot.md\` (\`agents.local.md\` + \`.nextstage-harness/rules/\` only).
 2. Read and follow \`${workflowPath}\` in full — run that skill's workflow exactly (skill finishes remaining Session boot steps when not yet done).
 3. Honor every gate, handoff, and review contract defined in the skill. Do not substitute platform Task personas for named skill steps.
-`;
+${extraLines}`;
+}
+
+/** On-disk body = the previous generated default (never hand-edited) while the current default differs. */
+export function isOutdatedDefaultBody(body, entry) {
+  return catalogExtraSteps(entry).length > 0 && body === buildDefaultSubagentBody(entry, { legacy: true });
 }
 
 /**

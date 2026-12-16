@@ -127,6 +127,7 @@ export const GITIGNORE_ENTRIES = [
   '/.claude/rules/',
   '/.claude/worktrees/',
   '/.claude/settings.local.json',
+  '/docs/qa/',
 ];
 
 /**

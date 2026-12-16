@@ -4,7 +4,7 @@ description: "(NS) Cypress E2E in independent tests-e2e/ at repo root (bootstrap
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.1"
+  version: "1.6"
 ---
 
 # Create E2E Tests
@@ -13,11 +13,15 @@ Execution-phase Cypress implementation. Planning-phase: `ns-spec-driven/referenc
 
 ## Session boot
 
-Load `.nextstage-harness/rules/e2e-tests-rules.mdc` when present. See `references/e2e-architecture.md` for layout and bootstrap summary.
+Load `.nextstage-harness/rules/e2e-tests-rules.md` when present (optional sibling via `harness add-rule`; not distributed). See `references/e2e-architecture.md` for layout and bootstrap summary.
 
 ## Phase 0 — Resolve or bootstrap Cypress root
 
 **Before any spec or command code**, locate the Cypress project or create it.
+
+### 0.0 — QA profile root (homologation only)
+
+Called from `ns-qa-homologation` (`execution.e2e_authoring` resolved to this skill) with `docs/context/qa-profile.md` `execution.e2e_root` set → **`{e2e_root}` = that path**; skip 0.1–0.3 (never bootstrap). Separate E2E repo: its own `AGENTS.md` conventions win over Phases 2–3 layout on conflict; git inside that repo only. Runner config (`cypress.config.*`; `playwright.config.*` when `execution.runner: playwright`) missing there → stop, report. Profile `execution.runner: playwright` (homologation calls only) → `references/playwright-architecture.md` replaces the Cypress paths/commands of Phases 1–5; their rules stay (discovery first, no invented test ids, no fixed waits, stubs, tags). Every other trigger: 0.1 onward, unchanged.
 
 ### 0.1 — Detect existing E2E (brownfield)
 
@@ -99,6 +103,7 @@ Forbidden: specs directly under `cypress/e2e/` without `device/` prefix.
 - No fixed `cy.wait(N)` — intercepts or assertion timeouts
 - Third-party HTTP/API calls **stubbed by default** (intercepts/fixtures). Real third-party flows → opt-in project/tag (live tier); exclude from default `cypress:run` / CI unless human asks
 - RBAC: menu hidden + direct URL denial
+- Homologation scenario (called from `ns-qa-homologation`): `it` title carries exact tokens `@S-n` + one `@AC-n` per covered AC, never issue number (spec belongs to business, not issue); write at spec path caller gives (scenario's declared `specs`); coexist with `@smoke` / `@regression`; never rename existing tags. Other triggers: tags unchanged
 - Auth: login via UI or support session; tenant-aware fixtures
 
 ## Phase 5 — Run and report
@@ -109,11 +114,14 @@ From `{e2e_root}`: `npm run cypress:run` (or docker equivalent documented for th
 `run-implementation`, **write or refactor specs only** — do **not** run the E2E
 suite. The human runs E2E at version end.
 
+**Acceptance tier:** agent-run E2E inside a human-invoked homologation run = `ns-qa-homologation` (`ns-harness` → `references/acceptance-tier.md`). Phase 5 runs and user-requested runs here keep rules above.
+
 ## References
 
 | File                             | When                              |
 | -------------------------------- | --------------------------------- |
 | `references/e2e-architecture.md` | Root layout, bootstrap tree, rules |
+| `references/playwright-architecture.md` | Homologation call with `runner: playwright` |
 | `../ns-spec-driven/references/e2e-test-task-generator.md` | Task contract source |
 
 ## Related skills

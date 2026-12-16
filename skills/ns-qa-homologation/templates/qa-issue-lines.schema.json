@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-issue-lines.schema.json",
+  "title": "QA issue acceptance lines (issue-lines.json, Q1)",
+  "description": "Written by scripts/qa_issue_lines.py from the saved issue description; never edited by hand (qa_gate.py --check-plan re-derives it). Each line must map to an AC issue_lines entry or an acceptance.yml excluded_lines entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["issue_lines_version", "description", "description_sha256", "checklist", "lines"],
+  "properties": {
+    "issue_lines_version": { "const": 1 },
+    "description": { "type": "string", "minLength": 1, "description": "Issue description file, relative to the run dir." },
+    "description_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "checklist": { "type": "boolean", "description": "false = no criteria line found (free-text issue): no completeness check; the report says so." },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "sha256"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^L-[0-9]{1,6}$" },
+          "text": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

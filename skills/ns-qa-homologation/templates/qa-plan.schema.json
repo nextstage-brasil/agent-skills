@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-plan.schema.json",
+  "title": "QA test plan (plan.yml, Q3 areas + Q4 scenarios)",
+  "description": "Structure of the Q4 artifact. Coverage, minimum types, area links and risk order are cross-checked in qa_plan_rules.py. See references/test-design.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan_version", "areas", "scenarios", "waivers"],
+  "properties": {
+    "plan_version": { "const": 1 },
+    "areas": {
+      "type": "array",
+      "description": "Impact areas from impact.md (Q3). Empty only when no MR diff exists.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "summary"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^IA-[0-9]{1,6}$" },
+          "kind": { "enum": ["direct", "indirect"] },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "covers", "areas", "type", "lane", "data", "existing", "automate"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^S-[0-9]{1,6}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the scenario starts: screen/route or API endpoint (failure card 'Where'). Required in runs created by 0.7.0+ (run.json skill_version)."
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Plain-language steps to reproduce, in order (Given/When/Then lines). Required in runs created by 0.7.0+."
+          },
+          "expect": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Observable expected result (failure card 'Expected', next to the AC text). Required in runs created by 0.7.0+."
+          },
+          "covers": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^AC-[0-9]{1,6}$" }
+          },
+          "areas": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^IA-[0-9]{1,6}$" }
+          },
+          "type": { "enum": ["positive", "negative", "business_rule", "regression"] },
+          "lane": { "enum": ["runner", "browser"] },
+          "data": { "type": "string", "minLength": 1, "description": "Data precondition; 'none' when no data is needed." },
+          "existing": {
+            "type": "array",
+            "description": "Existing runner coverage found by tag or route-to-spec map: '<spec path> (<tag|route>)'. A hit is a hint; reuse = declare the file in specs.",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "automate": { "type": "boolean" },
+          "specs": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Runner lane: spec files that may credit this scenario (required for runner scenarios in runs created by 0.13.0+; qa_plan_rules.py). A JUnit case credits it only from one of these files, by its bare @S-n tag or by an exact title listed in cases.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^(?!.*\\.\\.)(?!.*//)[A-Za-z0-9_@+][A-Za-z0-9._/@+-]*$",
+                  "description": "Spec file relative to execution.e2e_root, as the runner's JUnit file attribute names it; no '..'."
+                },
+                "cases": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 },
+                  "description": "Reuse of an existing spec whose tag numbers came from another issue: exact test titles (JUnit testcase name) that credit this scenario. Existing tags are never renamed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "waivers": {
+      "type": "array",
+      "description": "Minimum-type exceptions; listed in the report.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ac", "type", "reason"],
+        "properties": {
+          "ac": { "type": "string", "pattern": "^AC-[0-9]{1,6}$" },
+          "type": { "enum": ["negative", "business_rule"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

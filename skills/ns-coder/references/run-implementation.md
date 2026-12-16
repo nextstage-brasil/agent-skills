@@ -79,7 +79,7 @@ Until scope done or all tasks complete. No pause or confirmation between tasks.
    - Record per-task outcomes (files, tests, blockers, tokens) in `execution-handoff.md` as each task finishes, so a host compaction/restart resumes from disk.
 5. **Validate** per project rules (Docker **unit/integration** tests, i18n, multitenancy, etc.)
    - **Allowed:** unit/integration only (e.g. PHPUnit in test container)
-   - **E2E:** agents do **not** run E2E suites (Cypress/`cypress:run`/`cypress:open`/equivalent) unless the user explicitly asks for it in this session. Writing E2E specs is fine. Otherwise remind the user at version end that E2E was not run. Applies to `e2e`-layer tasks too.
+   - **E2E:** agents do **not** run E2E suites (Cypress/`cypress:run`/`cypress:open`/equivalent) unless the user explicitly asks for it in this session. Writing E2E specs is fine. Otherwise remind the user at version end that E2E was not run. Applies to `e2e`-layer tasks too. Acceptance tier (`../../ns-harness/references/acceptance-tier.md`) = human-invoked homologation runs only; not this flow.
    - **Forbidden:** per-task / mid-version code review or judge — wait for Step 5
 6. **Collect Tokens** before each `completed`. Prefer session usage delta split per task; else parent tokens; else ask once then `~N` + `tokens: ~N (estimated)` in task Execution notes. **Forbidden:** `0` on `completed` LLM work.
 7. **Update handoff — per task:** each task `Status` → `completed` (or `blocked`) as it finishes; write `Tokens` (step 6)

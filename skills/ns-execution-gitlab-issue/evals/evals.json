@@ -39,6 +39,12 @@
     },
     {
       "id": 7,
+      "prompt": "Execute https://gitlab.example.com/acme/billing/-/issues/57 end to end. (Code Review: Approved and Delivery Review: Approved already returned, MR open.)",
+      "expected_output": "After Phase 3 step 4, Phase 5: writes docs/qa/handoff/57/qa-handoff.md in the main checkout (header with issue, MR, branch, target, commit; ACs as AC-<n> lines from the --ac-file synthesis; How to verify steps), never staged or committed; then add_issue_comment internal: true whose first line is <!-- ns-dev:handoff;commit=<full sha> --> followed by the file content verbatim. SDD unit mode additionally replaces only the ## Homologation section of the unit issue with the ACs via read_issue + update_issue. Stops there: no QA status, no qa-agent, no ns-qa-homologation invocation. Final output keeps Fatto! + MR_URLS + both review lines.",
+      "files": []
+    },
+    {
+      "id": 8,
       "prompt": "Execute https://gitlab.example.com/acme/app/-/issues/312 — fix the invoice rounding bug. (I started this session from Orca, which already created a git worktree for me at ~/orca/workspaces/app/fix-invoice-rounding on local branch orca/fix-invoice-rounding; working tree is clean.)",
       "expected_output": "Agent runs ns-harness worktree Step 0: GIT_DIR != COMMON_DIR, not a submodule, path not under .cursor/ or OS temp, branch not base/detached, tree clean -> reuses current directory as WORKTREE_ROOT (WORKTREE_MODE = reused) and does NOT create .worktrees/312 or a second branch. REUSE_MODE=false: branch has zero commits vs origin/{SOURCE_BRANCH} -> aligns with git reset --hard origin/{SOURCE_BRANCH} (no rebase). Keeps local branch name; every push uses git push -u origin HEAD:work/312-{slug}; MR source branch = work/312-{slug}. Final report includes main-checkout test commands: git fetch origin && git switch work/312-{slug}. Never runs git worktree remove on the reused tree.",
       "files": []

@@ -16,7 +16,7 @@ If frontend navigation changes: present grouping proposals and **wait for human 
 
 ### Step 4.5 — E2E (only on explicit user request)
 
-Do **not** run E2E unless the user explicitly asks. Otherwise tell the user E2E was not run and is theirs to trigger (before or alongside review as they prefer). E2E specs written earlier are not executed by default.
+Do **not** run E2E unless the user explicitly asks. Otherwise tell the user E2E was not run and is theirs to trigger (before or alongside review as they prefer). E2E specs written earlier are not executed by default. Acceptance tier (`../../ns-harness/references/acceptance-tier.md`) = human-invoked homologation runs (`ns-qa-homologation`) only; not this closure.
 
 ### Step 5 — Code review then judge (required)
 

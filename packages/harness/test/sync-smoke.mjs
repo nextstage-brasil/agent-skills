@@ -9,6 +9,8 @@ import { syncSkills } from '../src/syncSkills.js';
 import { syncDockerignore, buildDockerignoreBlock } from '../src/syncDockerignore.js';
 import { syncGitignore, buildGitignoreBlock } from '../src/syncGitignore.js';
 import { generateAgentsMd } from '../src/generateAgentsMd.js';
+import { AGENTS_MD_REFRESH_COMMAND, qaRoutingWarning } from '../src/qaRoutingCheck.js';
+import { skillInstallWarnings } from '../src/skillInstallWarnings.js';
 import { pruneRetiredSkills, assessPruneRetiredSkills } from '../src/pruneRetiredSkills.js';
 import { migrateRetiredSkillRefs } from '../src/migrateRetiredSkillRefs.js';
 import { pruneRemovedExternals, thirdPartySuggestions } from '../src/thirdPartySkills.js';
@@ -27,6 +29,8 @@ import { buildSubagentBody } from '../src/subagentCanonical.js';
 import { ensureSubagents } from '../src/ensureSubagents.js';
 import { runUninstall, assessUninstall } from '../src/uninstall.js';
 import { stripIgnoreContent } from '../src/patchIgnoreContent.js';
+import { allSkillNames, alwaysInstallSkills, getPreset } from '../src/catalog.js';
+import { presetSummaries } from '../src/listCatalog.js';
 import {
   AGENTS_HOME,
   DOCKERIGNORE_BLOCK_HEADER,
@@ -264,6 +268,28 @@ try {
     const agentsMdPath = join(tempDir, 'AGENTS.md');
     let agentsMdText = readFileSync(agentsMdPath, 'utf8');
     assert(agentsMdText.includes('ns-harness'), 'AGENTS.md should list installed skill');
+    assert(
+      agentsMdText.includes('references/acceptance-tier.md'),
+      'AGENTS.md Docker and testing should point to the acceptance tier',
+    );
+    assert(
+      !agentsMdText.includes('## Acceptance tier'),
+      'AGENTS.md must not inline the acceptance tier without ns-qa-homologation',
+    );
+    const acceptanceDir = join(tempDir, 'acceptance-tier');
+    const acceptanceSkillDir = join(acceptanceDir, '.agents', 'skills', 'ns-qa-homologation');
+    mkdirSync(acceptanceSkillDir, { recursive: true });
+    writeFileSync(join(acceptanceSkillDir, 'SKILL.md'), '# stub\n', 'utf8');
+    generateAgentsMd(acceptanceDir, { force: true, agents: ['cursor'] });
+    const acceptanceAgentsMd = readFileSync(join(acceptanceDir, 'AGENTS.md'), 'utf8');
+    assert(
+      acceptanceAgentsMd.includes('## Acceptance tier'),
+      'AGENTS.md must inline the acceptance tier when ns-qa-homologation is installed',
+    );
+    assert(
+      acceptanceAgentsMd.indexOf('## Acceptance tier') > acceptanceAgentsMd.indexOf('## Docker and testing'),
+      'acceptance tier must follow Docker and testing',
+    );
     assert(!agentsMdText.includes('harness-sync-managed'), 'AGENTS.md must not include sync marker');
     assert(
       !agentsMdText.includes('harness-agents-md: generated'),
@@ -647,6 +673,7 @@ Should not land in canonical.
       assert(gitignoreContent.includes(entry), `gitignore should include ${entry}`);
     }
     assert(!/^\/\.claude\/$/m.test(gitignoreContent), 'gitignore must not ignore all of .claude/ (team settings.json)');
+    assert(gitignoreContent.includes('/docs/qa/'), 'gitignore should include /docs/qa/ (QA evidence never versioned)');
     assert(
       gitignoreContent.includes(buildGitignoreBlock().trim()),
       'gitignore should contain full managed block',
@@ -1020,7 +1047,7 @@ Should not land in canonical.
     const subagentsDir = mkdtempSync(join(tmpdir(), 'harness-subagents-'));
     try {
       scaffoldProject(subagentsDir, { agents: true, docs: false });
-      for (const skill of ['ns-coder', 'ns-reviewer', 'ns-spec-driven']) {
+      for (const skill of ['ns-coder', 'ns-reviewer', 'ns-spec-driven', 'ns-qa-homologation']) {
         const skillDir = join(subagentsDir, AGENTS_HOME, 'skills', skill);
         mkdirSync(skillDir, { recursive: true });
         writeFileSync(join(skillDir, 'SKILL.md'), `# ${skill}\n`, 'utf8');
@@ -1030,6 +1057,19 @@ Should not land in canonical.
       assert(firstSync.seeded.includes('coder-agent'), 'should seed coder-agent');
       assert(firstSync.seeded.includes('reviewer-agent'), 'should seed reviewer-agent');
       assert(firstSync.seeded.includes('task-writer-agent'), 'should seed task-writer-agent');
+      assert(firstSync.seeded.includes('qa-agent'), 'should seed qa-agent');
+      const cursorQa = readFileSync(join(subagentsDir, '.cursor', 'agents', 'qa-agent.md'), 'utf8');
+      assert(cursorQa.includes('name: qa-agent'), 'cursor qa-agent adapter should have name');
+      assert(cursorQa.includes('readonly: false'), 'qa-agent should not be readonly');
+      assert(cursorQa.includes('model: inherit'), 'qa-agent default cursor model');
+      assert(
+        cursorQa.includes('.agents/skills/ns-qa-homologation/SKILL.md'),
+        'qa-agent adapter should point at ns-qa-homologation',
+      );
+      assert(
+        readFileSync(join(subagentsDir, '.claude', 'agents', 'qa-agent.md'), 'utf8').includes('model: sonnet'),
+        'qa-agent default claude model is sonnet',
+      );
       assert(
         existsSync(join(subagentsDir, '.nextstage-harness', 'agents', 'coder-agent.md')),
         'should create canonical coder-agent.md',
@@ -1153,28 +1193,178 @@ Should not land in canonical.
         'AGENTS.md subagents section should cite spawn gate, forbid inherit stand-in',
       );
 
+      assert(agentsContent.includes('`qa-agent`'), 'AGENTS.md should list qa-agent when skill installed');
+      assert(agentsContent.includes('Priority scan **0 → 5**'), 'AGENTS.md scan starts at 0 when ns-qa-homologation installed');
+      assert(
+        agentsContent.includes('| 0 |') &&
+        agentsContent.includes('homologation keyword') &&
+        agentsContent.includes('Exception: homologation keyword + issue URL'),
+        'AGENTS.md should route homologation keyword + URL when ns-qa-homologation installed',
+      );
+
       assert(
         buildSubagentBody({ name: 'coder-agent', skill: 'ns-coder' }).includes('AGENTS.md'),
         'buildSubagentBody should mention AGENTS.md',
       );
+      assert(
+        agentsContent.includes('`PAUSED: <reason> <path>`') && agentsContent.includes("human's literal reply"),
+        'AGENTS.md QA note must tell the parent session how to relay qa-agent pauses',
+      );
+
+      // qa-agent bridge mode: pause relay steps in the body; older unedited body upgraded, edited body kept
+      const qaCanonical = join(subagentsDir, '.nextstage-harness', 'agents', 'qa-agent.md');
+      const qaEntry = { name: 'qa-agent', skill: 'ns-qa-homologation' };
+      const qaBody = readFileSync(qaCanonical, 'utf8');
+      assert(
+        qaBody.includes('PAUSED: <reason> <path>') && qaBody.includes('Never answer for the human'),
+        'qa-agent canonical body must carry the bridge-mode pause rules',
+      );
+      assert(
+        !buildSubagentBody({ name: 'coder-agent', skill: 'ns-coder' }).includes('PAUSED'),
+        'bridge-mode steps belong to qa-agent only',
+      );
+      assert(
+        !buildSubagentBody({ name: 'qa-agent', skill: 'ns-coder' }).includes('PAUSED'),
+        'a qa-agent remapped to another skill gets no QA bridge steps',
+      );
+      writeFileSync(qaCanonical, buildSubagentBody(qaEntry, { legacy: true }), 'utf8');
+      syncSubagents(subagentsDir, { agents: ['cursor', 'claude-code'] });
+      assert(readFileSync(qaCanonical, 'utf8') === qaBody, 'unedited older qa-agent body must be upgraded on sync');
+      assert(
+        readFileSync(join(subagentsDir, '.claude', 'agents', 'qa-agent.md'), 'utf8').includes('PAUSED: <reason> <path>'),
+        'qa-agent adapter must carry the upgraded body',
+      );
+      const editedQa = `${buildSubagentBody(qaEntry, { legacy: true })}4. Team rule: ask in Slack.\n`;
+      writeFileSync(qaCanonical, editedQa, 'utf8');
+      syncSubagents(subagentsDir, { agents: ['cursor', 'claude-code'] });
+      assert(readFileSync(qaCanonical, 'utf8') === editedQa, 'hand-edited qa-agent body must be kept');
     } finally {
       rmSync(subagentsDir, { recursive: true, force: true });
     }
 
+    // Without ns-qa-homologation: no qa-agent, no homologation routing in AGENTS.md
+    const noQaDir = mkdtempSync(join(tmpdir(), 'harness-noqa-'));
+    try {
+      scaffoldProject(noQaDir, { agents: true, docs: false });
+      for (const skill of ['ns-coder', 'ns-reviewer', 'ns-execution-gitlab-issue']) {
+        const skillDir = join(noQaDir, AGENTS_HOME, 'skills', skill);
+        mkdirSync(skillDir, { recursive: true });
+        writeFileSync(join(skillDir, 'SKILL.md'), `# ${skill}\n`, 'utf8');
+      }
+      const noQaSync = syncSubagents(noQaDir, { agents: ['cursor', 'claude-code'] });
+      assert(!noQaSync.seeded.includes('qa-agent'), 'qa-agent must not seed without ns-qa-homologation');
+      generateAgentsMd(noQaDir, { force: true });
+      const noQaContent = readFileSync(join(noQaDir, 'AGENTS.md'), 'utf8');
+      assert(
+        !noQaContent.includes('qa-agent') &&
+        !noQaContent.includes('| 0 |') &&
+        !noQaContent.includes('Exception: homologation keyword') &&
+        !/homologation keyword|homologar|acceptance QA/i.test(noQaContent) &&
+        noQaContent.includes('Priority scan **1 → 5**'),
+        'AGENTS.md must not mention homologation/QA routing without ns-qa-homologation',
+      );
+    } finally {
+      rmSync(noQaDir, { recursive: true, force: true });
+    }
+
+    // Existing project adds ns-qa-homologation: AGENTS.md kept, routing gap warned, refresh needs --force
+    const qaRoutingDir = mkdtempSync(join(tmpdir(), 'harness-qa-routing-'));
+    try {
+      const qaSkillDir = join(qaRoutingDir, AGENTS_HOME, 'skills', 'ns-qa-homologation');
+      assert(qaRoutingWarning(qaRoutingDir) === null, 'no routing warning without ns-qa-homologation');
+      mkdirSync(qaSkillDir, { recursive: true });
+      writeFileSync(join(qaSkillDir, 'SKILL.md'), '# stub\n', 'utf8');
+      assert(qaRoutingWarning(qaRoutingDir) === null, 'no routing warning before AGENTS.md exists (init writes it)');
+      writeFileSync(join(qaRoutingDir, 'AGENTS.md'), '# Old agents\n\nGitLab `ISSUE_URL` → `ns-execution-gitlab-issue`.\n', 'utf8');
+      const gap = qaRoutingWarning(qaRoutingDir);
+      assert(
+        gap?.includes('ns-qa-homologation') && gap.includes(AGENTS_MD_REFRESH_COMMAND),
+        'old AGENTS.md without QA routing must warn with the --force refresh command',
+      );
+      assert(
+        generateAgentsMd(qaRoutingDir, { force: false, agents: ['cursor'] }).skipped,
+        'agents-md without --force keeps the existing AGENTS.md',
+      );
+      generateAgentsMd(qaRoutingDir, { force: true, agents: ['cursor'] });
+      const refreshed = readFileSync(join(qaRoutingDir, 'AGENTS.md'), 'utf8');
+      assert(qaRoutingWarning(qaRoutingDir) === null, 'regenerated AGENTS.md carries the QA routing');
+      assert(
+        refreshed.includes(`Refresh this file: \`${AGENTS_MD_REFRESH_COMMAND}\``),
+        'AGENTS.md refresh line must include --force (plain agents-md never overwrites)',
+      );
+    } finally {
+      rmSync(qaRoutingDir, { recursive: true, force: true });
+    }
+
+    assert(
+      skillInstallWarnings(['ns-coder', 'ns-qa-homologation']).some((line) => line.includes('Python 3.9+'))
+      && skillInstallWarnings(['ns-coder']).length === 0,
+      'Python requirement belongs to ns-qa-homologation, not to a preset',
+    );
+    const qaSkillDry = runCli(['--dry-run', '--yes', '--skill', 'ns-qa-homologation'], harnessRoot);
+    assert(qaSkillDry.status === 0, `--skill ns-qa-homologation dry run should pass: ${qaSkillDry.stderr}`);
+    assert(
+      qaSkillDry.stdout.includes('Python 3.9+'),
+      '--skill ns-qa-homologation must warn about Python 3.9+ (not only --preset qa)',
+    );
+    const qaPresetDry = runCli(['--dry-run', '--yes', '--preset', 'qa'], harnessRoot);
+    assert(
+      qaPresetDry.stdout.split('Python 3.9+').length === 2,
+      '--preset qa must warn about Python 3.9+ exactly once',
+    );
+
+    const qaPreset = getPreset('qa').skills;
+    assert(
+      ['ns-qa-homologation', 'ns-gitlab-board-sync'].every((skill) => qaPreset.includes(skill))
+      && !['ns-spec-driven', 'ns-coder', 'ns-execution-gitlab-issue'].some((skill) => qaPreset.includes(skill)),
+      'preset qa must homologate without installing the development cycle',
+    );
+    assert(
+      ['gitlab', 'qa'].every((id) => getPreset(id).skills.every((skill) => getPreset('full').skills.includes(skill))),
+      'preset full must contain gitlab and qa',
+    );
+    const qaOnlyDir = mkdtempSync(join(tmpdir(), 'harness-qa-only-'));
+    try {
+      for (const skill of qaPreset) {
+        mkdirSync(join(qaOnlyDir, '.agents', 'skills', skill), { recursive: true });
+        writeFileSync(join(qaOnlyDir, '.agents', 'skills', skill, 'SKILL.md'), `---\nname: ${skill}\n---\n`, 'utf8');
+      }
+      generateAgentsMd(qaOnlyDir, { force: true });
+      const qaOnlyMd = readFileSync(join(qaOnlyDir, 'AGENTS.md'), 'utf8');
+      for (const entry of ['`/ns-spec-driven`', '`/ns-coder`', '→ `ns-execution-gitlab-issue`']) {
+        assert(qaOnlyMd.includes(`${entry} _(not installed)_`), `QA-only AGENTS.md must mark ${entry} as not installed`);
+      }
+    } finally {
+      rmSync(qaOnlyDir, { recursive: true, force: true });
+    }
+
     const listOut = runCli(['list'], harnessRoot);
     assert(listOut.status === 0, `list should pass: ${listOut.stderr}${listOut.stdout}`);
+    for (const command of ['--preset <name> --yes', '--skill <name> --no-scaffold', 'list --skills', '--help']) {
+      assert(listOut.stdout.includes(command), `list should show command: ${command}`);
+    }
     assert(
-      listOut.stdout.includes('agents set --agent cursor'),
-      'list should show agents set command',
+      listOut.stdout.split('ns-coder').length === 2,
+      'list must show a skill only in the preset that adds it (not again in presets that extend it)',
     );
     assert(
-      listOut.stdout.includes('--preset gitlab --yes'),
-      'list should show preset install command',
+      Math.max(...listOut.stdout.split('\n').map((line) => line.length)) <= 80 && !listOut.stdout.includes('\u001b'),
+      'piped list must fit 80 columns, without color codes',
     );
+    for (const preset of presetSummaries()) {
+      const shown = new Set([...alwaysInstallSkills(), ...preset.adds, ...preset.parents.flatMap((id) => getPreset(id).skills)]);
+      assert(
+        shown.size === preset.skills.length && preset.skills.every((skill) => shown.has(skill)),
+        `list ${preset.name}: parents + added skills must equal what the preset installs`,
+      );
+    }
+    const listSkillsOut = runCli(['list', '--skills'], harnessRoot);
+    assert(listSkillsOut.status === 0, `list --skills should pass: ${listSkillsOut.stderr}`);
     assert(
-      listOut.stdout.includes('--skill ns-gitlab-board-sync --no-scaffold'),
-      'list should show single-skill install command',
+      allSkillNames().every((skill) => listSkillsOut.stdout.includes(`  ${skill} `)),
+      'list --skills must show every catalog skill',
     );
+    assert(/ns-qa-homologation +qa, full/.test(listSkillsOut.stdout), 'list --skills must name the presets of a skill');
 
     // 14. uninstall removes harness install, keeps docs/
     mkdirSync(join(tempDir, 'docs', 'context'), { recursive: true });

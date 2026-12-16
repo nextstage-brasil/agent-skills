@@ -118,17 +118,40 @@ jobs:
           fi
           echo 'OK: no YAML parse skips from skills CLI'
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Harness CLI smoke test
         working-directory: packages/harness
         run: |
           npm install
           npm test
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: ns-judge script tests
         run: |
           python3 skills/ns-judge/scripts/test_prove_ac.py
           python3 skills/ns-judge/scripts/mutate_prove_ac.py
+
+  qa-homologation-tests:
+    # One discover command for CI and maintainers: no hand-kept file list.
+    # 3.9 = floor the skill promises; 3.12 = current.
+    # setup-python ships no 3.9 build for newer Ubuntu images: pin that leg to 24.04.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: '3.9'
+            os: ubuntu-24.04
+          - python-version: '3.12'
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: ns-qa-homologation script tests
+        run: python -m unittest discover -s skills/ns-qa-homologation/scripts/tests -p 'test_*.py'

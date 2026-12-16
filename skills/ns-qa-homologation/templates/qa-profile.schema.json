@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-profile.schema.json",
+  "title": "QA profile (YAML block of docs/context/qa-profile.md)",
+  "description": "Machine form of references/profile-schema.md. Validated by scripts/qa_gate.py --check-profile. Cross-field rules the schema cannot express (placeholders, judge weight sum, status keys, inferred markers, pii_fields at L2+) live in qa_profile_rules.py. Keys removed in 0.7.0 (fixed values, no effect) are dropped with a warning before validation (qa_profile_rules.DEPRECATED_KEYS).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["qa_profile_version", "language", "autonomy_level", "tracker", "environment", "auth", "execution", "data", "evidence", "cleanup"],
+  "properties": {
+    "qa_profile_version": { "const": 1 },
+    "language": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+    "autonomy_level": { "enum": ["L0", "L1", "L2", "L3"] },
+    "tracker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mcp_server", "product_project", "qa_issues", "status_source", "status_sync"],
+      "properties": {
+        "mcp_server": { "$ref": "#/$defs/text" },
+        "product_project": { "$ref": "#/$defs/projectRef" },
+        "qa_issues": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": { "enum": ["separate_project", "same_project", "none"] },
+            "project": { "$ref": "#/$defs/projectRef" },
+            "signal": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title_prefix": { "$ref": "#/$defs/textList" },
+                "labels": { "$ref": "#/$defs/textList" }
+              }
+            },
+            "link_relation": { "$ref": "#/$defs/text" }
+          },
+          "if": { "properties": { "mode": { "const": "separate_project" } } },
+          "then": { "required": ["project"] }
+        },
+        "ignore_authors": { "$ref": "#/$defs/textList" },
+        "status_source": { "$ref": "#/$defs/text" },
+        "status_sync": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dev_from", "dev_running"],
+          "properties": {
+            "dev_from": { "$ref": "#/$defs/statusKeys", "description": "Dev issue states Q1 may start from (one key or a list; e.g. ready-for-homologation + done)." },
+            "dev_running": { "$ref": "#/$defs/statusKey" },
+            "qa_from": { "$ref": "#/$defs/statusKeys", "description": "QA issue states Q1 may start from (one key or a list; include the rejected state for re-homologation)." },
+            "qa_running": { "$ref": "#/$defs/statusKey" }
+          }
+        },
+        "status_result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["homologated", "homologation_rejected"],
+          "properties": {
+            "homologated": { "$ref": "#/$defs/statusKey" },
+            "homologation_rejected": { "$ref": "#/$defs/statusKey" }
+          }
+        },
+        "dev_result": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional dev issue status after Q9 (every qa_issues.mode; preview rows Dev issue / Dev current status / Dev status): unset key = dev issue stays in dev_running.",
+          "properties": {
+            "homologated": { "$ref": "#/$defs/statusKey" },
+            "homologation_rejected": { "$ref": "#/$defs/statusKey" }
+          }
+        },
+        "mr_edit": { "enum": ["glab", "none"] },
+        "comment_visibility": {
+          "enum": ["internal", "public"],
+          "description": "Q9 comment visibility (default internal): internal = add_issue_comment internal true; public = readable by every issue reader (customers included)."
+        },
+        "attachments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "max_per_comment": { "type": "integer", "minimum": 1, "maximum": 10 } }
+        }
+      },
+      "if": { "properties": { "qa_issues": { "properties": { "mode": { "enum": ["separate_project", "same_project"] } } } } },
+      "then": {
+        "required": ["status_result"],
+        "properties": { "status_sync": { "required": ["qa_from", "qa_running"] } }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider"],
+      "properties": {
+        "provider": { "enum": ["script", "auto", "url", "none"], "description": "auto = generic driver scripts/qa_env_auto.py reading the local environment cache (references/env-discovery.md)" },
+        "script": { "$ref": "#/$defs/text" },
+        "url": { "$ref": "#/$defs/text" },
+        "version_url": { "$ref": "#/$defs/text" },
+        "timeouts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "up": { "$ref": "#/$defs/seconds" },
+            "seed": { "$ref": "#/$defs/seconds" },
+            "reset": { "$ref": "#/$defs/seconds" },
+            "default": { "$ref": "#/$defs/seconds" }
+          }
+        },
+        "health_checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "url", "expect"],
+                "properties": {
+                  "kind": { "const": "http" },
+                  "url": { "$ref": "#/$defs/text" },
+                  "expect": { "type": "integer", "minimum": 100, "maximum": 599 }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind"],
+                "properties": { "kind": { "const": "login" } }
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "provider": { "const": "script" } } }, "then": { "required": ["script", "health_checks"] } },
+        { "if": { "properties": { "provider": { "const": "auto" } } }, "then": { "required": ["health_checks"] } },
+        { "if": { "properties": { "provider": { "const": "url" } } }, "then": { "required": ["url", "version_url", "health_checks"] } }
+      ]
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "credentials_env"],
+      "properties": {
+        "strategy": { "enum": ["ui-form", "api-token", "storage-state"] },
+        "credentials_env": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$", "description": "Env var NAME only; never a value." }
+        },
+        "credentials_file": { "$ref": "#/$defs/text" },
+        "session_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "keys"],
+          "properties": {
+            "kind": { "$ref": "#/$defs/text" },
+            "keys": { "$ref": "#/$defs/textList" }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runner"],
+      "properties": {
+        "runner": { "enum": ["cypress", "playwright", "none"] },
+        "e2e_root": { "$ref": "#/$defs/text" },
+        "e2e_authoring": { "enum": ["auto", "repo-local", "ns-e2e-tests"] },
+        "e2e_git": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "base_branch": { "$ref": "#/$defs/text" },
+            "branch_pattern": { "$ref": "#/$defs/text" },
+            "commit_prefix": { "$ref": "#/$defs/text" },
+            "commit_language": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+            "remote": { "$ref": "#/$defs/text" },
+            "protected_branches": { "$ref": "#/$defs/textList" }
+          }
+        },
+        "e2e_lint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "forbid_spec_intercepts": { "type": "boolean" }
+          }
+        },
+        "browser_tool_preference": { "$ref": "#/$defs/textList" },
+        "stability_runs": { "type": "integer", "minimum": 2 },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "checkpoint_min": { "type": "integer", "minimum": 1 }
+          }
+        }
+      },
+      "if": { "properties": { "runner": { "enum": ["cypress", "playwright"] } } },
+      "then": { "required": ["e2e_root"] }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_prefix", "seed", "teardown"],
+      "properties": {
+        "run_prefix": { "$ref": "#/$defs/text" },
+        "seed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["api", "script", "none"] },
+            "ref": { "$ref": "#/$defs/text" }
+          },
+          "if": { "properties": { "kind": { "enum": ["api", "script"] } } },
+          "then": { "required": ["ref"] }
+        },
+        "mock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowed": { "type": "boolean" },
+            "order": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["product_api", "db_fixture", "response_intercept"] }
+            }
+          }
+        },
+        "teardown": { "enum": ["discard_env", "none"] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir"],
+      "properties": {
+        "dir": { "type": "string", "pattern": "\\{run_id\\}", "description": "Run dir template; must contain {run_id} (one dir per run, registered as evidence_dir in run.json)." },
+        "capture": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["screenshot", "console", "network", "runner_video"] }
+        },
+        "pii_fields": {
+          "anyOf": [{ "$ref": "#/$defs/textList" }, { "const": "none_on_screens" }],
+          "description": "CSS selectors masked in the DOM before every screenshot, or none_on_screens (screens never show personal data). [] or absent = every screenshot unpublishable. Required at L2+ (qa_profile_rules.py)."
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["log"],
+      "properties": {
+        "on_full_success": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["containers", "volumes", "images", "worktrees", "evidence"] }
+        },
+        "keep_local_report_at_L1": { "type": "boolean" },
+        "log": { "$ref": "#/$defs/text" }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "criticality_weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high", "medium", "low"],
+          "properties": {
+            "critical": { "$ref": "#/$defs/positive" },
+            "high": { "$ref": "#/$defs/positive" },
+            "medium": { "$ref": "#/$defs/positive" },
+            "low": { "$ref": "#/$defs/positive" }
+          }
+        },
+        "blocked_scenario_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coverage", "depth", "impact", "evidence", "data_realism", "stability"],
+          "properties": {
+            "coverage": { "$ref": "#/$defs/nonNegative" },
+            "depth": { "$ref": "#/$defs/nonNegative" },
+            "impact": { "$ref": "#/$defs/nonNegative" },
+            "evidence": { "$ref": "#/$defs/nonNegative" },
+            "data_realism": { "$ref": "#/$defs/nonNegative" },
+            "stability": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "min_score": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "e2e_reviewer": { "$ref": "#/$defs/text" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "autonomy_level": { "const": "L3" } } },
+      "then": {
+        "properties": {
+          "execution": {
+            "required": ["e2e_git"],
+            "properties": { "e2e_git": { "required": ["base_branch", "branch_pattern", "commit_prefix", "commit_language"] } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "environment": { "properties": { "provider": { "enum": ["script", "auto"] } } } } },
+      "then": { "properties": { "data": { "properties": { "teardown": { "const": "discard_env" } } } } }
+    },
+    {
+      "if": { "properties": { "environment": { "properties": { "provider": { "const": "url" } } } } },
+      "then": { "properties": { "data": { "properties": { "teardown": { "const": "none" }, "seed": { "properties": { "kind": { "enum": ["api", "none"] } } } } } } }
+    }
+  ],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "textList": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "projectRef": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 1 }] },
+    "statusKey": { "type": "string", "pattern": "^status_[a-z0-9_]+$", "description": "gitlab-sync-config KEY, never a label name." },
+    "statusKeys": {
+      "anyOf": [
+        { "$ref": "#/$defs/statusKey" },
+        { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/statusKey" } }
+      ]
+    },
+    "positive": { "type": "number", "minimum": 0.000001 },
+    "nonNegative": { "type": "number", "minimum": 0 },
+    "seconds": { "type": "integer", "minimum": 1 }
+  }
+}

@@ -76,6 +76,7 @@ CI (`.github/workflows/validate-skills.yml`) roda em mudanças sob `skills/` e `
 - References do harness declaram `depends` no frontmatter
 - Catálogo bate com diretórios de skill (`node packages/harness/scripts/validate-catalog.js`)
 - Smoke tests da CLI harness
+- Testes dos scripts do homologador, em Python 3.9 e 3.12 (job `qa-homologation-tests`). Mesmo comando local: `python3 -m unittest discover -s skills/ns-qa-homologation/scripts/tests -p 'test_*.py'`. Arquivo de teste novo precisa do prefixo `test_` para entrar.
 
 Rode o validador de catálogo localmente antes de push ao adicionar ou renomear skills.
 

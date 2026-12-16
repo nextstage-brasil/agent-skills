@@ -1,0 +1,9 @@
+{
+  "name": "qa",
+  "requires_harness": ">=1.0.0",
+  "description": "Acceptance homologation of delivered GitLab issues, without the development cycle",
+  "includes": [
+    "skills/ns-qa-homologation",
+    "skills/ns-gitlab-board-sync"
+  ]
+}

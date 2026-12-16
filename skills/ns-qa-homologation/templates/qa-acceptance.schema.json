@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-acceptance.schema.json",
+  "title": "QA acceptance criteria (acceptance.yml, Q2)",
+  "description": "Structure of the Q2 artifact. Cross-checks (unique ids, assumption rules) live in qa_plan_rules.py. See references/acceptance-criteria.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["acceptance_version", "issue", "criteria"],
+  "properties": {
+    "acceptance_version": { "const": 1 },
+    "issue": { "type": "string", "pattern": "^[^\\s#]+#[0-9]+$", "description": "<project path>#<iid> of the development issue." },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "source", "criticality", "ambiguity"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^AC-[0-9]{1,6}$" },
+          "text": { "type": "string", "minLength": 1 },
+          "source": { "enum": ["issue", "derived", "confirmed"], "description": "issue = somebody wrote it; derived = inferred by the agent; confirmed = derived, then approved by the human (written only by qa_run.py criteria)." },
+          "criticality": { "enum": ["critical", "high", "medium", "low"] },
+          "ambiguity": { "enum": ["clear", "ambiguous"] },
+          "assumption": { "type": "string", "minLength": 1, "description": "Required when source is derived or ambiguity is ambiguous." },
+          "origin": { "type": "string", "minLength": 1, "description": "Where the criterion came from (issue section, comment, requirements, AC synthesis, handoff)." },
+          "source_quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "text"],
+            "description": "source issue without issue_lines: verbatim excerpt that states the criterion (runs created by 0.14.0+).",
+            "properties": {
+              "file": { "type": "string", "minLength": 1, "description": "issue-description.md or issue-comments.json of the run dir, or a project document relative to the repo root." },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          },
+          "issue_lines": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^L-[0-9]{1,6}$" },
+            "description": "issue-lines.json lines this AC tests (runs created by 0.8.0+: every line maps to an AC or to excluded_lines)."
+          }
+        }
+      }
+    },
+    "documents_searched": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Project documents looked at for written criteria, relative to the repo root; required before asking the human to confirm inferred criteria ([] = none exist)."
+    },
+    "excluded_lines": {
+      "type": "array",
+      "description": "issue-lines.json lines that are not an acceptance criterion, each with the reason (and the comment that removed it from scope, when one did).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line", "reason"],
+        "properties": {
+          "line": { "type": "string", "pattern": "^L-[0-9]{1,6}$" },
+          "reason": { "type": "string", "minLength": 1 },
+          "cited_comment": { "type": "string", "minLength": 1, "description": "Comment (author, date, link) that changed the scope." }
+        }
+      }
+    }
+  }
+}

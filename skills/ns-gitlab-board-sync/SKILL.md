@@ -4,7 +4,7 @@ description: "(NS) Sync existing GitLab issues with local planning/execution —
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.3"
+  version: "1.4"
 ---
 
 # GitLab Board Sync
@@ -24,6 +24,7 @@ Read `references/gitlab-sync-config.template.md` for expected fields:
 
 - `project_id`, `milestone_id`, `assignee_default`
 - `status_backlog`, `status_in_progress`, `status_done`, `status_blocked`
+- Optional homologation keys (`status_ready_for_homologation`, `status_in_homologation`, `status_homologated`, `status_homologation_rejected`) — QA homologation flow only; this skill never applies them. QA flow starts from `status_done` too (dev issue → in homologation) and may set the dev issue after its verdict (QA profile `dev_result`, e.g. rejected → `status_backlog` = Start again); issue in a homologation status → Status guard "Any other" (untouched)
 - `rf_label_format`, `base_branch`, `work_branch`, `mr_target_branch`
 
 Config = **single source** of status label names. Label name missing/unconfirmed → ask human once, record in config. Never guess. No label-listing MCP tool.

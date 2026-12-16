@@ -17,7 +17,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node bin/cli.js list --presets && node bin/cli.js validate && node bin/cli.js --dry-run --yes --preset gitlab && node bin/cli.js --dry-run --yes --preset spec-driven && node test/sync-smoke.mjs && node test/export-external.mjs",
+    "test": "node bin/cli.js list --presets && node bin/cli.js validate && node bin/cli.js --dry-run --yes --preset gitlab && node bin/cli.js --dry-run --yes --preset qa && node bin/cli.js --dry-run --yes --preset spec-driven && node test/sync-smoke.mjs && node test/export-external.mjs && node test/qa-env-fixture.mjs",
     "export:external": "node scripts/build-external.mjs",
     "validate:external": "node scripts/validate-external.js",
     "generate:coder-routing-doc": "node scripts/generate-coder-skill-routing-doc.mjs",

@@ -1,6 +1,7 @@
 /**
  * Built-in thin skill bridges. Presets that install the mapped skill get the
  * matching subagent seeded into manifest.subagents (model preserved on update).
+ * `extraSteps` = bridge-specific rules appended to the generated canonical body.
  */
 export const DEFAULT_SUBAGENTS = [
   {
@@ -39,6 +40,22 @@ export const DEFAULT_SUBAGENTS = [
       antigravity: 'inherit',
     },
     readonly: false,
+  },
+  {
+    name: 'qa-agent',
+    skill: 'ns-qa-homologation',
+    description:
+      '(NS) Thin bridge to ns-qa-homologation. Invoke only when asked by name for acceptance homologation of a delivered issue — loads AGENTS.md then the skill workflow.',
+    model: {
+      cursor: 'inherit',
+      claude: 'sonnet',
+      antigravity: 'inherit',
+    },
+    readonly: false,
+    extraSteps: [
+      '**Bridge mode — human pauses** (skill `SKILL.md` → Bridge mode). You have no channel to the human. At any skill pause (`qa_run.py next` action `wait`; Q0 profile errors) record it, then end your turn with the final line `PAUSED: <reason> <path>` exactly as `next` prints it in `bridge`. The parent session shows `<path>` verbatim to the human and re-invokes you with the human\'s literal reply.',
+      '**Never answer for the human.** Approval, continue, and publish answers come only from that relayed reply (recorded verbatim as `answer_text`) — never from the request text ("homologate and publish"), never from a paraphrase.',
+    ],
   },
 ];
 

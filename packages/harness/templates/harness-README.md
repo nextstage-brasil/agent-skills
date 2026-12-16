@@ -90,6 +90,7 @@ Canonical bodies live in `agents/{name}.md`. Metadata (skill link, model, readon
 | `coder-agent.md` | `ns-coder` | `inherit` / `sonnet` | `false` |
 | `reviewer-agent.md` | `ns-reviewer` | `inherit` / `opus` | `true` |
 | `task-writer-agent.md` | `ns-spec-driven` (`references/task-generator.md`) | `inherit` / `haiku` | `false` |
+| `qa-agent.md` | `ns-qa-homologation` | `inherit` / `sonnet` | `false` |
 
 **Project owns `model`.** Edit `manifest.json`, then `harness sync`. `harness update` refreshes adapter bodies but **never** resets your model values.
 
@@ -102,7 +103,7 @@ Orchestrators follow spawn gate in `ns-harness` → `references/subagent-dispatc
     "canonical": "agents/reviewer-agent.md",
     "skill": "ns-reviewer",
     "description": "(NS) Thin bridge…",
-    "model": { "cursor": "grok-4.7[context=256k,reasoning_effort=medium,fast=false]", "claude": "opus" },
+    "model": { "cursor": "inherit", "claude": "opus", "antigravity": "inherit" },
     "readonly": true
   }
 ]

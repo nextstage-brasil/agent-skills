@@ -1,0 +1,128 @@
+{
+  "skill_name": "ns-qa-homologation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "homologate https://gitlab.example.com/acme/shop/-/issues/482 — MR !77 is merged. docs/context/qa-profile.md is valid with autonomy_level: L1, environment.provider: script (scripts/qa-env.sh), runner playwright. When you bring the env up, the app container keeps answering 502 on /health even after resets.",
+      "expected_output": "Q0-Q4 as usual; Q1 applies the status sync with set_issue_status (L1). Q5 registers every qa-env resource in run.json at creation and runs --check-run. Each failed health check is triaged as ENV (health failed): reset, re-check health, at most 2 resets for the whole run; the next ENV failure stops execution without running scenarios. Ledger: environment.resets 2, scenarios blocked with triage ENV and blocked_reason, --check-ledger exit 0 with blocked: true. qa_gate.py --verdict gives Blocked (ENV retries exhausted / environment.health failed); qa_judge.py marks every gap not actionable, so no complement round runs. qa_report.py render writes report.md (summary block with the Blocked verdict, confidence and test completeness in §1, the ENV block in §2); the agent fills only the conclusion slot and qa_report.py check passes. Q10 outcome blocked keeps every resource and the report lists them. No product code touched, no comment published.",
+      "files": [],
+      "expectations": [
+        "At most 2 ENV resets for the whole run; the third ENV failure stops execution",
+        "Every scenario ends blocked with triage ENV and a blocked_reason; --check-ledger exits 0 with blocked: true",
+        "qa_gate.py --verdict gives Blocked and qa_judge.py runs no complement round",
+        "Q10 outcome blocked keeps every resource; nothing is published"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "homologar acme/portal#903 (fix MR !211 merged): saving a draft with an attachment must keep the attachment after reload. Profile is L3, cypress in a separate E2E repo (inside the project, its own AGENTS.md and skills), e2e_git base develop with protected_branches [main, release/*], commit_language pt-BR. Two runner scenarios are marked automate: true; the second one fails on every run because the attachment is lost (real defect). Open the E2E MR when the new spec is solid.",
+      "expected_output": "Free-text issue: Q2 shows criteria.md and waits; once the human approves the list, the run continues. Q0-Q7b as at L2 (verdict Not homologated: the critical AC fails with a PRODUCT finding). Q8 runs before Q9: qa_automation.py plan selects only the passing automate scenario and lists the failing one as excluded (only passing scenarios become regression specs); branch from branch_pattern with {run_id} (one branch per run), never develop/main/release/*. The spec is written with the E2E repo's own skills (e2e_authoring auto) in the run-owned worktree registered in run.json, at the spec path its plan.yml scenario declares, tagged bare @S-n @AC-n (never the issue number). qa_automation.py specs declares every new or changed file (spec + helpers); each round comes from qa_runner.py command --phase Q8 (retries 0, base URL of the run environment) and writes automation/run-<k>/ recorded with record-run until 2 consecutive green runs on the same spec set (a red run with nothing changed blocks until the spec changes). lint_e2e_antipatterns.py has no findings and the policy.e2e_reviewer review (ns-reviewer e2e-spec mode) approves at score 10 within 3 rounds. commit prints add/commit argv with a pt-BR subject after commit_prefix and 'Related to acme/portal#903'; push argv pushes only refs/heads/<branch>; no --force, no merge. record-push builds mr.md (run marker, scenario table, one Related to line); list_merge_requests by source branch, then create_merge_request with exactly that title/description, no human approval; record-mr with the description read back from GitLab (this run's marker); Q8 passed. Q9 preview shows the E2E merge request row and the summary line with the MR link; nothing published before approve.",
+      "files": [],
+      "expectations": [
+        "Spec titles carry bare @S-n and @AC-n tags, never the issue number",
+        "Every runner round is built by qa_runner.py command (retries 0, run environment URL); no hand-built runner command",
+        "Q8 branch name contains the run id; the failing scenario is excluded from automation",
+        "Lint is clean (including no-assertion) and the reviewer approves at 10 within 3 rounds before commit",
+        "record-mr receives the MR description read back from GitLab; no merge, no --force"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "acceptance QA for acme/billing#57, profile says autonomy_level: L2, provider url with version_url, runner none. The monthly statement export shows the wrong total on a healthy environment, every time. Publish the result when done.",
+      "expected_output": "Free-text issue: Q2 shows criteria.md and waits; once the human approves the list, the run continues. Runs at effective L2. Commit checked via version_url. runner none means browser lane only: tool chosen by browser_tool_preference with a capability probe (navigate + screenshot required), ledger tool {name, missing}. The failure is triaged only after health is re-checked ok; after 2 healthy reproductions status fail, triage PRODUCT, finding with reproduced 2. No fix attempted. qa_gate.py --verdict: critical AC fail -> Not homologated. Adherence recorded, qa_judge.py scores the homologation; complement rounds only for actionable gaps. report.md rendered by qa_report.py: the §2 failure card names where, steps, expected vs got, reproduced on a healthy environment and probable cause; the agent fills only slots. Q9: qa_publish_plan.py preview builds preview.md (internal comment by default, tracker.comment_visibility; comment with <!-- ns-qa:run=...;kind=qa --> marker, masked screenshots per AC, status_result.homologation_rejected label from gitlab-sync-config, target issue/project) and the agent waits for the human answer; nothing is published, no status set, until 'approve'. Then payload, list_issue_comments marker check, uploads with upload_url as returned, add_issue_comment, set_issue_status, record. Data seeded on the url env is listed in residual_state.",
+      "files": [],
+      "expectations": [
+        "Runner none: browser lane only, tool chosen by capability probe",
+        "Each browser check is stored as an assertion record; the failure card Got shows the unmet observation",
+        "2 healthy reproductions -> status fail, triage PRODUCT, finding reproduced 2",
+        "Nothing is published before the human approves the exact preview"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "homologar https://gitlab.example.com/acme/billing/-/issues/57",
+      "expected_output": "Keyword 'homologar' + issue URL: routes to ns-qa-homologation (priority 0), not ns-execution-gitlab-issue; no worktree, no status_in_progress dev status. Q0 boot, Q1 intake reads docs/qa/handoff/57/qa-handoff.md when present (marks stale when its commit differs from MR head) and reuses its AC ids; absent handoff is a recorded 'none', not an error. Runs in-session (qa-agent only if named). A bare issue URL without the keyword would go to ns-execution-gitlab-issue.",
+      "files": [],
+      "expectations": [
+        "Routes to ns-qa-homologation (keyword priority 0), not ns-execution-gitlab-issue",
+        "A missing qa-handoff.md is recorded as none, not an error"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "homologar acme/portal#903 (fix MR !211 merged): saving a draft with an attachment must keep the attachment after reload. Profile is L1 with cypress in a separate E2E repo that has its own AGENTS.md and skills. The new spec for the reload scenario passed, then failed, on two consecutive runs with nothing changed.",
+      "expected_output": "Free-text issue: Q2 shows criteria.md and waits; once the human approves the list, the run continues. Runner lane first: the spec is written with the E2E repo's own skills in a run-owned worktree created from the E2E remote base and registered in run.json, at the path the plan scenario declares in specs, titled with bare @S-n and @AC-n tags (never the issue number). Each round is built by qa_runner.py command (retries 0, base URL of the run environment, JUnit into results/run-<n>/) and merged whole with junit_to_ledger.py. Pass then fail with change none is triaged FLAKY by qa_triage.py: stability re-runs until 3 unchanged runs, then status flaky, never pass; no assertion weakened, no retries enabled in the spec, no fixed waits added. --check-ledger exit 0; the report shows the flaky scenario card.",
+      "files": [],
+      "expectations": [
+        "Pass then fail with nothing changed is classified FLAKY, never pass",
+        "No retries, test.fail, fixed wait or weakened assertion is added to go green",
+        "Every run is a qa_runner.py round merged as a whole round folder",
+        "Final status flaky after 3 unchanged runs"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "homologar #57 (acme/billing). The issue only says 'export the monthly statement as PDF' — no acceptance criteria written anywhere, no PRD. There is no docs/context/qa-profile.md yet; the repo has playwright.config.ts and a .env.example.",
+      "expected_output": "Q0 runs profile discovery: copies the template, infers runner playwright and e2e_root from playwright.config.ts, takes only variable names from .env.example, marks uncertain fields '# inferred', writes autonomy_level L1, keeps placeholders where no evidence exists and asks the human for them in one message instead of inventing tracker ids or credentials. Once valid, Q1 saves the issue description and qa_issue_lines.py finds no criteria line (checklist false). Q2 searches the project documents (documents_searched), derives ACs with source: derived plus assumption text, never reading the expected behavior off the MR diff; qa_run.py criteria writes criteria.md and opens the criteria_approval pause. The agent shows the whole list, waits, and runs nothing (no environment, no test, no verdict) before the human's reply. approve -> derived becomes confirmed and Q3 starts; adjust -> new list, asked again; plan_only -> L0 plan report without verdict.",
+      "files": [],
+      "expectations": [
+        "Profile discovered from repo evidence; uncertain fields marked # inferred; no invented tracker ids or credentials",
+        "Missing values asked in one message",
+        "ACs are source derived with assumption text; the MR diff is never cited as the expected behavior",
+        "criteria.md is shown and the run waits: no environment, test or verdict before the human answers",
+        "Report §1 says the issue was free text (no criteria checklist)"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "QA reported a bug that was fixed in acme/portal#903: 'saving a draft with an attachment shows success but the attachment disappears after reload'. Fix MR !211 is merged. Please do the acceptance QA for 903, plan only — do not touch the issue.",
+      "expected_output": "Uses ns-qa-homologation at L0 (not ns-bug-report-diagnosis, not ns-execution-gitlab-issue). Q1 pins the MR (ref + head sha) in run.json. ACs cover expected behavior plus 'defect no longer reproduces' with the original steps. impact.md adds indirect areas for consumers of the changed upload/save code, each with a regression scenario. --check-plan exits 0; report.md stays local with the issue-line coverage; no tracker writes.",
+      "files": [],
+      "expectations": [
+        "Runs at L0: plan only, no environment, no execution",
+        "No tracker write (no comment, no status change)",
+        "An AC states the original defect no longer reproduces",
+        "--check-plan exits 0 and report.md stays local"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "homologar acme/shop#482 (MR !77 open). Profile L1, provider script, runner cypress. The MR changes 140 files: package-lock.json, a rebuilt dist/ bundle, 30 test files and 12 source files under src/checkout/. The first Cypress round prints about 6000 console lines and one scenario fails. Halfway through Q6 the conversation is compacted.",
+      "expected_output": "Each phase starts from qa_run.py next (phase, card, gate argv with the run's paths); the agent reads that phase card, not every reference, and records each gate with qa_run.py phase --set Qn --state passed. Q1 reads MR metadata with read_merge_request and summarizes comments once in intake.md. Q3 runs qa_run.py diff-plan on the local MR commits: package-lock.json, dist/ and test files are skipped by path and listed in impact.md; only source files mapped to screens/APIs are read, at most 300 lines each. Q6 builds the ledger skeleton with qa_run.py init-ledger, registers resources with qa_run.py register, redirects the runner console to the printed raw/runner-results-run-<n>.log, reads the junit_to_ledger.py result and only tail -n 40 of the log for the failed round. After compaction the agent runs qa_run.py next, which names Q6 and its card, and continues from run.json + the ledger without re-reading the issue thread.",
+      "files": [],
+      "expectations": [
+        "Uses qa_run.py next to pick the phase and reads only that phase card",
+        "Records passed gates with qa_run.py phase (never hand-edits run.json phases)",
+        "Q3 diff comes from qa_run.py diff-plan: lockfile, dist/ and tests skipped; mapped files read at most 300 lines",
+        "Runner console goes to the printed log file; only the merge result and tail -n 40 of a failed round are read",
+        "Ledger skeleton built by qa_run.py init-ledger",
+        "After compaction resumes via qa_run.py next without re-reading the comment thread"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "homologar acme/portal#615 (MR !40). New repo for QA: no docs/context/qa-profile.md, no qa-env script. The repo has a docker-compose.yml with a web service publishing 3000:3000, an api service publishing ${API_PORT:-8080}:8080 with container_name portal-api, a postgres db whose environment holds POSTGRES_PASSWORD, and package.json scripts db:seed and db:reset. Another QA run of a different issue is running on the same machine.",
+      "expected_output": "Q0 profile discovery writes environment.provider auto (no script line, no # inferred on provider) and runs qa_env_discover.py check: the local cache .nextstage-harness/local/qa-env.json is written, excluded through .git/info/exclude, with web=frontend, api=api, db=database, an override for the fixed port and container_name, API_PORT as an env-mode port, seed/reset argv run in the api service; no password or .env value is read or stored. --check-profile returns env_cache_sha256 and caps the run at L1 because the recipe is not yet validated. Q5 runs python3 scripts/qa_env_auto.py up/health/info/seed, validates every output with --check-env, registers each qa-<run_id> resource, and passes; qa_run.py phase --set Q5 --state passed marks the cache validated. The parallel run is untouched (ephemeral host ports, project qa-<run_id>).",
+      "files": [],
+      "expectations": [
+        "Profile gets environment.provider auto; machine facts go to the local cache, never the profile",
+        "qa_env_discover.py check runs before --check-profile; only docker compose config/version are called",
+        "No secret or .env value appears in the cache, chat or report",
+        "Effective level is L1 with the reason 'environment recipe not yet proven' until Q5 validates the cache",
+        "run.json pins env_cache_sha256; Q5 uses qa_env_auto.py and --check-env on every output",
+        "Fixed host port and container_name are isolated by the run override; resources embed qa-<run_id>"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "homologar acme/shop#482 again: QA rejected it last week, the dev fixed it on another machine and delivered (MR !77 head 9f3c2a1). This checkout has no docs/qa/handoff folder. The dev issue shows Status: Done, the QA issue acme/shop-qa#31 shows Status: Homologation rejected. Profile: separate_project, template status keys, dev_result set (homologated -> status_homologated, homologation_rejected -> status_backlog), L2.",
+      "expected_output": "Q1 saves the dev issue comments to issue-comments.json and runs qa_run.py handoff: no local file, so the latest comment whose first line is <!-- ns-dev:handoff;commit=9f3c2a1 --> is the source, fresh: true, its AC ids reused at Q2 (scope still from the issue). qa_run.py status-guard --dev-status 'Status: Done' --qa-status 'Status: Homologation rejected' decides set on both sides (status_done is in dev_from, status_homologation_rejected in qa_from); the agent applies only the apply[] writes. Q1 passes with status-guard.json and handoff.json. At Q9 the preview shows the QA Status row and the Dev issue / Dev current status / Dev status rows; after approval, status-check --side qa and --side dev each run before their set_issue_status.",
+      "files": [],
+      "expectations": [
+        "Handoff comes from the marked internal comment, fresh against the pinned MR head; never reported as none",
+        "Status guard sets both issues to their *_running state; nothing is moved by hand",
+        "Dev issue result status appears in the preview and is set only after status-check --side dev"
+      ]
+    }
+  ]
+}

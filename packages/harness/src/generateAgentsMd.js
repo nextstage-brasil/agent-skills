@@ -6,10 +6,15 @@ import { writeClaudeMdIfMissing } from './syncClaudeMd.js';
 import { listCategories } from './catalog.js';
 import { loadManifest } from './manifest.js';
 import { DEFAULT_SUBAGENTS } from './subagentsCatalog.js';
+import { AGENTS_MD_REFRESH_COMMAND, QA_SKILL } from './qaRoutingCheck.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DOCKER_TESTING_SECTION = readFileSync(
   join(__dirname, '..', 'templates', 'snippets', 'docker-and-testing.md'),
+  'utf8',
+).trimEnd();
+const ACCEPTANCE_TIER_SECTION = readFileSync(
+  join(__dirname, '..', 'templates', 'snippets', 'acceptance-tier.md'),
   'utf8',
 ).trimEnd();
 
@@ -126,9 +131,19 @@ function buildSddChain(installed) {
   return items.length > 0 ? items.join('\n') : '_No SDD planning skills installed._';
 }
 
+/** Skill reference that never sends the agent to a skill the project does not have. */
+function skillRef(installed, skill, prefix = '') {
+  return `\`${prefix}${skill}\`${installed.includes(skill) ? '' : ' _(not installed)_'}`;
+}
+
 function buildImplementationRoutingTable(installed) {
   const set = new Set(installed);
   const rows = [
+    {
+      priority: 0,
+      signal: 'Explicit homologation keyword ("homologate" / "homologar" / "acceptance QA" / `/ns-qa-homologation`) + issue URL or IID — not a bare `ISSUE_URL`',
+      skill: 'ns-qa-homologation',
+    },
     { priority: 1, signal: 'GitLab `ISSUE_URL` or "implement this issue"', skill: 'ns-execution-gitlab-issue' },
     { priority: 2, signal: 'Feature / version / SDD / multi-day scope', skill: 'ns-spec-driven' },
     { priority: 3, signal: 'Autonomous local plan, no issue', skill: 'ns-autonomous' },
@@ -139,11 +154,20 @@ function buildImplementationRoutingTable(installed) {
 
   return rows
     .filter(({ skill }) => set.has(skill) || skill === 'ns-coder')
-    .map(({ priority, signal, skill }) => {
-      const status = set.has(skill) ? `\`${skill}\`` : `\`${skill}\` _(not installed)_`;
-      return `| ${priority} | ${signal} | ${status} |`;
-    })
+    .map(({ priority, signal, skill }) => `| ${priority} | ${signal} | ${skillRef(installed, skill)} |`)
     .join('\n');
+}
+
+/** Homologation routing exception is embedded only when the skill it routes to is installed. */
+function buildIssueUrlHardStop(installed) {
+  const base = `GitLab \`ISSUE_URL\` → ${skillRef(installed, 'ns-execution-gitlab-issue')} — never ad-hoc coder on the main checkout.`;
+  if (!installed.includes(QA_SKILL)) return base;
+  return `${base} Exception: homologation keyword + issue URL → \`${QA_SKILL}\` (keyword wins; no URL-only routing to QA).`;
+}
+
+function buildQaRoutingNote(installed) {
+  if (!installed.includes(QA_SKILL)) return '';
+  return `\n\n**QA:** acceptance homologation of a delivered issue starts only on an explicit keyword ("homologate" / "homologar" / "acceptance QA") or \`/${QA_SKILL}\`, followed by an issue URL or IID. Dev delivery never auto-starts it. Runs in-session; \`qa-agent\` only when asked by name. \`qa-agent\` reply ending \`PAUSED: <reason> <path>\` = human pause: show \`<path>\` verbatim to the human, re-invoke \`qa-agent\` with the human's literal reply; never answer or approve for the human.`;
 }
 
 function buildImplementationNote(installed) {
@@ -190,6 +214,11 @@ function buildInstalledSkillsSection(installed) {
 
 function buildProjectSkillsSection() {
   return 'Author project-local skills under `.agents/skills/<name>/` per installed `ns-harness` → `references/project-skill-authoring.md`. The harness never installs third-party skills; review any upstream skill (source + pinned commit) before adding it. After each create or edit run `npx @nextstage-brasil/harness sync`.';
+}
+
+/** Acceptance-tier exception is embedded only when the skill it authorizes is installed. */
+function buildAcceptanceTierSection(installed) {
+  return installed.includes(QA_SKILL) ? `\n\n${ACCEPTANCE_TIER_SECTION}` : '';
 }
 
 function buildComplementsNote(installed) {
@@ -269,9 +298,9 @@ ${archRulesNote}
 
 | Mode | When | Entry |
 | ---- | ---- | ----- |
-| Planning | New feature, version, or SDD scope | \`/ns-spec-driven\` or SDD chain below |
+| Planning | New feature, version, or SDD scope | ${hasSdd ? '`/ns-spec-driven` or SDD chain below' : skillRef(installed, 'ns-spec-driven', '/')} |
 | Implementation | Approved plan, handoff, or GitLab issue | Implementation routing table below |
-| Ad-hoc | Quick fix, script, small diff — no version lifecycle | \`/ns-coder\` |
+| Ad-hoc | Quick fix, script, small diff — no version lifecycle | ${skillRef(installed, 'ns-coder', '/')} |
 
 ## Layout
 
@@ -291,11 +320,11 @@ ${buildSubagentsSection(root, installed)}
 
 ## Implementation routing
 
-Priority scan **1 → 5**; first matching signal wins. Full handoffs: installed \`ns-harness\` skill → \`references/code-skill-routing.md\`.
+Priority scan ${installed.includes(QA_SKILL) ? '**0 → 5**' : '**1 → 5**'}; first matching signal wins. Full handoffs: installed \`ns-harness\` skill → \`references/code-skill-routing.md\`.
 
 | Priority | Signal | Skill |
 | -------- | ------ | ----- |
-${buildImplementationRoutingTable(installed)}
+${buildImplementationRoutingTable(installed)}${buildQaRoutingNote(installed)}
 
 ## Workflows
 
@@ -333,7 +362,7 @@ ${buildProjectSkillsSection()}
 - Do not invent folders, skills, or agent personas not listed here (harness \`*-agent\` bridges in Project subagents are allowed).
 - Do not skip \`architecture-rules.md\` or \`project-rules.md\` before implementation.
 - Do not commit, push, or mutate GitLab state unless the active skill explicitly allows it for this run.
-- GitLab \`ISSUE_URL\` → \`ns-execution-gitlab-issue\` — never ad-hoc coder on the main checkout.
+- ${buildIssueUrlHardStop(installed)}
 - Do not fabricate \`{version_san}\` or \`docs/versions/\` unless the active skill's workflow requires it.
 
 ## Engineering guardrails
@@ -351,12 +380,12 @@ This file **routes** agents to skills and project rules. Stack, modules, and tec
 - Canonical rules: \`.nextstage-harness/rules/*.md\`
 - Subagent model bindings: \`.nextstage-harness/manifest.json\` → \`subagents\` (project-owned; update does not reset)
 - Regenerate adapters: \`npx @nextstage-brasil/harness sync\`
-- Refresh this file: \`npx @nextstage-brasil/harness agents-md\`
+- Refresh this file: \`${AGENTS_MD_REFRESH_COMMAND}\` (overwrites; re-apply hand edits) or \`/ns-harness agents-md\` (keeps custom sections)
 - Skills: \`.agents/skills/\` (canonical; Cursor reads here) — \`.claude/skills/\` symlinked for Claude Code when harness sync runs
 
 See \`ns-harness\` skill (\`session-boot.md\`, \`rules-sync.md\`).
 
-${DOCKER_TESTING_SECTION}
+${DOCKER_TESTING_SECTION}${buildAcceptanceTierSection(installed)}
 
 ## Language
 

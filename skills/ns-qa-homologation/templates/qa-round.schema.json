@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-round.schema.json",
+  "title": "QA runner round manifest (runner/<dir>-<round>.json)",
+  "description": "Written by scripts/qa_runner.py command before the agent runs the runner; never edited by hand. One runner invocation = one round: its JUnit reports land in `results`. junit_to_ledger.py (Q6) and qa_automation.py record-run (Q8) bind runs to it; --check-ledger re-checks target URL and spec hashes (runs created by 0.9.0+).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["round_version", "phase", "results", "runner", "base_url", "e2e_commit", "specs", "specs_sha256", "lint", "argv", "env", "at"],
+  "properties": {
+    "round_version": { "const": 1 },
+    "phase": { "enum": ["Q6", "Q8"] },
+    "results": {
+      "type": "string",
+      "pattern": "^(?:results|automation)/[A-Za-z0-9][A-Za-z0-9._-]*/$",
+      "description": "Round folder the JUnit reporter writes into, relative to the run dir."
+    },
+    "runner": { "enum": ["cypress", "playwright"] },
+    "base_url": {
+      "type": "string",
+      "pattern": "^https?://[^\\s,]+$",
+      "description": "URL the runner targets: env.json urls entry of the run environment (= ledger environment.url)."
+    },
+    "e2e_commit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+      "description": "HEAD of the run-owned E2E worktree (created from <remote>/<base>); specs on top are uncommitted."
+    },
+    "specs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "reused", "assertions"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_@+][A-Za-z0-9._/@+-]*$", "description": "Relative to the runner working dir (E2E dir of the worktree)." },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "reused": { "type": "boolean", "description": "Existing spec run as-is (plan existing hit): lint findings only warn, result rules still block." },
+          "assertions": { "enum": ["ok", "missing"], "description": "no-assertion lint rule result for the file's tagged tests." }
+        }
+      }
+    },
+    "specs_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules", "warnings", "config_sha256"],
+      "properties": {
+        "rules": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["location", "rule"],
+            "properties": { "location": { "type": "string", "minLength": 1 }, "rule": { "type": "string", "minLength": 1 } }
+          },
+          "description": "Findings on reused specs (never blocking, except result rules, which refuse the round)."
+        },
+        "config_sha256": { "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{64}$" }, { "type": "null" }] }
+      }
+    },
+    "argv": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "env": {
+      "type": "object",
+      "description": "Environment variables the argv needs (names and non-secret values only)."
+    },
+    "cwd": { "type": "string", "minLength": 1, "description": "Absolute runner working dir at command time (informational)." },
+    "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" }
+  }
+}

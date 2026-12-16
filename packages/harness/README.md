@@ -171,6 +171,8 @@ npx @nextstage-brasil/harness update --dry-run
 npx @nextstage-brasil/harness update --force
 ```
 
+`update` never regenerates `AGENTS.md`. Installed `ns-qa-homologation` + `AGENTS.md` without its routing row → `init` / `update` warn: run `npx @nextstage-brasil/harness agents-md --force` (overwrites; re-apply hand edits) or `/ns-harness agents-md` (keeps custom sections).
+
 ### Code complements (UI, docs, security)
 
 With `--preset spec-driven`, `gitlab`, or `agents`, harness resolves `ns-coder` `depends` — you get `ns-frontend-design`, `ns-docs-writer`, `ns-best-practices`, `ns-backend-tests`, and `ns-e2e-tests` without extra flags. `ns-coder` and `ns-spec-driven` delegate to the design/docs/hygiene skills when relevant.
@@ -235,16 +237,17 @@ Deep installer reference: [docs/README_INSTALLER.md](docs/README_INSTALLER.md)
 | -------------------- | ----------------------------------------------------------------------------------------------------- |
 | `spec-driven`        | SDD face + coder, review, investigator, autonomous, living-spec + code complements via `ns-coder` |
 | `gitlab`             | Everything in `spec-driven`, plus GitLab issues, board sync, CI generator, requirements enricher (alias: `spec-driven-gitlab`) |
+| `qa`                 | To homologate delivered GitLab issues, with or without the development cycle: `ns-qa-homologation` + `ns-gitlab-board-sync`; adds up with any other preset; Python 3.9+ required |
 | `project-manager`    | Human PM toolkit — `ns-project-manager` + `ns-requirements-enricher` (**no** SDD/code workers) |
 | `frontend`           | UI design, reverse prototype (`ns-proto-creator`), visual guides (alias: `frontend-prototype`)        |
 | `agents`             | `spec-driven` + LangGraph labs + `ns-postgres-rag` + `ns-graphrag` (aliases: `agent-creator`, `agents-api`) |
-| `full`               | Bundled presets (`gitlab` + `frontend` + `project-manager` + `agents`); includes `ns-postgres-rag` + `ns-graphrag` via `agents` |
+| `full`               | Bundled presets (`gitlab` + `qa` + `frontend` + `project-manager` + `agents`); includes `ns-postgres-rag` + `ns-graphrag` via `agents` |
 
 ```bash
 npx @nextstage-brasil/harness --preset <name> --yes
 ```
 
-Exact skill lists: `npx @nextstage-brasil/harness list`.
+What each preset adds: `npx @nextstage-brasil/harness list`. Presets of each skill: `npx @nextstage-brasil/harness list --skills`. Full resolved list: `--preset <name> --dry-run`.
 
 ---
 
@@ -271,7 +274,8 @@ Interactive wizard groups catalog skills by `catalog.json` **categories**. `impl
 | Command                        | Description                                                                        |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `harness` / `harness init`     | Install skills, scaffold, sync adapters, generate `AGENTS.md`                      |
-| `harness list`                 | Presets and skill catalog                                                          |
+| `harness list`                 | Presets: size and what each adds to the preset it extends                          |
+| `harness list --skills`        | Every skill and the presets that install it                                        |
 | `harness prepare`              | Print brownfield prepare instructions (`/ns-harness prepare`)                      |
 | `harness sync`                 | Absorb orphan Cursor rules + regenerate adapters; create `CLAUDE.md` stub if missing when `claude-code` is active |
 | `harness sync --check`         | Local — exit 1 if adapters drift, orphan `.mdc`, or `CLAUDE.md` missing while `claude-code` is active |
@@ -364,7 +368,9 @@ Do **not** put `init` after flags (`--source … init` is invalid). `init` is th
 3. Runs `npx skills add` → `.agents/skills/`
 4. Scaffolds `.nextstage-harness/`, `.agents/`, `docs/` (unless `--no-scaffold`)
 5. `harness sync` — rule adapters + Claude skill symlinks
-6. `harness agents-md` — baseline `AGENTS.md` + `CLAUDE.md`
+6. `harness agents-md` — baseline `AGENTS.md` + `CLAUDE.md` (existing file kept; warns when it lacks installed `ns-qa-homologation` routing)
+
+Host requirements warn on every install path (preset, `--skill`, `--all`, manual): `ns-qa-homologation` → Python 3.9+.
 
 ---
 

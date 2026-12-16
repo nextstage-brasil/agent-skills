@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import { runInit, printList } from '../src/init.js';
+import { runInit } from '../src/init.js';
+import { printList } from '../src/listCatalog.js';
 import { syncRules } from '../src/syncRules.js';
 import { syncSkills } from '../src/syncSkills.js';
 import { syncSubagents } from '../src/syncSubagents.js';

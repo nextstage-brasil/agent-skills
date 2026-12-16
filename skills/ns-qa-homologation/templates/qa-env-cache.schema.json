@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-env-cache.schema.json",
+  "title": "QA environment cache (.nextstage-harness/local/qa-env.json)",
+  "description": "Machine-derived facts of how this repository starts on this machine (environment.provider auto). Written by scripts/qa_env_discover.py, read by scripts/qa_env_auto.py. Local, excluded from git, never holds a secret: env var names only, commands as argv arrays. Cross-field rules (argv[0] allowlist, url services, secret scan) live in qa_env_cache.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cache_version", "created_at", "validation", "fingerprint", "provider", "compose", "fixed_url", "slot", "urls", "health", "commands", "unresolved", "answers", "sources", "timings"],
+  "properties": {
+    "cache_version": { "const": 1 },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "validation": {
+      "description": "Last healthy up at a verified commit for this exact recipe (recipe_sha256). null = not validated: effective level capped at L1.",
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["at", "run_id", "commit", "recipe_sha256"],
+          "properties": {
+            "at": { "$ref": "#/$defs/timestamp" },
+            "run_id": { "type": "string", "pattern": "^[0-9]+-[0-9]{8}T[0-9]{4}Z$" },
+            "commit": { "type": "string", "pattern": "^[0-9a-f]{7,64}$" },
+            "recipe_sha256": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      ]
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "tools"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^(?!/)[A-Za-z0-9._@+-][A-Za-z0-9._/@+-]*(#scripts)?$" },
+              "sha256": { "$ref": "#/$defs/sha256" }
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["docker_compose"],
+          "properties": { "docker_compose": { "anyOf": [{ "type": "string", "pattern": "^[0-9][0-9A-Za-z.+-]*$" }, { "type": "null" }] } }
+        }
+      }
+    },
+    "provider": { "enum": ["compose", "fixed_url", "slot", null] },
+    "compose": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["files", "services", "override", "shared"],
+          "properties": {
+            "files": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/path" } },
+            "services": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "role", "ports", "container_name_fixed"],
+                "properties": {
+                  "name": { "$ref": "#/$defs/service" },
+                  "role": { "enum": ["frontend", "api", "database", "cache", "worker", "other"] },
+                  "ports": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["container_port", "mode", "protocol"],
+                      "properties": {
+                        "container_port": { "$ref": "#/$defs/port" },
+                        "mode": { "enum": ["ephemeral", "env", "fixed"] },
+                        "protocol": { "enum": ["tcp", "udp", "sctp"] },
+                        "env": { "$ref": "#/$defs/envName" }
+                      }
+                    }
+                  },
+                  "container_name_fixed": { "type": "boolean" }
+                }
+              }
+            },
+            "override": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["needed", "reasons"],
+              "properties": {
+                "needed": { "type": "boolean" },
+                "reasons": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } }
+              }
+            },
+            "shared": {
+              "type": "array",
+              "description": "external volumes / networks: not run-owned, never removed; data left there = ledger residual_state.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "name"],
+                "properties": { "kind": { "enum": ["volume", "network"] }, "name": { "$ref": "#/$defs/service" } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fixed_url": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["urls", "version_url"],
+          "properties": {
+            "urls": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "url"],
+                "properties": { "name": { "$ref": "#/$defs/urlName" }, "url": { "$ref": "#/$defs/url" } }
+              }
+            },
+            "version_url": { "$ref": "#/$defs/url" }
+          }
+        }
+      ]
+    },
+    "slot": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stack"],
+          "properties": { "stack": { "$ref": "#/$defs/argv" } }
+        }
+      ]
+    },
+    "urls": {
+      "type": "array",
+      "description": "compose: entry points read back with `docker compose port <service> <port>`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "service", "port"],
+        "properties": { "name": { "$ref": "#/$defs/urlName" }, "service": { "$ref": "#/$defs/service" }, "port": { "$ref": "#/$defs/port" } }
+      }
+    },
+    "health": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "service", "port", "path", "expect", "source"],
+        "properties": {
+          "name": { "$ref": "#/$defs/urlName" },
+          "service": { "$ref": "#/$defs/service" },
+          "port": { "$ref": "#/$defs/port" },
+          "path": { "type": "string", "pattern": "^/[A-Za-z0-9._~/-]*$" },
+          "expect": { "type": "integer", "minimum": 100, "maximum": 599 },
+          "source": { "$ref": "#/$defs/source" }
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "reset"],
+      "properties": { "seed": { "$ref": "#/$defs/command" }, "reset": { "$ref": "#/$defs/command" } }
+    },
+    "unresolved": {
+      "type": "array",
+      "description": "What discovery could not decide: answered once (qa_env_discover.py answer), kept in answers.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "question", "candidates", "sources"],
+        "properties": {
+          "key": { "$ref": "#/$defs/answerKey" },
+          "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "candidates": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+          "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } }
+        }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "value", "at"],
+        "properties": { "key": { "$ref": "#/$defs/answerKey" }, "value": {}, "at": { "$ref": "#/$defs/timestamp" } }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact", "source"],
+        "properties": { "fact": { "type": "string", "minLength": 1, "maxLength": 120 }, "source": { "$ref": "#/$defs/source" } }
+      }
+    },
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["up_seconds_last"],
+      "properties": { "up_seconds_last": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] } }
+    }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "path": { "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._@+-][A-Za-z0-9._/@+-]*$" },
+    "service": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 128 },
+    "urlName": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 64 },
+    "envName": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "maxLength": 128 },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "url": { "type": "string", "pattern": "^https?://[^\\s@/]+(/[^\\s]*)?$", "maxLength": 500 },
+    "source": { "type": "string", "pattern": "^[A-Za-z0-9._/@+-]+(:[0-9]+)?$", "maxLength": 300 },
+    "answerKey": { "type": "string", "pattern": "^(provider|compose\\.files|urls\\.(app|api)|services\\.[A-Za-z0-9][A-Za-z0-9._-]*\\.role|commands\\.(seed|reset)|fixed_url|slot)$" },
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000\\n\\r]+$" }
+    },
+    "command": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["argv", "service", "source"],
+          "properties": {
+            "argv": { "$ref": "#/$defs/argv" },
+            "service": { "anyOf": [{ "$ref": "#/$defs/service" }, { "type": "null" }], "description": "null = host, in the run worktree; else `docker compose exec -T <service>`." },
+            "source": { "$ref": "#/$defs/source" }
+          }
+        }
+      ]
+    }
+  }
+}
