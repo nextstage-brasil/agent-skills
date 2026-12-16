@@ -14,7 +14,7 @@ from pathlib import Path, PurePosixPath
 
 # Skill version (SKILL.md metadata.version; sync test). run.json `skill_version` = the version that created the
 # run: fields added by a version are required only in runs that record it (older run dirs stay resumable).
-SKILL_VERSION = "0.13.0"
+SKILL_VERSION = "0.14.0"
 _VERSION = re.compile(r"^([0-9]+)\.([0-9]+)\.([0-9]+)$")
 
 # Resource ids are interpolated into commands (docker, git, stack tools): the

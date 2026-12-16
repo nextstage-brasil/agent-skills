@@ -18,9 +18,10 @@ from pathlib import Path
 
 from qa_artifacts import JUDGMENT_FILE, LEDGER_FILE, PREVIEW_FILE, RUN_FILE, read_json
 from qa_common import Rejected
+from qa_criteria_rules import CRITERIA_FILE
 from qa_judge_rules import LOOP_BLOCKED
 from qa_phase_gates import CONTINUES_WHEN_FAILED, ENDING_ANSWERS, LEVEL_PHASES
-from qa_run_rules import PREVIEW_REASON
+from qa_run_rules import CRITERIA_REASON, PREVIEW_REASON
 
 SKILL = Path(__file__).resolve().parent.parent
 SCRIPTS = SKILL / "scripts"
@@ -31,7 +32,7 @@ _UNKNOWN = "<outcome>"
 _GATES = {
     "Q0": (("qa_gate.py", "--check-profile", "{profile}", "--repo", "{repo}"), ("qa_gate.py", "--check-run", "{run_json}")),
     "Q1": (("qa_issue_lines.py", "--run-dir", "{run_dir}", "--description", "issue-description.md"),),
-    "Q2": (),
+    "Q2": (("qa_run.py", "criteria", "--run-dir", "{run_dir}", "--repo", "{repo}", "--profile", "{profile}"),),
     "Q3": (("qa_run.py", "diff-plan", "--run-dir", "{run_dir}", "--repo", "{repo}", "--base", "<MR base sha>",
             "--head", "{mr_head}"),),
     "Q4": (("qa_gate.py", "--check-plan", "{run_dir}"),),
@@ -52,7 +53,8 @@ _GATES = {
                ("qa_report.py", "check", "--run-dir", "{run_dir}", "--profile", "{profile}")),
 }
 _REPORT_CARD = "Q4"  # L0 end: the Q4 card's last section
-_SHOWN_FILE = {PREVIEW_REASON: PREVIEW_FILE}  # pause reason -> file the human must see verbatim (else run.json)
+# pause reason -> file the human must see verbatim (else run.json)
+_SHOWN_FILE = {PREVIEW_REASON: PREVIEW_FILE, CRITERIA_REASON: CRITERIA_FILE}
 
 
 def bridge_line(reason: str, run_dir: Path) -> str:

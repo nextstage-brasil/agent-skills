@@ -183,7 +183,8 @@ def _source_problems(acceptance: dict, checklist: bool) -> list[str]:
         where = f"acceptance.criteria.{criterion['id']}"
         if criterion["source"] == "derived" and criterion.get("issue_lines"):
             errors.append(f"{where}: source derived but cites issue lines: an AC written from the issue is source issue")
-        if checklist and criterion["source"] == "issue" and not criterion.get("issue_lines") and "origin" not in criterion:
+        if checklist and criterion["source"] == "issue" and not (
+                criterion.get("issue_lines") or "origin" in criterion or "source_quote" in criterion):
             errors.append(f"{where}: source issue without issue_lines needs origin (the comment, requirements or AC "
                           "synthesis line it comes from); from the dev handoff alone it is source derived")
     return errors

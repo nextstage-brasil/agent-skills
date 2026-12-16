@@ -19,11 +19,21 @@
         "properties": {
           "id": { "type": "string", "pattern": "^AC-[0-9]{1,6}$" },
           "text": { "type": "string", "minLength": 1 },
-          "source": { "enum": ["issue", "derived"] },
+          "source": { "enum": ["issue", "derived", "confirmed"], "description": "issue = somebody wrote it; derived = inferred by the agent; confirmed = derived, then approved by the human (written only by qa_run.py criteria)." },
           "criticality": { "enum": ["critical", "high", "medium", "low"] },
           "ambiguity": { "enum": ["clear", "ambiguous"] },
           "assumption": { "type": "string", "minLength": 1, "description": "Required when source is derived or ambiguity is ambiguous." },
           "origin": { "type": "string", "minLength": 1, "description": "Where the criterion came from (issue section, comment, requirements, AC synthesis, handoff)." },
+          "source_quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "text"],
+            "description": "source issue without issue_lines: verbatim excerpt that states the criterion (runs created by 0.14.0+).",
+            "properties": {
+              "file": { "type": "string", "minLength": 1, "description": "issue-description.md or issue-comments.json of the run dir, or a project document relative to the repo root." },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          },
           "issue_lines": {
             "type": "array",
             "uniqueItems": true,
@@ -32,6 +42,11 @@
           }
         }
       }
+    },
+    "documents_searched": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Project documents looked at for written criteria, relative to the repo root; required before asking the human to confirm inferred criteria ([] = none exist)."
     },
     "excluded_lines": {
       "type": "array",

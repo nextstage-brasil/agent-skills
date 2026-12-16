@@ -315,7 +315,8 @@
               "checkpoint",
               "stall",
               "below_min_score",
-              "preview_approval"
+              "preview_approval",
+              "criteria_approval"
             ]
           },
           "resolved_at": {
@@ -337,8 +338,13 @@
               "approve",
               "adjust",
               "do_not_publish",
+              "plan_only",
               null
             ]
+          },
+          "criteria_sha256": {
+            "$ref": "#/$defs/sha256",
+            "description": "criteria_approval only: hash of the criteria shown in criteria.md (id, text, criticality); an approval holds only for that list."
           },
           "note": {
             "type": "string",

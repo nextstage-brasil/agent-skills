@@ -23,6 +23,11 @@ Subcommands (all: --run-dir RUN_DIR):
                ns-dev:handoff (FILE = list_issue_comments JSON saved in the run dir); fresh = its commit is the
                pinned MR head. Writes handoff.json (+ dev-handoff.md copy)
 
+  criteria     --profile MD [--repo .] [--answer approve|adjust|plan_only|stop --answer-text TEXT]
+               Q2: without --answer: origin of every criterion checked; inferred criteria at >= L1 -> criteria.md +
+               open criteria_approval pause (`needed` true: show the file, wait). With --answer: records the human's
+               reply; approve = the list as shown (derived -> confirmed), plan_only = the run goes on as L0
+
 Exit codes (1 never returned by design):
   0  done (written / printed)
   2  refused: run.json or ledger rule, gate not holding, phase not at this level / out of order, ledger exists,
@@ -60,10 +65,22 @@ from qa_common import (  # noqa: E402
     DEFAULT_PROFILE,
     InvalidInput,
     Rejected,
+    created_since,
     run_dir_file,
     utc_timestamp,
     write_json_atomic,
     write_text_atomic,
+)
+from qa_criteria_rules import (  # noqa: E402
+    CRITERIA_FILE,
+    CRITERIA_SINCE,
+    PLAN_ONLY_CAP,
+    basis_problems,
+    confirmation_pending,
+    confirmed_text,
+    criteria_sha256,
+    render_criteria,
+    searched_problems,
 )
 from qa_diff_plan import DIFF_PLAN_FILE, MAX_LINES, diff_plan  # noqa: E402
 from qa_env_cache import load as load_env_cache  # noqa: E402
@@ -82,12 +99,13 @@ from qa_handoff_rules import (  # noqa: E402
     from_file,
     handoff_record,
 )
+from qa_i18n import Labels  # noqa: E402
 from qa_next import RunPaths, decide, next_step  # noqa: E402
 from qa_output import Output, add_verbose  # noqa: E402
 from qa_phase_gates import SKIPPABLE, GateInput, gate_errors, level_problem, order_problems  # noqa: E402
 from qa_profile_rules import load_valid_profile, status_labels  # noqa: E402
 from qa_resume import PHASE_ORDER  # noqa: E402
-from qa_run_rules import AUTO_PROVIDER, check_run  # noqa: E402
+from qa_run_rules import AUTO_PROVIDER, CRITERIA_REASON, PLAN_ONLY, check_run  # noqa: E402
 from qa_scaffold import BrowserTool, ledger_skeleton, with_phase, with_resource  # noqa: E402
 from qa_schema_lite import SchemaLiteError, load_schema  # noqa: E402
 from qa_status_rules import STATUS_GUARD_FILE, STOP, StatusTransitions, guard_record, q1_actions  # noqa: E402
@@ -275,6 +293,66 @@ def cmd_handoff(args: argparse.Namespace) -> dict:
     return {"wrote": str(target), "copies": copies, **{key: record[key] for key in _HANDOFF_SUMMARY}}
 
 
+def _open_pause(run: dict) -> dict | None:
+    return next((pause for pause in run["pauses"] if pause["resolved_at"] is None), None)
+
+
+def _ask_criteria(run_dir: Path, run: dict, acceptance: dict, repo: Path, labels: Labels) -> dict:
+    if not confirmation_pending(run, acceptance):
+        return {"needed": False}
+    errors = searched_problems(acceptance, run_dir, repo)
+    if errors:
+        raise Rejected(*errors)
+    pause = _open_pause(run)
+    if pause and pause["reason"] != CRITERIA_REASON:
+        raise Rejected(f"open {pause['reason']} pause: answer it first")
+    if pause is None:
+        pause = {"at": utc_timestamp(), "phase": "Q2", "reason": CRITERIA_REASON, "resolved_at": None, "answer": None}
+        run["pauses"].append(pause)
+    pause["criteria_sha256"] = criteria_sha256(acceptance)
+    target = run_dir / CRITERIA_FILE
+    write_text_atomic(target, render_criteria(acceptance, labels))
+    _write_run(run_dir, run)
+    return {"wrote": str(target), "needed": True}
+
+
+def _answer_criteria(run_dir: Path, run: dict, acceptance: dict, answer: str, answer_text: str | None) -> dict:
+    pause = _open_pause(run)
+    if pause is None or pause["reason"] != CRITERIA_REASON:
+        raise Rejected(f"no open {CRITERIA_REASON} pause: run criteria without --answer first")
+    if not answer_text or not answer_text.strip():
+        raise Rejected("--answer-text required: the human's reply to criteria.md, verbatim (never the request text)")
+    approved = None
+    if answer == "approve":
+        if pause["criteria_sha256"] != criteria_sha256(acceptance):
+            raise Rejected(f"{ACCEPTANCE_FILE} changed since {CRITERIA_FILE} was shown: run criteria again, show it")
+        approved = confirmed_text(read_text(run_dir / ACCEPTANCE_FILE))
+    pause.update(resolved_at=utc_timestamp(), answer=answer, answer_text=answer_text)
+    if answer == PLAN_ONLY:
+        run["level"] = {**run["level"], "effective": "L0", "caps": [*run["level"]["caps"], PLAN_ONLY_CAP]}
+    _checked_run(run)
+    if approved is not None:
+        write_text_atomic(run_dir / ACCEPTANCE_FILE, approved)
+    return {"wrote": _write_run(run_dir, run), "answer": answer, "effective": run["level"]["effective"]}
+
+
+def cmd_criteria(args: argparse.Namespace) -> dict:
+    """Q2: nothing is tested on criteria the agent inferred until the human confirms the exact list."""
+    run_dir = Path(args.run_dir)
+    run = _read_run(run_dir)
+    profile = _profile_data(args, run)
+    if not created_since(run, CRITERIA_SINCE):
+        return {"needed": False}
+    acceptance = _schema_valid(run_dir, ACCEPTANCE_FILE, "qa-acceptance.schema.json")
+    if args.answer:
+        return _answer_criteria(run_dir, run, acceptance, args.answer, args.answer_text)
+    repo = Path(args.repo).resolve()
+    errors = basis_problems(acceptance, run_dir, repo)
+    if errors:
+        raise Rejected(*errors)
+    return _ask_criteria(run_dir, run, acceptance, repo, Labels.for_tag(profile.get("language")))
+
+
 _COMMANDS = {
     "next": cmd_next,
     "phase": cmd_phase,
@@ -283,6 +361,7 @@ _COMMANDS = {
     "diff-plan": cmd_diff_plan,
     "status-guard": cmd_status_guard,
     "handoff": cmd_handoff,
+    "criteria": cmd_criteria,
 }
 
 
@@ -330,6 +409,10 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     guard.add_argument("--qa-status", metavar="LABEL", help="QA issue Status label (read_issue); not with mode none")
     handoff = sub("handoff")
     handoff.add_argument("--comments", metavar="FILE", help="list_issue_comments of the dev issue, JSON, in the run dir")
+    criteria = sub("criteria")
+    criteria.add_argument("--profile", default=DEFAULT_PROFILE, metavar="PROFILE_MD")
+    criteria.add_argument("--answer", choices=("approve", "adjust", PLAN_ONLY, "stop"))
+    criteria.add_argument("--answer-text", metavar="TEXT", help="the human's reply, verbatim")
     return parser.parse_args(argv)
 
 
@@ -341,6 +424,7 @@ _SUMMARY_KEYS = {
     "diff-plan": ("argv_prefix", "max_lines", "review", "skipped"),
     "status-guard": ("proceed", "apply"),
     "handoff": _HANDOFF_SUMMARY,
+    "criteria": ("needed", "answer", "effective"),
 }
 
 

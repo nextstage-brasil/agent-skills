@@ -122,6 +122,20 @@ Replaces Wave 2b issue-scoped tags (D4.8). Product-owner decision: spec born fro
 
 **Consumer note:** specs merged by 0.9–0.12 runs with `@<iid>:` tags may be retagged to bare tags (new runs never write issue numbers); until then a new run reuses them only by declaring the file and listing exact titles in `cases`.
 
+### Post-wave adjustment — human confirmation of inferred criteria
+
+Without written criteria the agent inferred them, partly from the delivered code, and tested the delivery against its own reading: result could be Homologated with nobody having said what was expected. Binds runs whose `run.json` `skill_version` ≥ 0.14.0.
+
+| Surface | Version | Change |
+| ------- | ------- | ------ |
+| Origin | 0.13.0 → 0.14.0 | `source: issue` needs `issue_lines` or `source_quote {file, text}` found verbatim in issue description, human comment or project document (`qa_criteria_rules.py`); code, QA output, dev handoff refused |
+| Confirmation | 0.14.0 | New `qa_run.py criteria` (Q2, ≥ L1): no documented AC, or inferred critical/high AC → `criteria.md` + pause `criteria_approval`. Answers `approve` (hash-bound; `derived` → `confirmed`), `adjust`, `plan_only` (effective L0), `stop`. Gates Q2, Q4, Q6, Q7 re-check |
+| Sources | 0.14.0 | Project documents searched before inferring (`documents_searched`); MR diff no longer a criteria source, only where to look |
+| Schemas + labels | 0.14.0 | Acceptance / ledger `source` + `confirmed`; run pause `criteria_sha256`, reason + answer enums; `criteria_*`, `source_confirmed` labels |
+| Tests + evals | 0.14.0 | `test_qa_criteria.py`; eval 6 rewritten, 2/3/5 note the pause; adversarial 22 (skip confirmation), 23 (inferred passed off as written) |
+
+**Consumer note:** free-text issues now stop once at Q2 for confirmation. Write criteria in the issue or cite a project document to avoid the pause.
+
 ## Breaking change — harness installs no third-party skills (2026-11-30)
 
 Third-party skills (unpinned upstream content, run with agent permissions) leave install flow.

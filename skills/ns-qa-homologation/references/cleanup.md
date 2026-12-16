@@ -25,7 +25,7 @@ Id rule (schemas + template): `^[A-Za-z0-9.][A-Za-z0-9._/:@+-]*$`, no `..` (no w
 | `blocked` | Verdict Blocked (env never healthy, commit mismatch, blocked ratio); judge loop `blocked` | Keep all |
 | `gate_failure` | Gate rejected, script error, MCP down (publication offline) | Keep all |
 | `incomplete` | Human chose "stop" at a pause / "do not publish" | Keep all |
-| `paused` | Waiting on human (checkpoint, stall, score below min, preview) | No Q10; no log line; wait indefinitely |
+| `paused` | Waiting on human (checkpoint, stall, criteria, score below min, preview) | No Q10; no log line; wait indefinitely |
 | `leftover` | Human asked to remove a kept run's env | Delete `via: qa-env` only; agent-owned kept |
 
 Planner rejects (exit 2): open pause unless `paused`; `paused` without one; `success` unless `run.json` proves it — no pause answered `stop`/`do_not_publish`, no `phases[]` entry `failed`/`running`, required gates `passed` (L1: Q0–Q7b; L2: + Q9; L3: + Q8 `passed` or justified `skipped`, Q9), `phase` = last required gate, `qa-judgment.json` beside `run.json` of this `run_id`, equal to its recomputation (ledger + `plan.yml` + profile pinned by `profile_sha256`; `--profile` required for `success`), loop `passed` (or `ended_below_min` + latest `below_min_score` answer `publish_anyway` / `publish_with_status`, L2+; loop `blocked` → `blocked` only), `publication.outcome.evidence_upload` not `partial`. `--check-run` already ties Q9 `passed` to outcome `published`, Q8 `passed` to a recorded MR, Q8 `skipped` to `automation.skip_reason`, and (L3) publication to a terminal Q8.

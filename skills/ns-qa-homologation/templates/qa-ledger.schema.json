@@ -66,7 +66,7 @@
         "properties": {
           "id": { "type": "string", "pattern": "^AC-[0-9]{1,6}$" },
           "text": { "type": "string", "minLength": 1 },
-          "source": { "enum": ["issue", "derived"], "description": "derived = assumed by the agent; a derived critical AC caps the verdict at with reservations." },
+          "source": { "enum": ["issue", "derived", "confirmed"], "description": "derived = assumed by the agent; a derived critical or high AC caps the verdict at with reservations. confirmed = derived, then approved by the human." },
           "criticality": { "enum": ["critical", "high", "medium", "low"] }
         }
       }

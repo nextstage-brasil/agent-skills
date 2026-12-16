@@ -1,6 +1,6 @@
 # Q3 Impact mapping
 
-MR diff → direct/indirect areas → regression targets. Output `<run_dir>/impact.md`; areas mirrored into `plan.yml` `areas`.
+MR diff → direct/indirect areas → regression targets. Where to look, never what is correct (`acceptance-criteria.md`). Output `<run_dir>/impact.md`; areas mirrored into `plan.yml` `areas`.
 
 ## Input
 

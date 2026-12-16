@@ -64,7 +64,7 @@ Window = `execution.budget.checkpoint_min` from Q0 pass, then from each "continu
 | "continue" | Pause `answer: continue`, checkpoint `decision: continue`; next window |
 | "stop" | `answer: stop`, `decision: stop`; unrun scenarios `not_run` ("stopped at checkpoint"); in-flight → interrupted; current phase `failed` (note); report; Q10 outcome `incomplete` (keep all) |
 
-`--check-run`: k-th checkpoint ↔ k-th checkpoint pause (pending = open; decision = answer); answers per reason: checkpoint/stall `continue|stop`, below_min_score `continue|stop|publish_anyway|publish_with_status` (last two L2+ only; `homologation-judge.md`), preview_approval `approve|adjust|do_not_publish` (`publication.md`). Cleanup planner rejects `success` after any `stop` / `do_not_publish`.
+`--check-run`: k-th checkpoint ↔ k-th checkpoint pause (pending = open; decision = answer); answers per reason: checkpoint/stall `continue|stop`, below_min_score `continue|stop|publish_anyway|publish_with_status` (last two L2+ only; `homologation-judge.md`), preview_approval `approve|adjust|do_not_publish` (`publication.md`), criteria_approval `approve|adjust|plan_only|stop` (`acceptance-criteria.md`). Cleanup planner rejects `success` after any `stop` / `do_not_publish`.
 
 ## Stall — any time
 

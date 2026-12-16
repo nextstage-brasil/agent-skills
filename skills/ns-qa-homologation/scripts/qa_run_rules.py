@@ -21,11 +21,14 @@ RELEASE_ANSWERS = (PUBLISH_ANYWAY, PUBLISH_WITH_STATUS)  # below_min_score answe
 
 _LEVELS = ("L0", "L1", "L2", "L3")
 PREVIEW_REASON = "preview_approval"  # Q9 pause: the human answers the exact preview.md
+CRITERIA_REASON = "criteria_approval"  # Q2 pause: the human answers the exact criteria.md
+PLAN_ONLY = "plan_only"  # criteria_approval: criteria not confirmed, the run goes on as L0
 _ANSWERS_BY_REASON = {
     "checkpoint": frozenset({"continue", "stop"}),
     "stall": frozenset({"continue", "stop"}),
     "below_min_score": frozenset({"continue", "stop", *RELEASE_ANSWERS}),
     PREVIEW_REASON: frozenset({"approve", "adjust", "do_not_publish"}),
+    CRITERIA_REASON: frozenset({"approve", "adjust", PLAN_ONLY, "stop"}),
 }
 _PUBLISHING_LEVELS = ("L2", "L3")
 _OFFLINE = "offline"
@@ -132,6 +135,20 @@ def _pause_consistency(run: dict) -> list[str]:
     open_count = sum(1 for pause in run["pauses"] if pause["resolved_at"] is None)
     if open_count > 1:
         errors.append(f"/pauses: {open_count} open pauses; at most one wait at a time")
+    return errors
+
+
+def _criteria_pauses(run: dict) -> list[str]:
+    """criteria_approval pauses name the list they asked about; after plan_only the run stays L0."""
+    errors = []
+    for index, pause in enumerate(run["pauses"]):
+        asks_criteria = pause["reason"] == CRITERIA_REASON
+        if asks_criteria != ("criteria_sha256" in pause):
+            errors.append(f"/pauses/{index}: criteria_sha256 goes with reason {CRITERIA_REASON} (qa_run.py criteria)")
+        if asks_criteria and pause["phase"] != "Q2":
+            errors.append(f"/pauses/{index}: {CRITERIA_REASON} is a Q2 pause")
+        if pause["answer"] == PLAN_ONLY and run["level"]["effective"] != "L0":
+            errors.append(f"/pauses/{index}: answer {PLAN_ONLY} needs effective L0")
     return errors
 
 
@@ -243,6 +260,7 @@ _CHECKS: tuple[_Check, ...] = (
     _level_order,
     _phase_consistency,
     _pause_consistency,
+    _criteria_pauses,
     _checkpoint_sequence,
     _checkpoint_pauses,
     _repo_root_kind,

@@ -4,7 +4,7 @@ description: "(NS) Acceptance homologation (QA) of a delivered GitLab issue: pro
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "0.13.0"
+  version: "0.14.0"
 depends:
   - ns-harness
   - ns-e2e-tests
@@ -16,9 +16,9 @@ depends:
 
 Acceptance homologation of a **delivered** issue against the running system. Phases Q0–Q10, state on disk, project values only in QA profile. Evaluates product, not code: `ns-judge` proves diff vs ACs; this skill homologates behavior. Verdict scale (4 levels + confidence) + homologation score belong here only — `ns-judge` "no second rubric" rule stays inside `ns-judge`. Ledger consistency stays binary (`qa_gate.py` exit 0 or reject).
 
-## Implementation status (v0.13.0)
+## Implementation status (v0.14.0)
 
-Delivered: every phase Q0–Q10 at its level (L0 plan + local report; L1 status sync, env, execution, verdict, judge, cleanup; L2 publication; L3 automation), routing row 0 (keyword), `qa-agent` bridge (bridge mode pauses), dev → QA handoff (local file or `ns-dev:handoff` comment), dev ↔ QA status cycle (`references/status-cycle.md`), `provider: auto` env discovery + local cache, runner credit from declared spec files only (bare `@S-n`, no issue number: `references/test-design.md`).
+Delivered: every phase Q0–Q10 at its level (L0 plan + local report; L1 status sync, env, execution, verdict, judge, cleanup; L2 publication; L3 automation), routing row 0 (keyword), `qa-agent` bridge (bridge mode pauses), dev → QA handoff (local file or `ns-dev:handoff` comment), dev ↔ QA status cycle (`references/status-cycle.md`), `provider: auto` env discovery + local cache, runner credit from declared spec files only (bare `@S-n`, no issue number: `references/test-design.md`), human confirmation of inferred criteria before anything runs (`references/acceptance-criteria.md`).
 
 **Caps:** `environment.provider: none` runs as **L0**; `# inferred` field → ≤ L1; `provider: auto` cache not yet validated by a healthy run → ≤ L1 (`references/env-discovery.md`). `qa_gate.py --check-profile` returns `autonomy_effective` + `autonomy_caps`; report §1 states declared vs effective + reasons. Never run a phase outside the effective level.
 
@@ -65,7 +65,7 @@ Never: close issue · log time · merge · push base/protected branch · `--forc
 | ----- | ------ | --------- | ----- |
 | Q0 Boot | `run.json` | python3 present; profile valid (`--check-profile` exit 0); GitLab MCP reachable | all |
 | Q1 Intake | `intake.md`, `issue-lines.json`, `handoff.json`, `status-guard.json` | dev issue resolved; MR found or absence declared, pinned in `run.json` `mr`; `qa_issue_lines.py` run on saved description; handoff looked up; status guard (`status-cycle.md`; ≥L1: applied, every side `*_running`; L0: recorded) | all |
-| Q2 Criteria | `acceptance.yml` | every AC `source: issue\|derived`; derived/ambiguous carry `assumption` | all |
+| Q2 Criteria | `acceptance.yml` | every `source: issue` AC proves its origin (`issue_lines` / `source_quote`); derived/ambiguous carry `assumption`; inferred criteria confirmed by the human (`qa_run.py criteria`, ≥L1) | all |
 | Q3 Impact | `impact.md`, `diff-plan.json` | every area linked to ≥1 scenario (checked at Q4) | all |
 | Q4 Plan | `plan.yml` | `--check-plan` exit 0 (coverage, minimum types, risk order, every issue line → AC or `excluded_lines`) | all |
 | Q5 Environment | `env.json` | `qa-env health` + profile `health_checks` ok; MR commit = deployed commit or its ancestor (MR files reworked after it → verdict cap). Not met → Q5 `failed`, run continues: every scenario blocked, verdict Blocked | ≥L1 |
@@ -102,7 +102,11 @@ Detail + `run.json` records: `references/failure-triage.md`.
 
 ## Bridge mode (`qa-agent`)
 
-Run as subagent = no human channel. Any pause (`qa_run.py next` action `wait`; Q0 profile exit 3 before `run.json`): record it (`run.json` `pauses[]`; Q0: profile errors), then end the turn with final line `PAUSED: <reason> <path>` exactly as `next` prints in `bridge` (Q0: `PAUSED: profile <profile path>`). Parent session shows `<path>` verbatim (preview: whole `preview.md`) to the human, re-invokes `qa-agent` with the human's literal reply → record it as `answer` + `answer_text`. Never infer an answer (`approve`, `continue`, `publish_anyway`, `publish_with_status`) from request text ("homologate and publish") or from the parent's paraphrase; unclear reply → ask again (`PAUSED` again).
+Run as subagent = no human channel. Any pause (`qa_run.py next` action `wait`; Q0 profile exit 3 before `run.json`): record it (`run.json` `pauses[]`; Q0: profile errors), then end the turn with final line `PAUSED: <reason> <path>` exactly as `next` prints in `bridge` (Q0: `PAUSED: profile <profile path>`). Parent session shows `<path>` verbatim (preview: whole `preview.md`; criteria: whole `criteria.md`) to the human, re-invokes `qa-agent` with the human's literal reply → record it as `answer` + `answer_text`. Never infer an answer (`approve`, `continue`, `publish_anyway`, `publish_with_status`) from request text ("homologate and publish") or from the parent's paraphrase; unclear reply → ask again (`PAUSED` again).
+
+## Criteria confirmation (Q2)
+
+Nobody wrote the criteria → agent does not know what correct means; criteria inferred from delivered code always agree with it. ≥L1: `qa_run.py criteria` opens `criteria_approval` when no AC is documented or a critical/high AC is inferred → show `criteria.md` verbatim, wait. No approval → nothing runs: `plan_only` (L0 plan, no verdict) or `stop`. Never answer for the human.
 
 ## Approval before publish (Q9)
 

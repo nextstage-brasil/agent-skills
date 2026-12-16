@@ -36,7 +36,7 @@ Mocked data (`data_source` ≠ `real`) never caps: listed in `mocked` (+ `mock_r
 | `flaky` | 0.5 |
 | other | 0 |
 
-`source: derived` × 0.5. Example: 2 critical pass + 1 high pass + 1 medium not run → (4+4+3)/13 = 85%.
+`source: derived` × 0.5 (`confirmed` = full). Example: 2 critical pass + 1 high pass + 1 medium not run → (4+4+3)/13 = 85%.
 
 ## `verdict.json`
 

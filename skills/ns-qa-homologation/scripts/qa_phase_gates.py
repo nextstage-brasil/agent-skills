@@ -32,6 +32,7 @@ from qa_artifacts import (
 )
 from qa_automation_rules import selection_problems
 from qa_common import InvalidInput, created_since
+from qa_criteria_rules import CRITERIA_SINCE, criteria_problems
 from qa_env_cache import load as load_env_cache
 from qa_env_cache import matches_pin
 from qa_handoff_rules import HANDOFF_FILE, handoff_problems
@@ -99,7 +100,8 @@ def _q1(gate: GateInput) -> list[str]:
 
 def _q2(gate: GateInput) -> list[str]:
     data = read_yaml(gate.run_dir / ACCEPTANCE_FILE)
-    return [f"{ACCEPTANCE_FILE} {error}" for error in load_schema(TEMPLATES / "qa-acceptance.schema.json").validate(data)]
+    errors = [f"{ACCEPTANCE_FILE} {error}" for error in load_schema(TEMPLATES / "qa-acceptance.schema.json").validate(data)]
+    return errors or criteria_problems(gate.run, data, gate.run_dir, gate.repo.resolve())
 
 
 def _q3(gate: GateInput) -> list[str]:
@@ -107,7 +109,7 @@ def _q3(gate: GateInput) -> list[str]:
 
 
 def _q4(gate: GateInput) -> list[str]:
-    return checked_plan(gate.run_dir).errors
+    return checked_plan(gate.run_dir).errors or _criteria_still_hold(gate)
 
 
 def _q5(gate: GateInput) -> list[str]:
@@ -139,7 +141,13 @@ def _env_cache_errors(gate: GateInput, env: dict) -> list[str]:
 
 
 def _q6(gate: GateInput) -> list[str]:
-    return [f"ledger: {error}" for error in checked_ledger(gate.run_dir / LEDGER_FILE, gate.run_dir).report.errors]
+    errors = [f"ledger: {error}" for error in checked_ledger(gate.run_dir / LEDGER_FILE, gate.run_dir).report.errors]
+    return errors or _criteria_still_hold(gate)
+
+
+def _criteria_still_hold(gate: GateInput) -> list[str]:
+    """Criteria edited after the human confirmed them never reach a verdict."""
+    return _q2(gate) if created_since(gate.run, CRITERIA_SINCE) else []
 
 
 def _q7(gate: GateInput) -> list[str]:
@@ -150,7 +158,7 @@ def _q7(gate: GateInput) -> list[str]:
     expected = evaluate(checked.ledger, checked.report.blocked_reasons, policy, checked.report.commit)
     if read_json(gate.run_dir / VERDICT_FILE, VERDICT_FILE) != expected:
         return [f"{VERDICT_FILE} stale or edited: re-run qa_gate.py --verdict"]
-    return []
+    return _criteria_still_hold(gate)
 
 
 def _recomputed_judgment(run_dir: Path, profile: Path) -> tuple[dict | None, list[str]]:

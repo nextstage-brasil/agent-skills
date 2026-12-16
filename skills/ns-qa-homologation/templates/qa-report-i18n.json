@@ -370,6 +370,50 @@
       "en": "derived (assumption)",
       "pt-BR": "derivado (premissa)"
     },
+    "source_confirmed": {
+      "en": "inferred, confirmed by a person",
+      "pt-BR": "deduzido, confirmado por uma pessoa"
+    },
+    "criteria_title": {
+      "en": "Criteria to confirm — {issue}",
+      "pt-BR": "Critérios para confirmar — {issue}"
+    },
+    "criteria_why_undocumented": {
+      "en": "No written acceptance criteria were found for this issue: the list below is what QA understood",
+      "pt-BR": "Não foram encontrados critérios de aceite escritos para esta issue: a lista abaixo é o que o QA entendeu"
+    },
+    "criteria_why_derived": {
+      "en": "Some critical or high criteria were inferred, nobody wrote them",
+      "pt-BR": "Há critérios críticos ou altos que foram deduzidos, ninguém os escreveu"
+    },
+    "criteria_col_basis": {
+      "en": "Based on",
+      "pt-BR": "Com base em"
+    },
+    "criteria_searched": {
+      "en": "Documents searched",
+      "pt-BR": "Documentos consultados"
+    },
+    "criteria_question": {
+      "en": "Is this what the delivery should do?",
+      "pt-BR": "É isto que a entrega deve fazer?"
+    },
+    "criteria_answer_approve": {
+      "en": "the list is right; test against it",
+      "pt-BR": "a lista está certa; testar por ela"
+    },
+    "criteria_answer_adjust": {
+      "en": "say what to change; the list comes back for confirmation",
+      "pt-BR": "diga o que mudar; a lista volta para confirmação"
+    },
+    "criteria_answer_plan_only": {
+      "en": "do not test; deliver only the test plan, without a verdict",
+      "pt-BR": "não testar; entregar só o plano de testes, sem veredito"
+    },
+    "criteria_answer_stop": {
+      "en": "end the run here",
+      "pt-BR": "encerrar a execução aqui"
+    },
     "severity_blocker": {
       "en": "blocker",
       "pt-BR": "impeditivo"
