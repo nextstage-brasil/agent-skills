@@ -1313,6 +1313,31 @@ Should not land in canonical.
       '--preset qa must warn about Python 3.9+ exactly once',
     );
 
+    const qaPreset = getPreset('qa').skills;
+    assert(
+      ['ns-qa-homologation', 'ns-gitlab-board-sync'].every((skill) => qaPreset.includes(skill))
+      && !['ns-spec-driven', 'ns-coder', 'ns-execution-gitlab-issue'].some((skill) => qaPreset.includes(skill)),
+      'preset qa must homologate without installing the development cycle',
+    );
+    assert(
+      ['gitlab', 'qa'].every((id) => getPreset(id).skills.every((skill) => getPreset('full').skills.includes(skill))),
+      'preset full must contain gitlab and qa',
+    );
+    const qaOnlyDir = mkdtempSync(join(tmpdir(), 'harness-qa-only-'));
+    try {
+      for (const skill of qaPreset) {
+        mkdirSync(join(qaOnlyDir, '.agents', 'skills', skill), { recursive: true });
+        writeFileSync(join(qaOnlyDir, '.agents', 'skills', skill, 'SKILL.md'), `---\nname: ${skill}\n---\n`, 'utf8');
+      }
+      generateAgentsMd(qaOnlyDir, { force: true });
+      const qaOnlyMd = readFileSync(join(qaOnlyDir, 'AGENTS.md'), 'utf8');
+      for (const entry of ['`/ns-spec-driven`', '`/ns-coder`', '→ `ns-execution-gitlab-issue`']) {
+        assert(qaOnlyMd.includes(`${entry} _(not installed)_`), `QA-only AGENTS.md must mark ${entry} as not installed`);
+      }
+    } finally {
+      rmSync(qaOnlyDir, { recursive: true, force: true });
+    }
+
     const listOut = runCli(['list'], harnessRoot);
     assert(listOut.status === 0, `list should pass: ${listOut.stderr}${listOut.stdout}`);
     for (const command of ['--preset <name> --yes', '--skill <name> --no-scaffold', 'list --skills', '--help']) {

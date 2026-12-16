@@ -26,7 +26,7 @@ Infer `docs/context/qa-profile.md` from repo evidence. Runs at Q0 when profile a
 | Deployed preview/review URL documented in repo | `provider: url`, `url`, `data.teardown: none` | |
 | `.env*.example` / `.env.*.example` | `auth.credentials_env` = variable **names** matching user/password/token | **FORBIDDEN:** read `.env`, real secrets, any value |
 | `.nextstage-harness/rules/project-rules.md` | `tracker.mcp_server` (GitLab MCP server row) | |
-| `docs/context/gitlab-sync-config.md` | `tracker.product_project`, QA project, `status_*` keys present | Keys only — never label names into profile |
+| `docs/context/gitlab-sync-config.md` | `tracker.product_project`, QA project, `status_*` keys present | Keys only — never label names into profile. File absent → copy `gitlab-sync-config.template.md` of `ns-gitlab-board-sync` (preset `qa` installs it), ask human for project ids + label names; never guess. Skill absent → ask human for file |
 | `git remote get-url origin` | `product_project` path fallback | |
 | Login screen / auth middleware in code | `auth.strategy`, `session_check.keys` | `# inferred` unless explicit |
 | Language of recent dev issues + comments (`list_issues`, `read_issue`) | `language` (BCP 47, e.g. `pt-BR`) `# inferred` | Bundled report labels: `en`, `pt-BR`; other tags render `en` |

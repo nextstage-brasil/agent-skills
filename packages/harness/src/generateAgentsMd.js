@@ -131,6 +131,11 @@ function buildSddChain(installed) {
   return items.length > 0 ? items.join('\n') : '_No SDD planning skills installed._';
 }
 
+/** Skill reference that never sends the agent to a skill the project does not have. */
+function skillRef(installed, skill, prefix = '') {
+  return `\`${prefix}${skill}\`${installed.includes(skill) ? '' : ' _(not installed)_'}`;
+}
+
 function buildImplementationRoutingTable(installed) {
   const set = new Set(installed);
   const rows = [
@@ -149,16 +154,13 @@ function buildImplementationRoutingTable(installed) {
 
   return rows
     .filter(({ skill }) => set.has(skill) || skill === 'ns-coder')
-    .map(({ priority, signal, skill }) => {
-      const status = set.has(skill) ? `\`${skill}\`` : `\`${skill}\` _(not installed)_`;
-      return `| ${priority} | ${signal} | ${status} |`;
-    })
+    .map(({ priority, signal, skill }) => `| ${priority} | ${signal} | ${skillRef(installed, skill)} |`)
     .join('\n');
 }
 
 /** Homologation routing exception is embedded only when the skill it routes to is installed. */
 function buildIssueUrlHardStop(installed) {
-  const base = 'GitLab `ISSUE_URL` → `ns-execution-gitlab-issue` — never ad-hoc coder on the main checkout.';
+  const base = `GitLab \`ISSUE_URL\` → ${skillRef(installed, 'ns-execution-gitlab-issue')} — never ad-hoc coder on the main checkout.`;
   if (!installed.includes(QA_SKILL)) return base;
   return `${base} Exception: homologation keyword + issue URL → \`${QA_SKILL}\` (keyword wins; no URL-only routing to QA).`;
 }
@@ -296,9 +298,9 @@ ${archRulesNote}
 
 | Mode | When | Entry |
 | ---- | ---- | ----- |
-| Planning | New feature, version, or SDD scope | \`/ns-spec-driven\` or SDD chain below |
+| Planning | New feature, version, or SDD scope | ${hasSdd ? '`/ns-spec-driven` or SDD chain below' : skillRef(installed, 'ns-spec-driven', '/')} |
 | Implementation | Approved plan, handoff, or GitLab issue | Implementation routing table below |
-| Ad-hoc | Quick fix, script, small diff — no version lifecycle | \`/ns-coder\` |
+| Ad-hoc | Quick fix, script, small diff — no version lifecycle | ${skillRef(installed, 'ns-coder', '/')} |
 
 ## Layout
 

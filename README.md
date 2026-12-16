@@ -89,11 +89,11 @@ See `packages/harness/README.md` for all flags. Install and migration details: `
 | ------ | ------------ |
 | `spec-driven` | SDD face + coder, reviewer, investigator, bug-report diagnosis, autonomous, living-spec — and code complements (frontend-design, docs-writer, best-practices, backend/e2e tests) via `ns-coder` `depends`. |
 | `gitlab` | Extends `spec-driven`. Adds GitLab issue execution, board sync, CI generator, requirements enricher. (`mcp-gitlab-usage` comes from GitLab MCP on first use.) Alias: `spec-driven-gitlab`. |
-| `qa` | Extends `gitlab`. Adds `ns-qa-homologation` (acceptance homologation) + `ns-e2e-tests`. Python 3.9+ required. |
+| `qa` | Acceptance homologation of delivered GitLab issues, without the development cycle: `ns-qa-homologation` + `ns-gitlab-board-sync` (status label config) + their dependencies. Python 3.9+ required. Add to a project that already has another preset by running both. |
 | `project-manager` | PM face (`ns-project-manager` + `ns-requirements-enricher`). No SDD or code workers. |
 | `frontend` | UI design, reverse prototyping, visual appearance guides. Alias: `frontend-prototype`. |
 | `agents` | Extends `spec-driven`. Adds the agent pipeline (Stage 1 `ns-agent-adaptation`, Stage 2 `ns-agent-architecture`, Stage 3 `ns-langgraph-agents`, Stage 4 `ns-agent-platform`) + `ns-postgres-rag` + `ns-graphrag`. Aliases: `agent-creator`, `agents-api`. |
-| `full` | Bundled NS presets: `qa` (extends `gitlab`) + `frontend` + `project-manager` + `agents` (plus leftover skills those presets already list). Includes `ns-postgres-rag` and `ns-graphrag` via `agents`. |
+| `full` | Bundled NS presets: `gitlab` + `qa` + `frontend` + `project-manager` + `agents` (plus leftover skills those presets already list). Includes `ns-postgres-rag` and `ns-graphrag` via `agents`. |
 
 Aliases: `frontend-prototype` → `frontend`, `spec-driven-gitlab` → `gitlab`, `agent-creator` / `agents-api` → `agents`.
 

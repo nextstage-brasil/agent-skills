@@ -1,10 +1,9 @@
 {
   "name": "qa",
   "requires_harness": ">=1.0.0",
-  "description": "GitLab SDD cycle + acceptance homologation (ns-qa-homologation) + E2E tests",
-  "extends": "gitlab",
+  "description": "Acceptance homologation of delivered GitLab issues, without the development cycle",
   "includes": [
     "skills/ns-qa-homologation",
-    "skills/ns-e2e-tests"
+    "skills/ns-gitlab-board-sync"
   ]
 }

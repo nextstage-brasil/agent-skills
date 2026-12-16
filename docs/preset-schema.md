@@ -62,4 +62,4 @@ Declarative preset format for `@nextstage-brasil/harness` **1.x**. Presets refer
 - Presets do **not** list internal SDD phase references (clarify, specify, etc.) — only the face skill `ns-spec-driven`.
 - `spec-driven` lists `code/*`, `ns-spec-driven`, and `ns-living-spec`.
 - `gitlab` extends `spec-driven` and adds GitLab skills. Alias: `spec-driven-gitlab`.
-- `qa` extends `gitlab` and adds `ns-qa-homologation` + `ns-e2e-tests`; `warnings` states Python 3.9+ is required. `full` extends `qa`.
+- `qa` extends nothing: `ns-qa-homologation` + `ns-gitlab-board-sync`, so a project without the development cycle can homologate. Python 3.9+ warning comes from the skill. `full` extends `gitlab` and `qa`.

@@ -156,6 +156,18 @@ Without written criteria the agent inferred them, partly from the delivered code
 
 **Consumer note:** free-text issues now stop once at Q2 for confirmation. Write criteria in the issue or cite a project document to avoid the pause.
 
+### Post-wave adjustment — preset `qa` without development cycle
+
+Homologation needs GitLab, not the development skills: a project with no SDD must be able to homologate. Supersedes the Phase 1 preset row below (`qa` extends `gitlab`); `qa` never published in that form.
+
+| Surface | Change |
+| ------- | ------ |
+| Preset `qa` | Extends nothing; `ns-qa-homologation` + `ns-gitlab-board-sync` (6 skills with dependencies, was 19) |
+| Preset `full` | Extends `gitlab` + `qa` + …; same skills as before |
+| Generated `AGENTS.md` | Planning, ad-hoc and `ISSUE_URL` entries marked `_(not installed)_` when their skill is absent |
+
+Development + homologation in one project: install `gitlab`, then `qa` (manifest keeps the union).
+
 ## Breaking change — harness installs no third-party skills (2026-11-30)
 
 Third-party skills (unpinned upstream content, run with agent permissions) leave install flow.
