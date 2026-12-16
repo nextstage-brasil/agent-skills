@@ -2,7 +2,7 @@
 name: my_reviewer
 model: inherit
 description: >-
-  Maintainer review bridge for nextstage-brasil/skills. Use for the review
+  Maintainer review bridge for nextstage-brasil/agent-skills. Use for the review
   gate on catalog/harness or maintainer .agents work in THIS repo — when the user
   says "review", "code review", or "review gate". Thin bridge to
   skills/ns-reviewer — loads AGENTS.md then the skill workflow. Not for consumer

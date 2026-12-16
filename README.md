@@ -45,9 +45,9 @@ Skills are invoked via the Skills menu / slash (e.g. `/ns-coder`, `/ns-reviewer`
 | `ns-agent-architecture`             | Stage 2 — lock framework, topology, orchestration pattern. `docs/specs/agent-architecture.md` |
 | `ns-langgraph-agents`                | Stage 3 — LangGraph.js runtime (`agent-api` scaffold, MCP, HITL, evals) |
 | `ns-agent-platform`                  | Stage 4 — compute topology, tenant/platform, LLM-gateway-as-product. `docs/specs/agent-platform.md` |
-| `ns-postgres-rag`                    | PostgreSQL retrieval doctrine — pgvector, hybrid FTS, GraphRAG. Included in `agents` / `full`. Example: `npx skills add nextstage-brasil/skills@ns-postgres-rag --full-depth -y` |
-| `ns-graphrag`                        | GraphRAG **process** — ontology, extract, evidence/mentions, six answer shapes, cited routing. Depends on `ns-postgres-rag`. Included in `agents` / `full`. Example: `npx skills add nextstage-brasil/skills@ns-graphrag --full-depth -y` |
-| `ns-mcp-shield`                      | Secure MCP server design/review (OWASP GenAI guide) — tools, OAuth/OIDC, isolation, minimum bar. Opt-in: `npx skills add nextstage-brasil/skills@ns-mcp-shield --full-depth -y` |
+| `ns-postgres-rag`                    | PostgreSQL retrieval doctrine — pgvector, hybrid FTS, GraphRAG. Included in `agents` / `full`. Example: `npx skills add nextstage-brasil/agent-skills@ns-postgres-rag --full-depth -y` |
+| `ns-graphrag`                        | GraphRAG **process** — ontology, extract, evidence/mentions, six answer shapes, cited routing. Depends on `ns-postgres-rag`. Included in `agents` / `full`. Example: `npx skills add nextstage-brasil/agent-skills@ns-graphrag --full-depth -y` |
+| `ns-mcp-shield`                      | Secure MCP server design/review (OWASP GenAI guide) — tools, OAuth/OIDC, isolation, minimum bar. Opt-in: `npx skills add nextstage-brasil/agent-skills@ns-mcp-shield --full-depth -y` |
 
 ### Agent pipeline (install order)
 
@@ -108,37 +108,37 @@ Install via the [Skills CLI](https://skills.sh/) (`npx skills`). Skills live und
 Consumer skills declare `depends` in frontmatter. Once the CLI supports it ([vercel-labs/skills#861](https://github.com/vercel-labs/skills/pull/861)), installing one skill pulls its dependencies automatically:
 
 ```bash
-npx skills add nextstage-brasil/skills@ns-execution-gitlab-issue --full-depth -y
+npx skills add nextstage-brasil/agent-skills@ns-execution-gitlab-issue --full-depth -y
 # resolves: ns-harness → ns-reviewer → ns-execution-gitlab-issue
 ```
 
 **Interim (until PR #861 merges):** `depends` is ignored by `skills@1.5.14`. Install peers manually:
 
 ```bash
-npx skills add nextstage-brasil/skills --full-depth -y \
+npx skills add nextstage-brasil/agent-skills --full-depth -y \
   --skill ns-harness --skill ns-reviewer --skill ns-execution-gitlab-issue
 ```
 
 **Single skill (project):**
 
 ```bash
-npx skills add nextstage-brasil/skills@ns-harness --full-depth -y
-npx skills add nextstage-brasil/skills@ns-spec-driven --full-depth -y
+npx skills add nextstage-brasil/agent-skills@ns-harness --full-depth -y
+npx skills add nextstage-brasil/agent-skills@ns-spec-driven --full-depth -y
 ```
 
 **Global:**
 
 ```bash
-npx skills add nextstage-brasil/skills@ns-coder --full-depth -g -y
+npx skills add nextstage-brasil/agent-skills@ns-coder --full-depth -g -y
 ```
 
 **All skills:**
 
 ```bash
-npx skills add nextstage-brasil/skills --full-depth --all -y
+npx skills add nextstage-brasil/agent-skills --full-depth --all -y
 ```
 
-Browse: `npx skills add nextstage-brasil/skills --list --full-depth`
+Browse: `npx skills add nextstage-brasil/agent-skills --list --full-depth`
 
 ## Harness discovery
 

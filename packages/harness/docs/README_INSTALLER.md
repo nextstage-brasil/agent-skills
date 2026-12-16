@@ -85,7 +85,7 @@ Same install as greenfield. Follow post-install prompts and run `/ns-harness pre
 ### Skills only (no harness scaffold)
 
 ```bash
-npx skills add nextstage-brasil/skills --full-depth -y --skill ns-coder
+npx skills add nextstage-brasil/agent-skills --full-depth -y --skill ns-coder
 ```
 
 Skills install under `.agents/skills/` with agent symlinks. No `.nextstage-harness/` unless you run `harness init` without `--no-scaffold`.
