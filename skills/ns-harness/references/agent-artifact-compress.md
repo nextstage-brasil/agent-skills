@@ -32,6 +32,7 @@ Apply **caveman ultra** to every **agent-facing** prepare/worker output. Persona
 - Confidence (`confirmed` / `inferred` / `ambiguous`)
 - Fenced code / evidenced commands
 - Links to siblings — not inlined bodies
+- Capability coupling table: rows, evidence paths, confidence. Never drop to hit a size cap. Over hard max: move that table to a linked sibling, keep every row
 
 ## Cut
 

@@ -64,7 +64,7 @@ Want me to re-scan the repo and update it, or keep this one and move on to scope
 7. On **`keep`:** note human accepted map date `{date}`; Step 1 with existing file.
 8. Ambiguous reply: ask once more — no Step 1 until `refresh` or `keep` clear.
 
-Also read `docs/context/system-reverse-spec.agent.md` when present (prefer over prose); else `system-reverse-spec.md` after gate.
+Also read `docs/context/system-reverse-spec.agent.md` when present (prefer over prose); else `system-reverse-spec.md` after gate. Capability behavior is the **Capability coupling** section there. Map counts are not that section.
 
 Allowed reads before Step 1 (brownfield): user scope, `brownfield-map.md`, reverse-spec pair, `.nextstage-harness/rules/architecture-rules.md`, `docs/versions/{version_san}/sdd/` for active version (incl. `source/`).
 
@@ -76,7 +76,7 @@ Read user description, brownfield (if Step 0), Intake `source/` if present (`sou
 
 Brownfield map = **what exists** — ask only **what this version changes or adds**. Derive questions from source inventory + unclassified/thin sections.
 
-**Reuse claim:** open that application path and run **D4** (`clarify-strict.md`) before Gate 0. Map text ≠ path evidence.
+**Reuse claim:** run **D4** (`clarify-strict.md`) before Gate 0. Map text ≠ path evidence. A Capability coupling row with an evidence path is the recorded open for that surface. Otherwise open only the surface the claim names. No repo survey.
 
 ### Step 2 — Ask questions
 
@@ -113,7 +113,7 @@ Only after Gate 0 pass (`gates.md`: `(critical unknowns = 0 AND explicit Gate 0 
 
 - **Brownfield without map:** `/ns-harness` `bootstrap-brownfield.md` first — never skip via codebase grep
 - **Brownfield with map:** Step 0.4 always. Auto-keep when freshness proven (clock vs git, pathspecs clean). Else wait `refresh`/`keep`. Never keep from Date header alone. Code-read ban ends on `auto-keep` | `keep` | `refresh`
-- **Reuse claim:** Step 1 runs D4 before Gate 0 (`clarify-strict.md`)
+- **Reuse claim:** Step 1 runs D4 before Gate 0 (`clarify-strict.md`). Coupling row with evidence path = already open. Missing row: that surface only
 - **Human chat:** natural language; deliverables not phase names; never caveman-compress chat
 - **No one-round cap** — no "document reasonable assumptions" without premises + impact
 - **No `requirements.md`** in this workflow

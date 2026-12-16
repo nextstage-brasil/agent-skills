@@ -39,7 +39,7 @@ Run **after** category checklist, **before** Gate 0. Topic mention in source ≠
 | **D1** Unresolved value | Range in limit/timeout cell; vague adjective on limit or error body; `TBD`; `impl.`; `to be defined`; empty copy slot | Single value, allowed set, or accepted premise. Limits / Errors / UI stay `open` until then |
 | **D2** External source unanchored | Cite of prototype, screenshot folder, other repo, or “see existing requirements” used to close UI/copy | `answered` only if Intake registered path in `docs/context/reference-sources.md` **and** agent opened it (or human waived). Missing path = `open`. Status table inside pasted spec claiming planning done ≠ Gate 1 |
 | **D3** Contradiction or capability | Two sections disagree; screen demands data declared persistence cannot supply | Record both sides. Do **not** pick winner |
-| **D4** Reused path | Brownfield acceptance or claim (`same` / `existing` / `reuse`, implied or stated) that depends on current screen, form, endpoint, state, error, or payload behavior | Reused-path evidence row in `unknowns-register.md` § Reused-path evidence (D4) |
+| **D4** Reused path | Brownfield acceptance or claim (`same` / `existing` / `reuse`, implied or stated) that depends on current screen, form, endpoint, state, error, or payload behavior | Reused-path evidence row in `unknowns-register.md` § Reused-path evidence (D4). A Capability coupling row with an evidence path is that open |
 
 **Not a detector:** delivery phase / order tables. Map as `spec-coverage.md` rows + partition/task order (`spec-coverage.md`, `version-partitioner.md`). D4 is reused path, not phase order.
 
@@ -58,6 +58,16 @@ Brownfield + hit: **open** app code that implements the claim. Layers = whatever
 **Does not close D4:** source or process assertions (document status, deferral to engineering, prior session, claim that questions are closed, text-only consistency). Not path evidence.
 
 **May stay engineering-local** (no D4 row): implementation choice with no user-visible, save, or response-shape effect (string join, library pick).
+
+### D4 recorded coupling
+
+`system-reverse-spec.agent.md` **Capability coupling** row for this surface, with a repo-relative evidence path, confidence not `ambiguous`:
+
+- That row is the open. Reused-path evidence cites the recorded path and the row's current behavior.
+- Do not open application code again for that surface.
+- Version claim conflicts with the row, or acceptance cannot survive the row: still ask. Do not pick a winner.
+- No row, `ambiguous`, or no evidence path: open only that surface. Survey of unrelated areas is forbidden.
+- Brownfield map counts do not satisfy this subsection.
 
 ### Criticality
 
@@ -123,5 +133,6 @@ Without waiver: Gate 0 fail. Never Specify.
 - Range / `TBD` / `impl.` / `to be defined` as `answered` without pin or premise
 - Re-block loop on unreachable registered layout path (use D2 escape)
 - Delivery-phase / order table as a Clarify detector (coverage + partition only)
-- Close D4 without opening the path
+- Close D4 with no path open and no recorded coupling row that names the path
+- Survey the repo when a coupling row is missing (open the named surface only)
 - Treat source-text confirmations as path evidence

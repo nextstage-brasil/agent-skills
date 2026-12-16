@@ -25,7 +25,7 @@
 
 ## Reused-path evidence (D4)
 
-One row for each D4 hit (`clarify-strict.md` D4). Severity and exemptions: `clarify-strict.md` D4 + Criticality.
+One row for each D4 hit (`clarify-strict.md` D4). Severity and exemptions: `clarify-strict.md` D4 + Criticality. **Files opened** may be the evidence path already recorded on a Capability coupling row (`clarify-strict.md` D4 recorded coupling). That citation is the open. Do not re-read the path.
 
 | Criterion | Path claim | Files opened | Current behavior | Survives? | Unknown ID |
 | --------- | ---------- | ------------ | ---------------- | --------- | ---------- |

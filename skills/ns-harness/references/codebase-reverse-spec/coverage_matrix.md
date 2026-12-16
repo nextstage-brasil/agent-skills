@@ -16,6 +16,7 @@ Phase 1 (plan) + Phase 4 (complete). Mark: **Covered** | **N/A** (reason) | **Ga
 | **Hierarchies** | Org, parent-child, multi-tenant | §7 or §4 |
 | **External integrations** | Third parties, triggers, failure | §7 Integrations |
 | **Cross-cutting policies** | Privacy, audit, retention, limits | §7 Policies |
+| **Capability coupling** | On/off areas; screen vs owner; routine vs UI; save permission; where config lives; inactive refusal vs permission refusal | §7 Capability coupling |
 | **Domain glossary** | Statuses, enums, field labels | §3 Glossary |
 | **Locale/market** | Language, compliance, currency/units if relevant | §1 Overview |
 | **Edge cases** | Expiration, concurrency, empty, partial failure | §5 + §6 |
@@ -30,3 +31,4 @@ Absent from matrix but codebase size says they should exist — investigate befo
 - No integrations when external HTTP/SDK calls exist
 - No negative rules when validations everywhere
 - Use cases happy-path only
+- On/off capabilities exist and the coupling section is missing or has no evidence path

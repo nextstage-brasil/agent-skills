@@ -94,7 +94,7 @@ Stable product-wide context outside version folders.
 | `design-brief.md` | UI/UX tokens, layout, component style |
 | `brownfield-map.md` | Agent-dense module/gap map (stack via `architecture-rules.md`) |
 | `system-reverse-spec.md` | Human reverse description |
-| `system-reverse-spec.agent.md` | Agent index (prefer when both exist) |
+| `system-reverse-spec.agent.md` | Agent index (prefer when both exist). Capability coupling lives here |
 | `gitlab-sync-config.md` | Project ids, status labels, branches |
 | `qa-profile.md` | QA homologation profile — tracker keys, environment, runner, policy, autonomy level (`ns-qa-homologation`) |
 | `ci-cd-notes.md` | Pipeline / deploy notes |

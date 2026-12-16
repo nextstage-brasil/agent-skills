@@ -73,6 +73,16 @@ Group rules by domain area. Use the pattern: *When [condition], the system [beha
 
 [Describe policies that span multiple use cases.]
 
+### Capability coupling
+
+One row per surface a later spec can name (screen, scheduled routine, public integration, embedded entry, permission editor). No on/off capabilities: one sentence, reason, skip the table.
+
+| Surface | Owner | Off with owner | Survives neighbor off | Save gate | Config store | Evidence |
+| ------- | ----- | -------------- | --------------------- | --------- | ------------ | -------- |
+| **[Surface]** | [Capability that controls it] | [What stops] | [Neighbor + what keeps running] | [Who can change it. Note when the gate sits on a different capability than the screen] | [Existing settings document, dedicated records, or schema decision] | `[repo-relative path]` |
+
+When a caller uses a capability that is off, state whether that refusal differs from a permission refusal.
+
 ### External integrations
 
 | Integration | Business purpose | Impact if unavailable |

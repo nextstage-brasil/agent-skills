@@ -55,6 +55,12 @@ Walk before delivery. Each hit: rewrite business language or confirm exception (
 - [ ] Suspected bugs → appendix
 - [ ] Inferred → appendix, not confirmed body fact
 
+## Capability coupling exception
+
+- [ ] Coupling table may name capabilities, permissions, and one repo-relative evidence path per row
+- [ ] Do not delete the section to pass the self-test
+- [ ] Behavior cells still pass the self-test. The evidence path does not have to
+
 ## Self-test
 
-Three random sentences: *"Still true if rebuilt on different technology?"* Any no → rewrite.
+Three random **behavior** sentences: *"Still true if rebuilt on different technology?"* Any no → rewrite. Skip evidence paths. Skip the coupling section as a whole.

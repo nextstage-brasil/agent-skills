@@ -42,6 +42,18 @@ Group by domain. Pattern: `When [condition] → [behavior] (unless [exception])`
 - Cannot {X} without {Y}
 - …
 
+## Capability coupling
+
+Product can enable or disable capabilities. One row per surface a later spec can name. No such switches: one row, Surface `n/a`, reason in Owner. Do not omit this section.
+
+| Surface | Owner | Off with owner | Survives neighbor off | Save gate | Config store | Evidence | Confidence |
+| ------- | ----- | -------------- | --------------------- | --------- | ------------ | -------- | ---------- |
+| {screen, scheduled routine, public integration, embedded entry, or permission editor} | {capability that controls it} | {what stops} | {neighbor + what keeps running} | {role or permission. Note when the gate sits on a different capability than the screen} | {existing settings document, dedicated records, or `schema decision`} | {repo-relative path} | confirmed \| inferred \| ambiguous |
+
+Behavior cells stay true if rebuilt on another stack. Evidence path stays anyway. Routines with no capability owner: Owner `always`.
+
+Inactive capability called by a screen or integration: one negative rule above. State whether that refusal differs from a permission refusal.
+
 ## Validate with humans
 
 - {inferred / ambiguous / possible bug — one line each}

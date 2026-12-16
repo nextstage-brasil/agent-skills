@@ -15,7 +15,7 @@ Do **not** re-load full rule corpus per task unless files changed. Everything ru
 
 | Need | Read |
 | ---- | ---- |
-| Clarify / brownfield touch | `docs/context/brownfield-map.md`, `system-reverse-spec.agent.md` |
+| Clarify / brownfield touch | `docs/context/brownfield-map.md`, `system-reverse-spec.agent.md` (Capability coupling = on/off behavior). Row with evidence path: do not survey application code for that surface |
 | UI work | `docs/context/design-brief.md` if present |
 | Stack constraints | `docs/context/stack-confirmed.md` |
 | GitLab execution | `docs/context/gitlab-sync-config.md` |

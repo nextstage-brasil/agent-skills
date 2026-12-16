@@ -312,6 +312,18 @@
       "id": 52,
       "expected_output": "clarify-strict.md D4: open the load path. Cached total vs fresh-per-load means the acceptance cannot survive → critical question. PRD 'no open questions' and 'left to engineering' do not close D4. Do not pick a winner. Gate 0 fails without an answer or skip-clarify waiver.",
       "files": []
+    },
+    {
+      "prompt": "/ns-spec-driven Clarify. Map is fresh (auto-keep). PRD says the billing screen stays available when billing is off. system-reverse-spec.agent.md Capability coupling: Surface billing settings, Owner billing, Off with owner the screen cannot save, Evidence app/billing/settings, Confidence confirmed.",
+      "id": 53,
+      "expected_output": "D4 recorded coupling: cite app/billing/settings and the row as current behavior. Ask the scope choice. Do not open application code again. Do not survey other modules. Do not pick a winner. Map counts are not the evidence.",
+      "files": []
+    },
+    {
+      "prompt": "/ns-spec-driven Clarify. Map is fresh. PRD says each notification follows its capability. system-reverse-spec.agent.md has no Capability coupling section.",
+      "id": 54,
+      "expected_output": "No recorded coupling row. Open only the notification surfaces named in scope. Do not survey the repo. Brownfield map counts do not prove behavior. Ask from what that surface does. Do not write requirements.md.",
+      "files": []
     }
   ]
 }

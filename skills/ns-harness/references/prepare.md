@@ -108,7 +108,10 @@ Reverse-engineer this project into a technology-agnostic system description.
 Executive depth (default). Save human body to docs/context/system-reverse-spec.md
 and agent-dense index to docs/context/system-reverse-spec.agent.md.
 Both files MUST be English only (titles, labels, prose, rules) — never mix with conversation language.
+Include Capability coupling in both files (or one n/a row with reason). Evidence path per real row.
+Executive depth does not skip that section.
 Compress only the agent index before Write (agent-artifact-compress.md). Leave human body readable.
+Do not drop Capability coupling rows to meet a size cap.
 Autonomous run: use boot defaults for scope; English for reverse-spec; skip recon checkpoint unless a blocker.
 ```
 
@@ -130,7 +133,7 @@ Before Write: apply ./agent-artifact-compress.md — target ~95–110 lines.
 | ---- | ---- | ---------- |
 | 1 | `architecture-rules.md` | Stack, layout, or constraints with real paths |
 | 2 | `brownfield-map.md` | Module tables filled; stack = pointer |
-| 3 | `system-reverse-spec.md` + `.agent.md` | Human: entities/use cases; agent: entity/rule tables |
+| 3 | `system-reverse-spec.md` + `.agent.md` | Human: entities/use cases + Capability coupling (or `n/a`); agent: entity/rule tables + same section, evidence path on each real row |
 | 4 | `AGENTS.md` | Links to harness rules + `docs/context/` |
 
 Stub or errors: **stop** — report step + gap. No empty upstream artifacts.
@@ -157,6 +160,7 @@ Stub or errors: **stop** — report step + gap. No empty upstream artifacts.
 - Scope confirmation when boot checks pass.
 - Reorder steps (`agents-md.md` before constitution + context).
 - Skip `harness sync` after architecture rules or skip `codebase-reverse-spec.md`.
+- Deliver the reverse spec without Capability coupling, or without an `n/a` reason.
 - Skip pre-save compress on agent-facing files.
 - Caveman-rewrite human reverse-spec body or `CLAUDE.md`.
 - Edit `.cursor/` or `.claude/` directly.

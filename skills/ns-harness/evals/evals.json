@@ -54,6 +54,12 @@
       "prompt": "/ns-harness prepare on the declared regeneration branch, nothing in the code changed since the last run.",
       "expected_output": "Runs full prepare; deterministic output — files whose content did not change are not rewritten (no date/counter bump), git diff stays empty.",
       "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "/ns-harness reverse-engineer this codebase. The product can turn capabilities on and off. Executive depth.",
+      "expected_output": "codebase-reverse-spec.md: Capability coupling in both system-reverse-spec.md and system-reverse-spec.agent.md, one repo-relative evidence path per real row, or one n/a row with reason. Executive depth does not skip it. Compress does not drop the rows. Brownfield map stays counts plus a pointer.",
+      "files": []
     }
   ]
 }

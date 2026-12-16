@@ -42,6 +42,10 @@ Priority-ordered. One line each. No prose paragraphs.
 | 2 | {medium} |
 | 3 | {low} |
 
+## Capability coupling
+
+Not this file. `system-reverse-spec.agent.md` → Capability coupling.
+
 ## Next planning
 
 - {bullet — actionable for `/ns-spec-driven` Specify / Clarify}

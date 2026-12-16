@@ -130,6 +130,8 @@ Scope to what issue/scope touches. Code is **internal evidence only**. Paths, cl
 
 **Investigation:** grep symbols/routes/modules; read controllers/services/views/API/integrations; check tests; note current behavior, extension points, permissions, events/queues, env.
 
+Capability coupling row covers this surface (evidence path, confidence not `ambiguous`): use the row. Grep only when the row is missing, ambiguous, or the issue contradicts it. Do not survey past the issue surface.
+
 **Output (feeds brief):**
 
 | Finding | Brief use |

@@ -62,7 +62,8 @@ Locate business logic before detail read.
 4. Data sources (tables, entities, schemas) — which **things** business tracks.
 5. Existing tests — often better rule documentation than production code.
 6. Map: permission model; org/functional hierarchies; external integrations + business role.
-7. **Prioritized investigation list** by business value.
+7. **Capability switches.** Product can turn areas on or off. List every surface a later spec can name: screen, scheduled routine, public integration, embedded entry, permission editor. Per surface: owner capability, what stops when that owner is off, what must keep running when a neighbor is off, who may save or change it, where configuration already lives.
+8. **Prioritized investigation list** by business value.
 
 **Checkpoint (recommended):** Present map + list before deep extraction. Skip only on fully autonomous run.
 
@@ -82,10 +83,11 @@ Per logic fragment:
 6. Integrations: trigger; business data (no payload); success/failure outcome; impact when unavailable.
 7. Entities: attributes by semantics; names only when ambiguity remains.
 8. Status fields: **lifecycle** — transitions, triggers, terminal states, enforcement.
+9. **Capability coupling.** One row per surface from Phase 1. Confidence on the row. Evidence = one repo-relative path. Ambiguous owner, or no place for a new field → `ambiguous` or `schema decision`. Do not invent a store. Inactive capability called by a screen or integration: record whether that refusal differs from a permission refusal.
 
 ### Phase 3 — Domain structuring
 
-Organize into: **entities** + attributes; **relations** in business language; **use cases** (actor, goal, preconditions, steps, outcome, exceptions); **cross-cutting policies**; **access model**; **external integrations**; **glossary**; **state lifecycles**.
+Organize into: **entities** + attributes; **relations** in business language; **use cases** (actor, goal, preconditions, steps, outcome, exceptions); **cross-cutting policies**; **access model**; **capability coupling**; **external integrations**; **glossary**; **state lifecycles**.
 
 ### Phase 4 — Final spec writing
 
@@ -97,6 +99,8 @@ Human body: `codebase-reverse-spec/spec_template.md`. Declarative, present tense
 | **Exhaustive** | Full template sections | Still write agent index |
 
 Agent index: tables + one-liners only; no paragraph prose.
+
+**Capability coupling (mandatory).** Human body and agent index both include the template section. No on/off capabilities → one `n/a` row plus reason. Executive depth does not skip it. Compress must not delete it (`anti_leakage_checklist.md` exception, `agent-artifact-compress.md` Keep).
 
 **Pre-save agent index only:** `./agent-artifact-compress.md` (caveman ultra). Do **not** caveman human body.
 
@@ -110,6 +114,7 @@ Sanity pass:
 6. Bugs in appendix, not as rules
 7. Answers **what** + **why**, never **how implemented**
 8. Entire deliverable English
+9. Capability coupling present, or explicit `n/a` with reason. Each real row has an evidence path.
 
 ### Phase 5 — Delivery
 
@@ -135,6 +140,8 @@ Ask: deepen module? exhaustive mode? next domain slice? other format?
 - File-by-file read without prioritization.
 - Promoting broken logic to intentional rule.
 - Lost confidence markers between extraction + final write.
+- Module counts in place of capability coupling.
+- Dropping coupling rows in executive mode or during compress.
 
 ## Reference files
 

@@ -11,3 +11,4 @@ Before Write: `../agent-artifact-compress.md`.
 3. **Counts over prose** — module rows = numbers (or `—`); caveats in one `Notes` cell.
 4. **Gaps = priority table** — P1/P2/P3; Next planning ≤3 bullets (no recommendation essays).
 5. **Size** — prefer ≤120 lines; hard soft-cap ~180.
+6. **No capability behavior** — counts only. Coupling lives in `system-reverse-spec.agent.md`. Pointer line only.
