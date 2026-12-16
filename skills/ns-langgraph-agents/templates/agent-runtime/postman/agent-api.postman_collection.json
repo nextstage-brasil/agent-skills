@@ -2,13 +2,23 @@
   "info": {
     "_postman_id": "factory-agent-api-{{PRODUCT_SLUG}}",
     "name": "{{PRODUCT_DISPLAY_NAME}} — agent-api",
-    "description": "LangGraph agent-api HTTP contract.\n\nKeep this collection aligned with `src/http/` routes. Base URL: `http://localhost:3100`.\n\n| Method | Path | Notes |\n|--------|------|-------|\n| POST | `/threads` | Create thread |\n| POST | `/threads/:id/message` | `{ message }`; `Accept: text/event-stream` → SSE |\n| POST | `/threads/:id/resume` | HITL; same SSE when Accept SSE; `{ decision }` |\n| GET | `/memories` | Caller's memories; `?kind=&include_invalid=true` |\n| POST | `/memories` | `{ kind, key, content, why? }` |\n| GET | `/memories/:id` | One memory |\n| PATCH | `/memories/:id` | `{ kind?, key?, content?, why? }` |\n| DELETE | `/memories/:id` | Hard delete (+ superseded history) |\n| DELETE | `/memories` | Purge all caller memories (LGPD) |\n| GET | `/dev-chat` | Styled React bench (DEV only) |\n\nTerminal SSE: `completed` | `failed` | `cancelled` | `interrupted`.\n\nIdentity: `X-User-Id` header (scaffold; production resolves from auth). Required on `/memories`; on `/threads/*` it enables user memory.",
+    "description": "LangGraph agent-api HTTP contract.\n\nKeep this collection aligned with `src/http/` routes. Base URL: `http://localhost:3100`.\n\n| Method | Path | Notes |\n|--------|------|-------|\n| POST | `/threads` | `{ agent?: { id }, subject_id? }`; creates an owned thread |\n| POST | `/threads/:id/message` | `{ message }`; `Accept: text/event-stream` → SSE |\n| POST | `/threads/:id/resume` | HITL; same SSE when Accept SSE; `{ decision }` or `{ answer }` |\n| POST | `/threads/:id/cancel` | Stops the running turn; idempotent |\n| GET | `/memories` | Caller's memories; `?kind=&include_invalid=true` |\n| POST | `/memories` | `{ kind, key, content, why? }` |\n| GET | `/memories/:id` | One memory |\n| PATCH | `/memories/:id` | `{ kind?, key?, content?, why? }` |\n| DELETE | `/memories/:id` | Hard delete (+ superseded history) |\n| DELETE | `/memories` | Purge all caller memories (LGPD) |\n| GET | `/dev-chat` | Styled React bench (DEV only) |\n\nTerminal SSE: `completed` | `failed` | `cancelled` | `interrupted`.\n\nIdentity (asserted by the application backend): `X-Agent-Key`, `X-Tenant-Id`, `X-User-Id`; optional `Authorization: Bearer` user token for tools. Without `AGENT_SERVICE_KEY` (local dev) all are optional, except `X-User-Id` on `/memories`.\n\nErrors: `404 AGENT-THREAD-NOT-FOUND`, `409 AGENT-THREAD-BINDING-MISMATCH`, `409 AGENT-TURN-IN-PROGRESS`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:3100",
+      "type": "string"
+    },
+    {
+      "key": "agent_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant_id",
+      "value": "1",
       "type": "string"
     },
     {
@@ -53,18 +63,30 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"message\": \"Hello\"\n}"
+              "raw": "{\n  \"agent\": { \"id\": \"1\" }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/threads",
-              "host": ["{{baseUrl}}"],
-              "path": ["threads"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads"
+              ]
             }
           },
           "response": []
@@ -83,18 +105,32 @@
                 "value": "text/event-stream"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"message\": \"Follow-up message\"\n}"
+              "raw": "{\n  \"message\": \"Follow-up message\",\n  \"agent\": {\n    \"id\": \"1\",\n    \"system_prompt\": \"You help the sales team.\"\n  }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/threads/{{thread_id}}/message",
-              "host": ["{{baseUrl}}"],
-              "path": ["threads", "{{thread_id}}", "message"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads",
+                "{{thread_id}}",
+                "message"
+              ]
             },
             "description": "Streams progress then terminal completed|failed|cancelled|interrupted."
           },
@@ -141,18 +177,32 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"message\": \"Follow-up message\"\n}"
+              "raw": "{\n  \"message\": \"Follow-up message\",\n  \"agent\": {\n    \"id\": \"1\",\n    \"system_prompt\": \"You help the sales team.\"\n  }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/threads/{{thread_id}}/message",
-              "host": ["{{baseUrl}}"],
-              "path": ["threads", "{{thread_id}}", "message"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads",
+                "{{thread_id}}",
+                "message"
+              ]
             }
           },
           "response": []
@@ -171,18 +221,32 @@
                 "value": "text/event-stream"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"decision\": \"approved\"\n}"
+              "raw": "{\n  \"decision\": \"approved\",\n  \"agent\": {\n    \"id\": \"1\",\n    \"system_prompt\": \"You help the sales team.\"\n  }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/threads/{{thread_id}}/resume",
-              "host": ["{{baseUrl}}"],
-              "path": ["threads", "{{thread_id}}", "resume"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads",
+                "{{thread_id}}",
+                "resume"
+              ]
             },
             "description": "Maps interrupt option.id → decision. Always-escalate still requires approver_id + approver_role from getState gate."
           },
@@ -198,18 +262,32 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"decision\": \"approve\",\n  \"approver_id\": \"user-123\",\n  \"approver_role\": \"regulatory-reviewer\",\n  \"always_escalate\": true,\n  \"intent_category\": \"regulated_publish\"\n}"
+              "raw": "{\n  \"decision\": \"approve\",\n  \"approver_id\": \"user-123\",\n  \"approver_role\": \"regulatory-reviewer\",\n  \"always_escalate\": true,\n  \"intent_category\": \"regulated_publish\",\n  \"agent\": {\n    \"id\": \"1\",\n    \"system_prompt\": \"You help the sales team.\"\n  }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/threads/{{thread_id}}/resume",
-              "host": ["{{baseUrl}}"],
-              "path": ["threads", "{{thread_id}}", "resume"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads",
+                "{{thread_id}}",
+                "resume"
+              ]
             }
           },
           "response": []
@@ -224,19 +302,66 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"decision\": \"reject\",\n  \"approver_id\": \"user-123\",\n  \"approver_role\": \"regulatory-reviewer\",\n  \"always_escalate\": true,\n  \"intent_category\": \"regulated_publish\"\n}"
+              "raw": "{\n  \"decision\": \"reject\",\n  \"approver_id\": \"user-123\",\n  \"approver_role\": \"regulatory-reviewer\",\n  \"always_escalate\": true,\n  \"intent_category\": \"regulated_publish\",\n  \"agent\": {\n    \"id\": \"1\",\n    \"system_prompt\": \"You help the sales team.\"\n  }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/threads/{{thread_id}}/resume",
-              "host": ["{{baseUrl}}"],
-              "path": ["threads", "{{thread_id}}", "resume"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads",
+                "{{thread_id}}",
+                "resume"
+              ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel running turn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{user_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/threads/{{thread_id}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "threads",
+                "{{thread_id}}",
+                "cancel"
+              ]
+            },
+            "description": "`{ cancelled: true }` when a turn was running; the open SSE ends with `cancelled`."
           },
           "response": []
         }
@@ -256,14 +381,26 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "url": {
               "raw": "{{baseUrl}}/memories?kind=glossary",
-              "host": ["{{baseUrl}}"],
-              "path": ["memories"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "memories"
+              ],
               "query": [
                 {
                   "key": "kind",
@@ -284,14 +421,26 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "url": {
               "raw": "{{baseUrl}}/memories",
-              "host": ["{{baseUrl}}"],
-              "path": ["memories"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "memories"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -322,14 +471,27 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "url": {
               "raw": "{{baseUrl}}/memories/{{memory_id}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["memories", "{{memory_id}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "memories",
+                "{{memory_id}}"
+              ]
             }
           },
           "response": []
@@ -344,14 +506,27 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "url": {
               "raw": "{{baseUrl}}/memories/{{memory_id}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["memories", "{{memory_id}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "memories",
+                "{{memory_id}}"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -370,14 +545,27 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "url": {
               "raw": "{{baseUrl}}/memories/{{memory_id}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["memories", "{{memory_id}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "memories",
+                "{{memory_id}}"
+              ]
             },
             "description": "204 on success. Removes superseded history of the same key."
           },
@@ -393,14 +581,26 @@
                 "value": "application/json"
               },
               {
+                "key": "X-Agent-Key",
+                "value": "{{agent_key}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenant_id}}"
+              },
+              {
                 "key": "X-User-Id",
                 "value": "{{user_id}}"
               }
             ],
             "url": {
               "raw": "{{baseUrl}}/memories",
-              "host": ["{{baseUrl}}"],
-              "path": ["memories"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "memories"
+              ]
             },
             "description": "LGPD erasure — deletes every memory of the caller. Returns { deleted }."
           },

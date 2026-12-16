@@ -1,4 +1,4 @@
-export { initDb, logThread, syncTenant, logToolExecution } from "./observability/postgres.js";
+export { initDb, createThread, syncTenant, logToolExecution } from "./observability/postgres.js";
 export { initLangSmith, buildRunConfig } from "./observability/langsmith.js";
 export { initOtel, startGenAiSpan, isOtelEnabled } from "./observability/otel.js";
 export { runStorage } from "./observability/run-context.js";

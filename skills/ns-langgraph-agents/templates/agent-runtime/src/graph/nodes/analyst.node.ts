@@ -5,13 +5,14 @@ import { lastHumanText } from "../../shared/messages.js";
 import { AGENT_ERROR } from "../../shared/error-codes.js";
 import { asRecord } from "../../shared/records.js";
 import { progressMessage } from "../../conversation/presentation/progress.js";
-import { buildAnalystUserPayload } from "../analyst/payload.js";
+import { buildAnalystUserPayload, readSubjectId } from "../analyst/payload.js";
 import { parsePlanActions } from "../analyst/plan-actions.js";
 import { analystCapReached } from "../analyst/iterations.js";
 import { composeSystemPrompt } from "../../conversation/system-prompt.js";
 import { loadRolePromptMeta } from "../../conversation/load-role-prompt.js";
 import { resolveLlmConfigForRole } from "../../llm/config.js";
 import { invokeJsonSchema } from "../../llm/json-output.js";
+import { rethrowIfTurnAborted } from "../../observability/run-context.js";
 import { loadUserMemoryBlock } from "../../memory/user-memory-context.js";
 
 const AnalystLlmSchema = z.object({
@@ -89,7 +90,7 @@ export async function analystNode(
   const text = lastHumanText(state.messages);
   const locale = state.turnLocale;
   const configurable = config?.configurable as Record<string, unknown> | undefined;
-  const userPayload = buildAnalystUserPayload(state);
+  const userPayload = buildAnalystUserPayload(state, readSubjectId(configurable));
   const userMemory = await loadUserMemoryBlock();
   const system = composeSystemPrompt({ role: "analyst", configurable, userMemory });
   const promptMeta = loadRolePromptMeta("analyst");
@@ -156,6 +157,7 @@ export async function analystNode(
         },
       });
     } catch (err) {
+      rethrowIfTurnAborted(err);
       return analystResult({
         iteration,
         planStatus: "complete",

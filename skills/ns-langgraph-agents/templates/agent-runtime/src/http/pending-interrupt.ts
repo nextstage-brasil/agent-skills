@@ -47,7 +47,11 @@ function normalizeOptions(raw: unknown): InterruptOption[] {
     const id = typeof rec.id === "string" ? rec.id : null;
     const label = typeof rec.label === "string" ? rec.label : id;
     if (id && label) {
-      out.push({ id, label });
+      out.push({
+        id,
+        label,
+        ...(typeof rec.detail === "string" ? { detail: rec.detail } : {}),
+      });
     }
   }
   return out.length > 0 ? out : DEFAULT_INTERRUPT_OPTIONS;

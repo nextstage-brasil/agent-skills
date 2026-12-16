@@ -4,7 +4,7 @@ description: '(NS) Spec-driven delivery — clarify, requirements, tasks (incl. 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.8.9"
+  version: "1.8.10"
 depends:
   - ns-harness
   - ns-coder
@@ -171,7 +171,7 @@ Worker dispatch: spawn gate — `../ns-harness/references/subagent-dispatch.md`.
 | UI with Layout SSoT registered (`role: ui-layout`, cited `*-visual.md`) | `ns-coder` Complement delegation — read SSoT; skip `ns-frontend-design` |
 | README / docs                                          | `references/skill-integrations.md` → `ns-docs-writer`                             |
 | security headers / modernize                           | `references/skill-integrations.md` → `ns-best-practices`                          |
-| agent-api / intelligent SaaS / LangGraph scope         | `references/agent-runtime-integration.md` → `ns-langgraph-agents` (**mandatory**) |
+| agent-api / intelligent SaaS / LangGraph scope         | `references/agent-runtime-integration.md` → `ns-langgraph-agents` (**mandatory**); `intelligent_saas` also `ns-agent-app-integration` when installed |
 | MR / PR review                                         | `ns-reviewer` directly (not this face)                                            |
 
 ## Agent runtime (mandatory when detected)

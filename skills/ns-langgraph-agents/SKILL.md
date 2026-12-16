@@ -1,10 +1,10 @@
 ---
 name: ns-langgraph-agents
-description: "(NS) LangGraph.js agent-api — bootstrap-agent-runtime, StateGraph, MCP, skill bind/inject, checkpointers, user memory, HITL/SSE. Use for new agent-api, LangGraph graphs, MCP wiring, orphan layout, bind parity, graph-spec sync, or \"fix my LangGraph agent\" / \"wire MCP tools\" / \"translations in the graph\". Do NOT use for CrewAI, generic web apps, or SDD-only with no agent-api."
+description: "(NS) LangGraph.js agent-api — bootstrap-agent-runtime, StateGraph, MCP, skill bind/inject, checkpointers, user memory, HITL/SSE, guard, coverage gates, thread ownership, cancel. Use for new agent-api, LangGraph graphs, MCP wiring, orphan layout, bind parity, graph-spec sync, or \"fix my LangGraph agent\" / \"wire MCP tools\" / \"translations in the graph\" / \"agent picks the wrong record\". Do NOT use for application backend or chat UI (ns-agent-app-integration), CrewAI, generic web apps, or SDD-only with no agent-api."
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.20"
+  version: "1.21"
 depends:
   - ns-harness
 ---
@@ -32,6 +32,7 @@ Brownfield open ReAct valid until deliberate topology change. Greenfield MUST = 
 | Conceptual design unlocked (agent vs RAG vs fine-tune) | **Stop** → `ns-agent-adaptation`                                                                                          |
 | No framework lock / CrewAI requested                   | **Stop** → `ns-agent-architecture`                                                                                      |
 | Orphan / lost structure / layout unclear               | Run orphan checklist **before** features (`references/orphan-recovery-checklist.md`)                                       |
+| Application backend, session, token mint, relay, chat UI, embed | **Defer** to `ns-agent-app-integration`; agent-api side stays here                                                         |
 | GitLab `ISSUE_URL` or SDD version scope                | **Defer** to harness `../ns-harness/references/code-skill-routing.md` — do not absorb                                   |
 | Approved placement/inject plan ready for diff          | Hand off to `ns-coder` for implementation — except greenfield **bootstrap copy** (`references/bootstrap-agent-runtime.md`) |
 
@@ -59,6 +60,8 @@ See `../ns-harness/references/session-boot.md` — **complete Session boot (bloc
 | Agent must remember the user (preferences, terms, CRUD)   | Read `references/user-memory.md` — per-user store, deduce-and-inform, `/memories` routes                   |
 | Untrusted input / injection / claimed authority           | Read `references/guardrail-and-adversarial.md` — scope classifier; scaffold fail-open ≠ doctrine             |
 | Cost-sensitive high volume / model tier / cache           | Read `references/model-cascade-and-cache.md`                                                               |
+| Who may call agent-api, thread owner, personas, Stop, stalls | Read `references/caller-and-turn-control.md`                                                          |
+| Wrong record picked, false "not found", partial lists, follow-ups | Read `references/conversation-grounding.md`                                                      |
 | Provider message/reasoning quirks                         | Read `references/message-content-blocks.md`                                                                |
 | HITL / streaming UX                                       | Read `references/streaming-and-hitl.md`                                                                    |
 | JSON planner / analyst chooses tools                      | Operator-progress channel — `templates/contracts/planner-contract.md` + `references/streaming-and-hitl.md` |
@@ -154,6 +157,9 @@ Load on demand — do not memorize whole files.
 | `references/architectures.md`                        | ReAct, plan_execute (suggested start for most MCP), Reflection levels, other topologies; **node id ≠ state channel** |
 | `references/guardrail-and-adversarial.md`           | Scope/safety classifier; fail-open scaffold ≠ `graph-spec` lock; not Gateway routing                          |
 | `references/streaming-and-hitl.md`                   | SSE envelopes, operator `thinking`, `interrupted`, resume SSE, `interrupt()`, `Command` resume |
+| `references/caller-and-turn-control.md`              | Service key, user token, thread ownership, persona binding, cancel, deadlines, failure text       |
+| `references/conversation-grounding.md`               | Focus entities, evidence ledger, disambiguation, `interrupt()` replay, pagination, coverage gates, response blocks |
+| `templates/snippets/coverage-gates.ts.snippet`       | Once-per-turn checks before composer                                                              |
 | `references/turn-flow-gates.md`                      | Prompt/loop incidents: flow-first, terminal, repetition, tool-error, DoD                      |
 | `templates/contracts/planner-contract.md`            | JSON planner hops: `executionPlan` + `userFacingIntent`                                           |
 | `references/user-memory.md`                          | Per-user long-term memory: kinds, deduce-and-inform write path, per-invoke read, `/memories` CRUD, LGPD |
@@ -244,6 +250,8 @@ Apply `references/capability-governance.md` and `references/prompt-and-capabilit
 | `streaming_sse` | SSE envelope per `references/streaming-and-hitl.md`; composer reply **MUST** `model.stream()` + cumulative `response_streaming` ticks (not invoke-dump); SSE flush leave-now; dev-chat `flushSync` per tick; **greenfield MUST** ship styled React `GET /dev-chat` (`DEV_CHAT_ENABLED`, local-only) + `GET /dev-chat/app.js`; JSON planner hops **MUST** emit operator `thinking`; Docker artifacts (Dockerfile, agent-only compose) shipped |
 | HITL            | `interrupt()` + `POST /threads/:id/resume` (SSE when Accept SSE) with `Command({ resume })`; always-escalate **MUST** send `approver_id` + `approver_role`; paused graph → terminal `interrupted` |
 
+Every mode: `AGENT_SERVICE_KEY` in production, owned threads, one turn per thread, `POST /threads/:id/cancel` — `references/caller-and-turn-control.md`.
+
 User memory enabled → caller-scoped `/memories` CRUD (`references/user-memory.md` §5); `user_id` from auth only.
 
 Brownfield missing dev-chat: recommend add — not Critical. Postman synced with live routes.
@@ -325,6 +333,7 @@ Stay here for diagnosis, spec, placement, governance design, and **greenfield bo
 | Skill                      | Owns                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `ns-langgraph-agents`      | Doctrine, placement, inject plan, graph-spec, greenfield scaffold                                                        |
+| `ns-agent-app-integration` | Application side: session, token mint, relay, history, HITL bridge, agent registry, chat UI                              |
 | `ns-coder`                 | Feature diffs + review loop (not initial scaffold copy)                                                                  |
 | `ns-reviewer`              | Verdict; when diff touches `agent-api`, apply placement + inject + wire-name + bind-parity anti-patterns from this skill |
 | `ns-agent-adaptation`     | Conceptual adaptation design before architecture                                                                         |
@@ -340,6 +349,10 @@ Stay here for diagnosis, spec, placement, governance design, and **greenfield bo
 - Persisting composed system/persona prompt (`base_invariant + injected`) — or secrets/API keys — in graph state, checkpointer, or durable `messages` (rebuild system text per invoke)
 - Keying long-term user memory by `thread_id`, storing company/tenant facts or secrets in user memory, persisting the rendered memory block in state/checkpointer, or asking the user to confirm each memory instead of informing (`references/user-memory.md`)
 - Treating bootstrap / `.env` / `configurable.locale` as primary locale SoT, or persisting sticky thread locale (use conversation-observed `turnLocale` + Intl)
+- Serving production without `AGENT_SERVICE_KEY`, or any thread route without owner check (`references/caller-and-turn-control.md`)
+- User token in state, `configurable`, checkpointer, logs
+- Treating missing/unknown HITL decision as approval; side effects before `interrupt()` in same node
+- Answering "does not exist" from empty calls without naming source consulted (`references/conversation-grounding.md`)
 - Passing unbounded tool/MCP output into `state.messages`
 - Applying tool/MCP truncate caps to skill bodies (use `CONTEXT_SKILL_BODY_MAX_CHARS`)
 - Trusting MCP tool metadata for security classification

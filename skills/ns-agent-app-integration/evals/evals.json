@@ -1,0 +1,63 @@
+{
+  "skill_name": "ns-agent-app-integration",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have a PHP ERP with login and per-module permissions and a LangGraph agent-api already running in Docker. I want users to chat with the agent from inside the ERP. The frontend dev suggested calling the agent directly from React with the user's JWT. How do we do this right?",
+      "expected_output": "Rejects browser to agent-api and JWT reuse; application relays; service key plus short-lived agent token with own audience minted per call with the existing token library and accepted only on the tool route; agent acts with user permissions; discovers codebase before asking; writes docs/specs/agent-app-integration.md from the template; slices in order starting with identity; mentions PHP session lock and buffering while streaming.",
+      "files": [],
+      "assertions": [
+        "Refuses direct browser access to agent-api and routes through the application backend",
+        "Refuses forwarding the user's session JWT and specifies a separate short-lived agent token with its own audience",
+        "Agent token is accepted only on the tool route (and session check), not on ordinary routes",
+        "Uses a service key between application and agent-api in addition to the user token",
+        "Permission check happens in the application tool route with the user taken from the token, never from tool arguments",
+        "Produces or proposes docs/specs/agent-app-integration.md as the locked contract before code",
+        "Warns about releasing the session lock or disabling proxy buffering while streaming"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In our app chat, if the user reloads the page while the agent is answering, the answer is lost. And Stop seems to work on screen but the LLM bill says otherwise. The backend just pipes the SSE from the agent to the browser. What do we change?",
+      "expected_output": "Relay continues after client disconnect; user message saved before calling agent; terminal persisted before shown; conversation returns turn_running and UI polls; stale lock refreshed on activity with ladder LLM silence < turn budget < relay idle < stale lock; Stop calls application cancel which calls agent-api cancel with full identity and checks the result; missing terminal synthesized as failed; references turn-relay.md and relay-turn.ts; tests listed.",
+      "files": [],
+      "assertions": [
+        "Turn continues on the server after the browser disconnects",
+        "Assistant answer is persisted in the application database before the terminal event is shown",
+        "After reload the UI learns a turn is running and polls until it ends",
+        "Stop goes through the application to the agent-api cancel route, with the same identity headers, and the response is checked",
+        "Missing terminal, idle timeout or transport error becomes a synthesized failed event after headers are sent",
+        "Defines a one-turn lock refreshed on activity, with stale time longer than the relay idle timeout"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Product wants four assistants in the same chat screen: general, sales, finance and one that opens inside the customer record already knowing which customer it is. The team started four copies of agent-api. Review the approach and design the screen and the data.",
+      "expected_output": "One runtime, agents as rows in the application registry sent as agent id and system_prompt each turn; persona cannot add tools or skip HITL; second graph only for different tools, data boundary or policy; conversation bound to one agent and subject; subject_id anchors, permission checked each turn; find-or-create conversation per user, agent and subject; prompt never exposed to browser; sidebar with filters and counts, picker, per-agent suggestions, welcome not saved; embedded panel as iframe from same bundle with guarded postMessage.",
+      "files": [],
+      "assertions": [
+        "Replaces four deployments with one runtime and personas stored as application data",
+        "States when a real second agent or graph is justified (different tools, data boundary or approval policy)",
+        "Binds each conversation to one agent and one subject; switching agent starts a new conversation",
+        "The customer id is sent as anchored subject and permission is checked on every turn",
+        "System prompt is never returned to the browser",
+        "Persona text cannot add tools or waive approval",
+        "Embedded panel reuses the same bundle or turn engine and validates origin on postMessage"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The agent asks 'send this proposal to the client?' and stops. Today, when the user refreshes, the question disappears and the conversation is stuck. Also the browser currently sends approver_id in the request. Fix the approval flow between our app and the agent.",
+      "expected_output": "Interrupted terminal persisted as assistant message with interrupt; pending derived from last message; browser sends only choice; application validates against saved interrupt, saves human label as user message, relays resume with same agent and subject; approver identity and role from session; missing decision never approves; double click resolved by turn lock; handles agent saying nothing pending; approval text built from plan arguments.",
+      "files": [],
+      "assertions": [
+        "Persists the interrupt with the conversation so it survives a reload",
+        "Derives the pending question from saved history",
+        "Browser sends only the chosen option or free text; approver identity comes from the application session",
+        "Validates the choice against the saved interrupt before resuming",
+        "Missing or unknown decision never counts as approval",
+        "Handles double submission through the one-turn lock or 409"
+      ]
+    }
+  ]
+}

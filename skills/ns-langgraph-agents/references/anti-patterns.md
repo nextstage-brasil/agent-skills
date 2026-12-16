@@ -57,9 +57,34 @@ Review before done. Diff touches `agent-api`: Placement, Prompt inject, Bind par
 | ------------ | ------------ | --- |
 | Browser direct to agent-api | Bypasses auth, audit, conversation SoT | Application relay — `intelligent-saas.md` Conversation hop |
 | Conversation persisted only in checkpointer | No product history, resume, or compliance | Application PG owns conversation; checkpointer = turn state |
-| `thread_id` generated on client | Session hijack, orphan threads | Application creates and maps `thread_id` to CS session |
+| `thread_id` generated on client | Session hijack, orphan threads | Application creates and maps `thread_id` to application session |
 | `/dev-chat` exposed as product chat | Training UI in production surface | Product chat via Application; `/dev-chat` local training only |
 | Agent env or DNS in frontend bundle | Leaks internal topology | Frontend calls Application only; runtime stays internal |
+
+Application side (token, relay, embed, UI): `ns-agent-app-integration` `references/anti-patterns.md`.
+
+## Caller and turn control
+
+| Anti-pattern | Why it hurts | Fix |
+| ------------ | ------------ | --- |
+| `X-User-Id` trusted without service key | Any caller impersonates any user | `X-Agent-Key` + refuse start in production — `caller-and-turn-control.md` |
+| Thread id accepted without owner check | One user reads or steers another's thread | Owner check, `404` |
+| User token in state or `configurable` | Lands in checkpoint, traces | `RunCtx.userToken` |
+| Disconnect listener on request object | Never fires after body read; Stop does nothing | Listen `close` on response |
+| Catch falls back after abort | Stopped turn keeps spending | `rethrowIfTurnAborted` first |
+| Missing HITL decision treated as approval | Write runs without consent | Default `rejected` |
+| Side effect before `interrupt()` in same node | Runs twice on resume | Ask first — `conversation-grounding.md` |
+| Raw exception text on `failed` | Leaks hosts, queries, secrets | Safe copy + code |
+
+## Grounding
+
+| Anti-pattern | Why it hurts | Fix |
+| ------------ | ------------ | --- |
+| First search hit taken as the record | Answers about wrong entity | Disambiguation interrupt |
+| "Does not exist" after one empty call | False absence | Coverage gates; name source consulted |
+| Planner controls page number | Partial list presented as whole | Pagination in code + completeness |
+| MCP instructions pasted into motor rules | Remote server steers agent | Tagged data block |
+| Raw payload kept across turns | State bloat, stale facts | Ledger digest + call ref |
 
 ## Bind parity
 
@@ -75,7 +100,7 @@ Review before done. Diff touches `agent-api`: Placement, Prompt inject, Bind par
 | Anti-pattern | Why it hurts | Fix |
 | ------------ | ------------ | --- |
 | Live graph differs from `graph-spec.md` (edges, recursion_limit, wires, `guard_fail_mode`) | Spec becomes a lie | Spec Sync Gate — update spec in same delivery |
-| Scaffold `guard.node.ts` fail-open shipped as production lock | Template default ≠ doctrine | Lock `guard_fail_mode` in `graph-spec.md`; cite `guardrail-and-adversarial.md` |
+| Scaffold guard (`AGENT_GUARD_MODE=off`) shipped as production lock | Template default ≠ doctrine | Lock `guard_fail_mode` in `graph-spec.md`; cite `guardrail-and-adversarial.md` |
 | "Fix code to match archive" when archive is stale | Reverts intentional runtime | Sync spec to intended graph; then implement |
 
 ## Composer / SSE stream

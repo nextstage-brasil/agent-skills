@@ -1,10 +1,14 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
-import { AGENT_ERROR, errorCodeOf } from "../shared/error-codes.js";
-import { progressMessage } from "../conversation/presentation/progress.js";
+import type { ServerResponse } from "node:http";
+import { AGENT_ERROR, agentErrorCodeOf } from "../shared/error-codes.js";
+import {
+  progressMessage,
+  turnFailureMessage,
+} from "../conversation/presentation/progress.js";
 import { readLatencyBudgetMs } from "../shared/latency-budget.js";
 import { asRecord } from "../shared/records.js";
 import { extractPendingInterrupt } from "./pending-interrupt.js";
-import { getRunCtx } from "../observability/run-context.js";
+import { getRunCtx, setTurnSignal } from "../observability/run-context.js";
+import type { GuardRefusal } from "../state.js";
 import {
   endSse,
   envelope,
@@ -55,11 +59,13 @@ function pickOptionalField(
   return rec[key];
 }
 
-function endAborted(
-  res: ServerResponse,
-  abortReason: "budget" | "client_close" | null,
-): void {
-  if (abortReason === "budget") {
+type AbortReason = "budget" | "client_close" | "cancel";
+
+function endAborted(res: ServerResponse, reason: AbortReason | null): void {
+  if (res.writableEnded || res.destroyed) {
+    return;
+  }
+  if (reason === "budget") {
     endSse(
       res,
       envelope("failed", "Latency budget exceeded", {
@@ -68,7 +74,26 @@ function endAborted(
     );
     return;
   }
-  endSse(res, envelope("cancelled", "Client disconnected"));
+  endSse(
+    res,
+    envelope("cancelled", "", { error_code: AGENT_ERROR.CLIENT_CANCEL }),
+  );
+}
+
+function pickGuardVerdict(values: unknown): GuardRefusal | undefined {
+  const verdict = asRecord(asRecord(values)?.guardVerdict);
+  if (
+    typeof verdict?.category !== "string" ||
+    typeof verdict.reason !== "string"
+  ) {
+    return undefined;
+  }
+  return { category: verdict.category, reason: verdict.reason };
+}
+
+function pickErrorCode(values: unknown): string | null {
+  const code = asRecord(values)?.errorCode;
+  return typeof code === "string" ? code : null;
 }
 
 /** Multi-mode graph.stream yields `[mode, data]`; single-mode yields bare data. */
@@ -99,59 +124,72 @@ function emitCustomTick(res: ServerResponse, data: unknown): void {
   writeSseEvent(res, envelope("response_streaming", message));
 }
 
+type LiveTurn = {
+  locale: string | null;
+  lastIntent: string | null;
+  lastValues: unknown;
+};
+
+function pickIntent(values: unknown): string | null {
+  const intent = asRecord(asRecord(values)?.analysis)?.userFacingIntent;
+  return typeof intent === "string" && intent.trim() ? intent.trim() : null;
+}
+
 function handleValuesChunk(
   chunk: unknown,
-  state: {
-    locale: string | null;
-    lastIntent: string | null;
-    lastValues: unknown;
-  },
+  live: LiveTurn,
   res: ServerResponse,
 ): void {
-  state.lastValues = chunk;
-  state.locale = pickLocale(chunk) ?? state.locale;
-  const intent = asRecord(asRecord(chunk)?.analysis)?.userFacingIntent;
-  if (typeof intent === "string" && intent.trim() && intent !== state.lastIntent) {
-    state.lastIntent = intent.trim();
-    writeSseEvent(res, envelope("thinking", state.lastIntent));
+  // The first chunk is the checkpoint before any node ran: its intent belongs to the previous turn.
+  const isCheckpoint = live.lastValues === null;
+  live.lastValues = chunk;
+  live.locale = pickLocale(chunk) ?? live.locale;
+  const intent = pickIntent(chunk);
+  if (isCheckpoint || !intent || intent === live.lastIntent) {
+    return;
   }
+  live.lastIntent = intent;
+  writeSseEvent(res, envelope("thinking", intent));
 }
 
 /**
- * Stream graph updates over SSE. Abort on client disconnect or latency budget.
+ * Stream graph updates over SSE. Abort on cancel, client disconnect or latency budget.
  * Composer custom ticks → `response_streaming` as they arrive (not only at end).
  * After stream: pending interrupt → terminal `interrupted`; else `completed`.
  */
 export async function streamGraphTurn(params: {
-  req: IncomingMessage;
   res: ServerResponse;
   graph: CompiledGraph;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   input: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   runConfig: any;
+  /** Aborts when another request cancels this turn. */
+  cancelSignal?: AbortSignal;
 }): Promise<void> {
-  const { req, res, graph, input, runConfig } = params;
+  const { res, graph, input, runConfig, cancelSignal } = params;
   initSse(res);
 
-  const budgetMs = readLatencyBudgetMs();
   const ac = new AbortController();
-  let abortReason: "budget" | "client_close" | null = null;
-  const onClose = () => {
-    abortReason = "client_close";
-    ac.abort();
+  let abortReason: AbortReason | null = null;
+  const abort = (reason: AbortReason) => {
+    if (!ac.signal.aborted) {
+      abortReason = reason;
+      ac.abort();
+    }
   };
-  req.on("close", onClose);
-  const timer = setTimeout(() => {
-    abortReason = "budget";
-    ac.abort();
-  }, budgetMs);
+  // The request emits `close` as soon as its body is consumed; only the response tracks the client.
+  const onClose = () => abort("client_close");
+  const onCancel = () => abort("cancel");
+  res.on("close", onClose);
+  cancelSignal?.addEventListener("abort", onCancel);
+  if (cancelSignal?.aborted) {
+    onCancel();
+  }
+  const timer = setTimeout(() => abort("budget"), readLatencyBudgetMs());
+  setTurnSignal(ac.signal);
 
-  const live = {
-    locale: null as string | null,
-    lastIntent: null as string | null,
-    lastValues: null as unknown,
-  };
+  const live: LiveTurn = { locale: null, lastIntent: null, lastValues: null };
 
   try {
     writeSseEvent(
@@ -182,7 +220,7 @@ export async function streamGraphTurn(params: {
       handleValuesChunk(chunk, live, res);
     }
 
-    if (ac.signal.aborted && !res.writableEnded) {
+    if (ac.signal.aborted) {
       endAborted(res, abortReason);
       return;
     }
@@ -202,10 +240,13 @@ export async function streamGraphTurn(params: {
     const renderSpec = pickOptionalField(values, "render_spec");
     const paint = pickOptionalField(values, "paint");
     const usage = getRunCtx()?.turnUsage ?? null;
+    const guard = pickGuardVerdict(values);
     endSse(
       res,
       envelope("completed", md, {
         usage,
+        error_code: pickErrorCode(values),
+        ...(guard ? { guard } : {}),
         ...(renderSpec !== undefined ? { render_spec: renderSpec } : {}),
         ...(paint !== undefined ? { paint } : {}),
       }),
@@ -214,22 +255,20 @@ export async function streamGraphTurn(params: {
     if (res.writableEnded) {
       return;
     }
-    const code = errorCodeOf(err);
-    if (code === AGENT_ERROR.LATENCY_BUDGET || abortReason === "budget") {
-      endAborted(res, "budget");
+    if (ac.signal.aborted) {
+      endAborted(res, abortReason);
       return;
     }
-    if (abortReason === "client_close" || ac.signal.aborted) {
-      endAborted(res, "client_close");
-      return;
-    }
-    const message = err instanceof Error ? err.message : "unknown_error";
+    console.error("[turn] failed", err);
     endSse(
       res,
-      envelope("failed", message, { error_code: AGENT_ERROR.INTERNAL }),
+      envelope("failed", turnFailureMessage(live.locale), {
+        error_code: agentErrorCodeOf(err),
+      }),
     );
   } finally {
     clearTimeout(timer);
-    req.off("close", onClose);
+    res.off("close", onClose);
+    cancelSignal?.removeEventListener("abort", onCancel);
   }
 }

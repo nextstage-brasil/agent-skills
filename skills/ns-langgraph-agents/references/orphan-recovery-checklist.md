@@ -25,6 +25,9 @@ Score each item: ✅ pass | ⚠️ partial | ❌ fail
 - [ ] Spec includes domain ownership, prompt composition, bind/inject table, `recursion_limit`
 - [ ] Locked header: `framework`, `architecture`, `interaction_mode`, `guard_fail_mode`
 - [ ] Postman collection matches HTTP routes
+- [ ] Service key required in production; every thread route checks owner (`caller-and-turn-control.md`)
+- [ ] Disconnect **after body read** aborts graph; cancel route exists; one turn per thread
+- [ ] Resume without decision = rejected
 - [ ] Spec Sync Gate understood: stale archive ≠ force-fit code
 
 ## Persistence

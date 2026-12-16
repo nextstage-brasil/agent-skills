@@ -54,6 +54,7 @@
     "ns-agent-architecture": ["ns-harness", "ns-langgraph-agents"],
     "ns-agent-platform": ["ns-harness", "ns-agent-architecture"],
     "ns-langgraph-agents": ["ns-harness"],
+    "ns-agent-app-integration": ["ns-harness", "ns-langgraph-agents"],
     "ns-postgres-rag": ["ns-harness"],
     "ns-graphrag": ["ns-harness", "ns-postgres-rag"],
     "ns-mcp-shield": []
@@ -116,6 +117,7 @@
         "ns-agent-architecture",
         "ns-langgraph-agents",
         "ns-agent-platform",
+        "ns-agent-app-integration",
         "ns-mcp-shield"
       ]
     },

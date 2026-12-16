@@ -5,6 +5,12 @@ import { parsePlanAction } from "../../src/graph/analyst/plan-actions.js";
 import type { AgentStateType } from "../../src/state.js";
 
 describe("analyst payload", () => {
+  it("states the anchored record only when the application sent one", () => {
+    const state = { messages: [new HumanMessage("status?")] } as unknown as AgentStateType;
+    expect(buildAnalystUserPayload(state, "42")).toContain("## Anchored record\nid: 42");
+    expect(buildAnalystUserPayload(state)).not.toContain("Anchored record");
+  });
+
   it("includes current user message, catalog inputSchema, prior results", () => {
     const state = {
       messages: [new HumanMessage("What is the balance?")],

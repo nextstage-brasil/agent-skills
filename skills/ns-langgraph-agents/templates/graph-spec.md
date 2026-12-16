@@ -12,7 +12,7 @@
 | `interaction_mode` | sync_json \| streaming_sse |
 | `recursion_limit` | {{number}} |
 | `decision_record` | `docs/specs/agent-architecture.md` (or `n/a` + reason if architect skipped) |
-| `guard_fail_mode` | `fail-open` \| `fail-closed` — **lock here**. Scaffold `src/graph/nodes/guard.node.ts` defaults to **fail-open**. Template default is not doctrine. See `references/guardrail-and-adversarial.md`. Fail-closed: deny / safe `respond` when the scope classifier is unavailable or returns an invalid enum. Fail-open: proceed to agent and record the gap on `turnDecisions`. |
+| `guard_fail_mode` | `fail-open` \| `fail-closed` — **lock here** and set `AGENT_GUARD_MODE` to the same value. The scaffold ships the classifier **off**. Template default is not doctrine. See `references/guardrail-and-adversarial.md`. Fail-closed: deny / safe `respond` when the scope classifier is unavailable or returns an invalid enum. Fail-open: proceed to agent and record the gap on `turnDecisions`. |
 
 ## Objective
 
@@ -73,6 +73,10 @@ Optional when modes vary per turn — mode table (`mode | injected source | outp
   // User memory (when Memory → Long = user_memories): reset by guard each turn
   // memoryOps?: unknown[];          // analyst hop 1 → memory_write
   // memoryNotices?: MemoryNotice[]; // memory_write → composer one-line ack
+  // Conversation grounding (data agents with follow-ups): survive across turns
+  // focusEntities?: { kind: string; id: string; label: string; turnIndex: number }[];
+  // evidenceLedger?: { turnIndex: number; source: string; digest: string; callRef: string }[];
+  // turnIndex?: number;
   {{custom_fields}}
 }
 ```
@@ -134,6 +138,26 @@ flowchart TD
 | ---- | ------- | ------- | ------ |
 | {{node}} | {{tool class / policy}} | `{ kind, tool, args, intent_category, always_escalate }` | `{ decision, approver_id, approver_role, edited_args? }` — always-escalate **MUST** include approver_id + approver_role |
 
+HITL kinds in use: {{tool_approval | disambiguation | none}}. A missing or unknown decision on an approval is a rejection. See `references/streaming-and-hitl.md`.
+
+## Gates
+
+| Gate | In use | On trigger |
+| ---- | ------ | ---------- |
+| Input guard | {{fail-open \| fail-closed}}; categories: {{closed list}} | Refusal, `completed` + `error_code` |
+| Coverage | {{no_source, all_empty_or_failed, single_family, aggregate_only}} | One notice per turn, then composer states the gap |
+| Analyst cap | `AGENT_MAX_ANALYST_ITERATIONS` = {{3}} | Composer |
+| LLM silence / turn budget | {{45000}} ms / {{60000}} ms | Degrade / `failed` |
+
+## Caller and personas
+
+| Lock | Value |
+| ---- | ----- |
+| Caller | {{application backend with `X-Agent-Key` \| local dev only}} |
+| User token for tools | {{yes: issuer, lifetime \| no}} |
+| Agents on this graph | {{one persona \| application registry sends `agent { id, system_prompt }` each turn}} |
+| Anchored record | {{`subject_id` meaning \| none}} |
+
 ## Memory
 
 | Layer | Mechanism |
@@ -186,6 +210,7 @@ User memory (fill when Long = `user_memories`; else delete):
 | POST | /threads | create |
 | POST | /threads/:id/message | {{sync_json\|streaming_sse}} |
 | POST | /threads/:id/resume | HITL |
+| POST | /threads/:id/cancel | stop the running turn |
 | GET / POST | /memories | user memory list / create (caller-scoped; omit when no user memory) |
 | GET / PATCH / DELETE | /memories/:id | read / edit / delete |
 | DELETE | /memories | purge all caller memories (LGPD) |

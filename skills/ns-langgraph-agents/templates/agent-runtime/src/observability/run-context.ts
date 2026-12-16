@@ -6,6 +6,10 @@ export type RunCtx = {
   tenantId: string;
   /** Authenticated end user — owner of user memory. Absent → memory off this turn. */
   userId?: string;
+  /** Short-lived user token minted by the application for tool calls. Never in state, configurable or logs. */
+  userToken?: string;
+  /** Aborts on cancel, client disconnect or turn budget. Every LLM/tool call must honour it. */
+  turnSignal?: AbortSignal;
   /** Rendered user-memory block, loaded once per turn. Never copied into graph state. */
   userMemoryBlock?: string;
   nodeName?: string;
@@ -18,6 +22,23 @@ export const runStorage = new AsyncLocalStorage<RunCtx>();
 
 export function getRunCtx(): RunCtx | undefined {
   return runStorage.getStore();
+}
+
+/**
+ * Call first in any catch that degrades to a fallback answer:
+ * a stopped turn must end, not continue into another LLM call.
+ */
+export function rethrowIfTurnAborted(err: unknown): void {
+  if (runStorage.getStore()?.turnSignal?.aborted) {
+    throw err;
+  }
+}
+
+export function setTurnSignal(signal: AbortSignal): void {
+  const ctx = runStorage.getStore();
+  if (ctx) {
+    ctx.turnSignal = signal;
+  }
 }
 
 export function setNodeName(name: string): void {

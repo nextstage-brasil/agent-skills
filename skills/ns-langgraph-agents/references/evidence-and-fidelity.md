@@ -53,6 +53,10 @@ Bundle `incomplete: true` on partial multi-dim payload. Composer soft warn; surv
 
 Proper nouns or numbers in composer with no channel match: `logFidelityAlert`. **Never** blocks turn. `references/observability.md`.
 
+## Evidence across turns
+
+Focus entities, evidence ledger, disambiguation, coverage gates, pagination completeness, response blocks: `conversation-grounding.md`.
+
 ## Structured artifacts
 
 Charts/tables: artifact on state or `completed` envelope extras. Markdown fence = display, not chart SoT. Dev-chat may render hook.

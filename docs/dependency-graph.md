@@ -94,9 +94,10 @@ ns-agent-adaptation ── ns-harness
 ns-agent-architecture ── ns-harness, ns-langgraph-agents
 ns-agent-platform ── ns-harness, ns-agent-architecture
 ns-langgraph-agents ── ns-harness
+ns-agent-app-integration ── ns-harness, ns-langgraph-agents
 ```
 
-Stage 1 adaptation, Stage 2 architecture ADR, Stage 3 LangGraph runtime, Stage 4 platform. Not interchangeable. Architecture does not depend on platform (cycle).
+Stage 1 adaptation, Stage 2 architecture ADR, Stage 3 LangGraph runtime, Stage 4 platform, Stage 5 application integration. Not interchangeable. Architecture does not depend on platform (cycle).
 
 ## Manual peer install (until skills#861)
 

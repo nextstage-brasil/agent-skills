@@ -1,12 +1,16 @@
 import { AGENT_ERROR } from "../shared/error-codes.js";
 import { asRecord } from "../shared/records.js";
+import type { InterruptPayload } from "./stream-types.js";
 import {
   collectInterruptBuckets,
   interruptValue,
 } from "./pending-interrupt.js";
 
 export type HitlResumeBody = {
+  /** Option id, or approve/reject. */
   decision?: string;
+  /** Free text, for questions that are not approvals. */
+  answer?: string;
   approver_id?: string;
   approver_role?: string;
   always_escalate?: boolean;
@@ -25,15 +29,50 @@ export class HitlResumeError extends Error {
   }
 }
 
-export function canonicalDecisionOutcome(decision: string | undefined): string {
-  const raw = (decision ?? "approved").toLowerCase();
-  if (raw === "approve" || raw === "approved") {
-    return "approved";
+/** Approval needs an explicit yes: a missing or unknown decision is a rejection. */
+export function canonicalDecisionOutcome(
+  decision: string | undefined,
+): "approved" | "rejected" {
+  const raw = decision?.trim().toLowerCase();
+  return raw === "approve" || raw === "approved" ? "approved" : "rejected";
+}
+
+type HitlDecision = {
+  decision: string;
+  outcome: "approved" | "rejected" | "answered";
+  answer?: string;
+};
+
+function isApprovalGate(pending: InterruptPayload): boolean {
+  return pending.options.some(
+    (option) => canonicalDecisionOutcome(option.id) === "approved",
+  );
+}
+
+const YES_NO = /^(approved?|reject(ed)?)$/i;
+
+/**
+ * The pending interrupt is the source of truth for what may be answered:
+ * an offered option always counts; an approval gate otherwise resolves to approved/rejected;
+ * a question gate otherwise needs free text.
+ */
+export function resolveHitlDecision(
+  body: HitlResumeBody,
+  pending: InterruptPayload | null = null,
+): HitlDecision {
+  const option = pending?.options.find((o) => o.id === body.decision);
+  if (option && !YES_NO.test(option.id)) {
+    return { decision: option.id, outcome: "answered", answer: option.label };
   }
-  if (raw === "reject" || raw === "rejected") {
-    return "rejected";
+  if (!pending || isApprovalGate(pending)) {
+    const outcome = canonicalDecisionOutcome(body.decision);
+    return { decision: outcome, outcome };
   }
-  return raw;
+  const answer = body.answer?.trim();
+  if (!answer) {
+    throw new HitlResumeError(AGENT_ERROR.HITL_INVALID_DECISION);
+  }
+  return { decision: "answered", outcome: "answered", answer };
 }
 
 function payloadAlwaysEscalate(item: unknown): boolean {
@@ -67,19 +106,15 @@ export function assertHitlResumeApprover(body: HitlResumeBody): void {
   }
 }
 
-export function resolveHitlDecision(body: HitlResumeBody): string {
-  return canonicalDecisionOutcome(body.decision);
-}
-
 export function buildHitlResumePayload(
   body: HitlResumeBody,
   alwaysEscalate: boolean,
+  pending: InterruptPayload | null = null,
 ): Record<string, unknown> {
   const nested = asRecord(body.resume) ?? {};
-  const decision = resolveHitlDecision(body);
   return {
     ...nested,
-    decision,
+    ...resolveHitlDecision(body, pending),
     approver_id: body.approver_id ?? nested.approver_id ?? null,
     approver_role: body.approver_role ?? nested.approver_role ?? null,
     intent_category: body.intent_category ?? nested.intent_category ?? null,
@@ -97,7 +132,7 @@ export function hitlTurnDecisionEvent(
     approver_id: resumePayload.approver_id ?? null,
     approver_role: resumePayload.approver_role ?? null,
     decided_at: decidedAt.toISOString(),
-    decision_outcome: resumePayload.decision ?? null,
+    decision_outcome: resumePayload.outcome ?? null,
     always_escalate: resumePayload.always_escalate === true,
     intent_category: resumePayload.intent_category ?? null,
   };

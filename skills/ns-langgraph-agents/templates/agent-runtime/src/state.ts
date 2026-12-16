@@ -34,6 +34,11 @@ export type ExternalError = {
   retryable?: boolean;
 } | null;
 
+export type GuardRefusal = {
+  category: string;
+  reason: string;
+};
+
 export type TurnDecision = {
   route?: string;
   outcome?: string;
@@ -66,6 +71,11 @@ export const AgentState = Annotation.Root({
     default: () => null,
   }),
   guardRoute: Annotation<"agent" | "respond" | null>({
+    reducer: (_prev, next) => next,
+    default: () => null,
+  }),
+  /** Set when the guard refused the turn; surfaces on the terminal envelope for audit. */
+  guardVerdict: Annotation<GuardRefusal | null>({
     reducer: (_prev, next) => next,
     default: () => null,
   }),

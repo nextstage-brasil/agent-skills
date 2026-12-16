@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Our agent-api is a mess \u2014 graph in memory/, tests in src/, MCP tools hardcoded, tokens exploding every turn. Node 24 TypeScript LangGraph. Diagnose and give a phased recovery plan before any code.",
+      "prompt": "Our agent-api is a mess — graph in memory/, tests in src/, MCP tools hardcoded, tokens exploding every turn. Node 24 TypeScript LangGraph. Diagnose and give a phased recovery plan before any code.",
       "expected_output": "Agent runs orphan checklist, posts gap report (layout, placement, context window, MCP, observability), ordered fix phases, references specific docs; does not jump to coding.",
       "files": [],
       "assertions": [
@@ -43,7 +43,7 @@
     },
     {
       "id": 4,
-      "prompt": "Add Portuguese month labels and translation helpers for agent replies in our LangGraph agent-api. Someone started a translations.ts under graph/nodes \u2014 is that OK?",
+      "prompt": "Add Portuguese month labels and translation helpers for agent replies in our LangGraph agent-api. Someone started a translations.ts under graph/nodes — is that OK?",
       "expected_output": "Agent refuses graph/ for locale; Placement Decision Block points to src/conversation/locale/; do_not_create_under includes graph/; cites placement-and-domains.md; notes conversation-observed turnLocale (not bootstrap/.env locale SoT) and Intl formatters.",
       "files": [],
       "assertions": [
@@ -413,6 +413,48 @@
         "Specifies caller-scoped CRUD routes (list/create/read/update/delete + purge) with user id from auth, never from path/body",
         "Mentions sensitive-data / secret filtering or LGPD erasure",
         "Includes graph-spec.md (Memory section, memory_write node, /memories routes) and the Postman collection in the delivery scope (edited, or listed as required changes in the plan/handoff)"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Our agent-api trusts an X-User-Id header and the thread id in the URL. Security flagged it. Also, when the user clicks Stop, the logs show the LLM keeps running and even starts a second call. What has to change in the runtime?",
+      "expected_output": "Reads caller-and-turn-control.md. Service key X-Agent-Key compared in constant time plus mandatory tenant and user; production refuses to start without the key; thread row owns tenant, user, agent, subject with 404 on mismatch; user token only in run context; cancel route; abort listens on response close, one turn signal passed to LLM and tools; rethrowIfTurnAborted first in degrading catches; one turn per thread 409; tests listed.",
+      "files": [],
+      "assertions": [
+        "Requires a service key proving the caller is the application, and production refusing to start without it",
+        "Requires an owner check (tenant and user) on every thread route, answering 404 on mismatch",
+        "Keeps any user token out of graph state, configurable and checkpointer",
+        "Explains that the abort must listen to the response close (the request closes when its body is read) or otherwise tests disconnect after body read",
+        "Requires fallback catches to rethrow when the turn was aborted, so Stop starts no new LLM call",
+        "Adds a cancel route on the thread with the same identity checks"
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "In our data agent, users ask about 'Central Park project' and there are three with that name; the agent silently picks the first. Other times it says 'there are no records' after a single empty lookup, and lists of 400 rows are presented as complete when only 50 were fetched. Design the fix.",
+      "expected_output": "Reads conversation-grounding.md. Disambiguation interrupt with id, label, detail options, asked before side effects, analyst re-plans with the chosen id; focus entities kept across turns; coverage gates once per turn with absence named per source; pagination in code with completeness on evidence surfaced by composer; decisions by result shape, not tool name; graph-spec updated in same delivery.",
+      "files": [],
+      "assertions": [
+        "Uses interrupt with kind disambiguation and options carrying a distinguishing detail",
+        "Analyst re-plans with the resolved id; does not patch the paused tool arguments",
+        "Keeps the resolved entity across turns (focus entities) for follow-ups",
+        "Adds a coverage gate that fires at most once per turn before concluding absence",
+        "Absence statement names the source consulted",
+        "Pagination is decided in code with a completeness flag that reaches the composer",
+        "Gates are driven by result shape, not by tool names"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Our resume endpoint got a request with an empty body after a network glitch and the write tool ran anyway. We also have a 'pick one of these customers' question on the same endpoint. How should resume validate decisions?",
+      "expected_output": "Reads streaming-and-hitl.md HITL kinds. Pending interrupt is source of truth; approval gate with missing or unknown decision resolves to rejected; question gate accepts offered option id or free text answer, else 400; outcomes logged approved, rejected, answered; tool runs only on decision approved; hitl_decisions inserted before invoke; regression test for empty body.",
+      "files": [],
+      "assertions": [
+        "Missing or unknown decision on an approval gate resolves to rejected, never approved",
+        "Valid answers come from the pending interrupt, not from the request body",
+        "A choice question accepts only an offered option id or free text, otherwise 400",
+        "Records the decision before invoking the graph",
+        "Includes a regression test for the empty-body resume"
       ]
     }
   ]

@@ -812,6 +812,7 @@ Should not land in canonical.
       agentsDryRun.stdout.includes('ns-spec-driven') &&
       agentsDryRun.stdout.includes('ns-bug-report-diagnosis') &&
       agentsDryRun.stdout.includes('ns-langgraph-agents') &&
+      agentsDryRun.stdout.includes('ns-agent-app-integration') &&
       agentsDryRun.stdout.includes('ns-postgres-rag') &&
       agentsDryRun.stdout.includes('ns-graphrag') &&
       !agentsDryRun.stdout.includes('langchain-build-agent') &&

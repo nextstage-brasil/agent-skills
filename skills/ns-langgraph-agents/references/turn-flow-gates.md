@@ -24,7 +24,15 @@ Delivery claiming fixed loop **MUST** include log excerpt: full analyst user pay
 
 ## Tool-error gate
 
-Tool result `error` → analyst `complete` + `actions: []`; composer explains. **No** blind re-plan.
+Tool result `error` → analyst `complete` + `actions: []`; composer explains. **No** blind re-plan. One informed retry allowed: argument error with server hint (`conversation-grounding.md`).
+
+## Coverage gate
+
+Analyst `complete` ≠ answered. Once-per-turn checks before composer: no source, all empty, single source family, totals instead of items. `conversation-grounding.md`.
+
+## Stop gate
+
+Cancelled turn makes zero further LLM or tool calls. Every degrading catch starts with `rethrowIfTurnAborted`. `caller-and-turn-control.md`.
 
 ## DoD (seven)
 

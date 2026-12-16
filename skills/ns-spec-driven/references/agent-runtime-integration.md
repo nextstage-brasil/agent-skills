@@ -26,6 +26,7 @@ Once per session after Session boot.
 | 2 | `ns-langgraph-agents` in `.agents/skills/` — else **stop** |
 | 3 | Read `ns-langgraph-agents/SKILL.md` + phase refs (placement, prompt/capability inject, architectures, capability governance if MCP) |
 | 4 | `{agent_api_root}` default `agent-api` |
+| 4b | `intelligent_saas`: read `ns-agent-app-integration/SKILL.md` + slice references when installed; missing = recommend install, continue with hop invariant |
 | 5 | Chat one-liner: doctrine loaded; path |
 
 Step 2 fail — install, re-run boot:
@@ -44,10 +45,12 @@ SoT: `stacks/intelligent-saas.md` → **Conversation hop (canonical)** — seque
 | ----- | ---- |
 | Chat UI calls Application only | App routes for message SSE, resume, history |
 | Application relays SSE to agent-api on internal network | Same envelope, no reinterpret |
-| `thread_id` lifecycle | Application creates, maps to CS session, rehydrates |
+| `thread_id` lifecycle | Application creates, maps to application session, rehydrates |
 | Conversation persistence | Application PG — not checkpointer alone |
 | HITL resume | Browser to Application to agent-api `POST /resume` |
 | `/dev-chat` | Local agent-api training only — never product surface |
+
+Identity, relay, lock, Stop, HITL bridge, chat UI detail: `ns-agent-app-integration`. Its contract `docs/specs/agent-app-integration.md` feeds requirements; its slices feed task plan.
 
 Missing hop in requirements or task plan = **stop** — `gates.md`.
 
@@ -68,7 +71,7 @@ Coordinate **features** here. **Skeleton** = `ns-langgraph-agents` bootstrap. Do
 | Specify | `intelligent-saas.md` or `agent-runtime.md`; version `graph-spec.md` when graph in scope; greenfield Feature 001 = bootstrap; requirements cite placement, bind, spec sync. `intelligent_saas`: requirements **MUST** document conversation hop (App routes, SSE relay, resume via App, persistence in App PG) |
 | Tasks | First greenfield task = bootstrap command + `npm test`. Later: `graph-spec.md` sync, capability plan, or placement block per langgraph pre-change gates. `intelligent_saas`: task plan **MUST** include hops table; frontend chat cards cite App endpoints only |
 | Execute | Bootstrap task: `ns-langgraph-agents` script. Feature tasks: in-session `ns-coder`; refs in parent context. `intelligent_saas`: reject direct browser to agent-api or client-side `thread_id` |
-| Close | `ns-reviewer` anti-patterns for agent-api; `ns-judge` after `Code Review: Approved`. Parent must not contradict doctrine. `intelligent_saas`: verify hop invariant in delivered paths |
+| Close | `ns-reviewer` anti-patterns for agent-api; `ns-judge` after `Code Review: Approved`. Parent must not contradict doctrine. `intelligent_saas`: verify hop invariant in delivered paths + `ns-agent-app-integration` `references/acceptance.md` when installed |
 
 **MUST NOT** inline langgraph workflows in this face skill. **MUST** keep doctrine in context.
 

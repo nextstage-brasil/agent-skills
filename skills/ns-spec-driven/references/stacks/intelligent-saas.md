@@ -28,7 +28,7 @@ sequenceDiagram
   participant Chat as Chat UI
   participant Ag as Agent-API
 
-  Op->>App: opens chat (CS session)
+  Op->>App: opens chat (application session)
   App->>Chat: mounts UI
   Chat->>App: POST message SSE
   App->>App: validates session + permission
@@ -56,7 +56,7 @@ sequenceDiagram
 
 | Layer | Owns |
 | ----- | ---- |
-| Application | Conversation SoT — history, CS session, permission, audit, application PG |
+| Application | Conversation SoT — history, application session, permission, audit, application PG |
 | Agent checkpointer | Turn execution state only — **not** conversation DB |
 | Application | `thread_id` — create, map to session, rehydrate on resume |
 | Agent-API `GET /dev-chat` | Local training UI when `DEV_CHAT_ENABLED` — **not** product chat surface |
@@ -74,14 +74,15 @@ sequenceDiagram
 
 1. Monorepo infra — compose with app, frontend, agent-api, db, redis
 2. Backend base + API auth
-3. Backend agent proxy — HTTP/SSE relay to agent-api
-4. Backend tool execution layer — internal endpoints consumed by agent
+3. Backend agent proxy — HTTP/SSE relay to agent-api (`ns-agent-app-integration` slices 1–3)
+4. Backend tool execution layer — internal endpoints consumed by agent, user permission from agent token
 5. Agent runtime bootstrap — `ns-langgraph-agents` `bootstrap-agent-runtime.mjs` into `agent-api/` + `graph-spec.md`
 6. Frontend shell — API base URL to backend only; no direct agent env in browser
 7. Env wiring — service tokens, healthchecks
 
 ## Additional artifacts
 
+- `docs/specs/agent-app-integration.md` (`ns-agent-app-integration` contract: identity, relay, conversation, surfaces)
 - `docs/versions/{version_san}/sdd/graph-spec.md` when agent graph in scope
 - Agent module features section or dedicated agent requirements merge
 

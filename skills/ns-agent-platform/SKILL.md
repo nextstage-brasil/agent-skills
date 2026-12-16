@@ -4,7 +4,7 @@ description: "(NS) After ADR: lock compute per five-block (dedicated/K8s vs serv
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.1"
+  version: "1.2"
 depends:
   - ns-harness
   - ns-agent-architecture
@@ -124,4 +124,5 @@ File = platform handoff. Self-contained. Not ADR. Not `graph-spec.md`.
 
 - `ns-agent-architecture` — ADR required first (`docs/specs/agent-architecture.md`)
 - `ns-langgraph-agents` — runtime after ADR; `AllowlistPolicy` in `capability-governance.md`
+- `ns-agent-app-integration` — application side of the hop: session, relay, history, chat UI
 - `ns-agent-adaptation` — conceptual design before ADR
