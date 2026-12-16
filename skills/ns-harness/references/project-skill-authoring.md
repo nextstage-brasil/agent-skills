@@ -1,6 +1,6 @@
 # Project-local skill authoring
 
-Create/improve **project-local** agent skills in harness consumer — not `nextstage-brasil/skills` catalog.
+Create/improve **project-local** agent skills in harness consumer — not `nextstage-brasil/agent-skills` catalog.
 
 ## Tooling — no third-party install
 

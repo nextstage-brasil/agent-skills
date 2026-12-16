@@ -1,5 +1,5 @@
 {
-  "source": "nextstage-brasil/skills",
+  "source": "nextstage-brasil/agent-skills",
   "alwaysInstall": ["ns-harness"],
   "depends": {
     "ns-harness": [],

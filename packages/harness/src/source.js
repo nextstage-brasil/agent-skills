@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DEFAULT_SOURCE = 'nextstage-brasil/skills';
+const DEFAULT_SOURCE = 'nextstage-brasil/agent-skills';
 const MARKER = join('skills', 'ns-harness', 'SKILL.md');
 
 export function resolveSource(explicit) {

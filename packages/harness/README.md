@@ -10,7 +10,7 @@ npx @nextstage-brasil/harness
 
 Interactive wizard. Prefer CI / scripts? Use flags below — every common path is copy-paste ready.
 
-**Requires:** Node.js 18+ · works with [Cursor](https://cursor.com/), [Claude Code](https://claude.ai/code), and [Antigravity](https://antigravity.google/) · skills from [nextstage-brasil/skills](https://github.com/nextstage-brasil/skills)
+**Requires:** Node.js 18+ · works with [Cursor](https://cursor.com/), [Claude Code](https://claude.ai/code), and [Antigravity](https://antigravity.google/) · skills from [nextstage-brasil/agent-skills](https://github.com/nextstage-brasil/agent-skills)
 
 ---
 
@@ -258,7 +258,7 @@ Choose **one** of:
 | Skills     | `--skill <id>` (repeatable) | Only those skills + catalog `depends` + alwaysInstall |
 | Everything | `--all`                     | Full NextStage catalog                                |
 
-Skill ids match directory names under `skills/<skill-id>/` in the [skills repo](https://github.com/nextstage-brasil/skills). Third-party skills are never installed: `templates/third-party-skills.json` drives `harness update` cleanup of copies older versions installed and the review-only suggestions printed after `init`. The Skills CLI is pinned (`SKILLS_CLI` in `src/installer.js`).
+Skill ids match directory names under `skills/<skill-id>/` in the [skills repo](https://github.com/nextstage-brasil/agent-skills). Third-party skills are never installed: `templates/third-party-skills.json` drives `harness update` cleanup of copies older versions installed and the review-only suggestions printed after `init`. The Skills CLI is pinned (`SKILLS_CLI` in `src/installer.js`).
 
 Interactive wizard groups catalog skills by `catalog.json` **categories**. `implementation` is code workers (no RAG). Pick **Retrieval (RAG)** for `ns-postgres-rag` / `ns-graphrag`. **Labs (agents)** is `ns-agent-adaptation`, `ns-agent-architecture`, `ns-langgraph-agents`, `ns-agent-platform`. `--preset agents` still installs RAG + labs together.
 
@@ -323,7 +323,7 @@ npx @nextstage-brasil/harness init \
   --skill langchain-build-agent \
   --agent cursor \
   --agent claude-code \
-  --source nextstage-brasil/skills \
+  --source nextstage-brasil/agent-skills \
   --copy \
   --no-scaffold \
   --yes
@@ -331,7 +331,7 @@ npx @nextstage-brasil/harness init \
 
 ### Local / monorepo source (maintainers)
 
-This is the same mechanism as `npx @nextstage-brasil/harness` after publish: `npm pack` then `npx --package=<tgz> harness`. `--source` points at the clone (published npx uses GitHub `nextstage-brasil/skills`).
+This is the same mechanism as `npx @nextstage-brasil/harness` after publish: `npm pack` then `npx --package=<tgz> harness`. `--source` points at the clone (published npx uses GitHub `nextstage-brasil/agent-skills`).
 
 ```bash
 # From this repo
