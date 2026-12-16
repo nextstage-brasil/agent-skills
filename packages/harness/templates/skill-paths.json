@@ -18,6 +18,7 @@
   "ns-gitlab-ci-generator": "skills/ns-gitlab-ci-generator",
   "ns-agent-adaptation": "skills/ns-agent-adaptation",
   "ns-langgraph-agents": "skills/ns-langgraph-agents",
+  "ns-agent-app-integration": "skills/ns-agent-app-integration",
   "ns-agent-architecture": "skills/ns-agent-architecture",
   "ns-agent-platform": "skills/ns-agent-platform",
   "ns-living-spec": "skills/ns-living-spec",

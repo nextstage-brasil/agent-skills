@@ -46,6 +46,7 @@ Skills are invoked via the Skills menu / slash (e.g. `/ns-coder`, `/ns-reviewer`
 | `ns-agent-architecture`             | Stage 2 — lock framework, topology, orchestration pattern. `docs/specs/agent-architecture.md` |
 | `ns-langgraph-agents`                | Stage 3 — LangGraph.js runtime (`agent-api` scaffold, MCP, HITL, evals) |
 | `ns-agent-platform`                  | Stage 4 — compute topology, tenant/platform, LLM-gateway-as-product. `docs/specs/agent-platform.md` |
+| `ns-agent-app-integration`           | Stage 5 — put the agent inside an application that controls the session: agent token, SSE relay, history, HITL bridge, several agents on one screen, chat UI and embedded panel. `docs/specs/agent-app-integration.md` |
 | `ns-postgres-rag`                    | PostgreSQL retrieval doctrine — pgvector, hybrid FTS, GraphRAG. Included in `agents` / `full`. Example: `npx skills add nextstage-brasil/agent-skills@ns-postgres-rag --full-depth -y` |
 | `ns-graphrag`                        | GraphRAG **process** — ontology, extract, evidence/mentions, six answer shapes, cited routing. Depends on `ns-postgres-rag`. Included in `agents` / `full`. Example: `npx skills add nextstage-brasil/agent-skills@ns-graphrag --full-depth -y` |
 | `ns-mcp-shield`                      | Secure MCP server design/review (OWASP GenAI guide) — tools, OAuth/OIDC, isolation, minimum bar. Opt-in: `npx skills add nextstage-brasil/agent-skills@ns-mcp-shield --full-depth -y` |
@@ -60,6 +61,7 @@ Run in this order. They are stages, not alternatives.
 | 2 | `ns-agent-architecture` | Which framework, topology, orchestration pattern? | `docs/specs/agent-architecture.md` |
 | 3 | `ns-langgraph-agents` | How does the LangGraph runtime ship? | `graph-spec.md` + `agent-api` |
 | 4 | `ns-agent-platform` | Where does each block run? Tenant/platform + LLM gateway product | `docs/specs/agent-platform.md` |
+| 5 | `ns-agent-app-integration` | How does the application host it: session, permission, history, chat UI? | `docs/specs/agent-app-integration.md` |
 
 Former names: `ns-agent-engineering` becomes `ns-agent-adaptation`; `ns-multi-agent-architect` becomes `ns-agent-architecture` (`retired-skills.json`).
 
@@ -92,7 +94,7 @@ See `packages/harness/README.md` for all flags. Install and migration details: `
 | `qa` | Acceptance homologation of delivered GitLab issues, without the development cycle: `ns-qa-homologation` + `ns-gitlab-board-sync` (status label config) + their dependencies. Python 3.9+ required. Add to a project that already has another preset by running both. |
 | `project-manager` | PM face (`ns-project-manager` + `ns-requirements-enricher`). No SDD or code workers. |
 | `frontend` | UI design, reverse prototyping, visual appearance guides. Alias: `frontend-prototype`. |
-| `agents` | Extends `spec-driven`. Adds the agent pipeline (Stage 1 `ns-agent-adaptation`, Stage 2 `ns-agent-architecture`, Stage 3 `ns-langgraph-agents`, Stage 4 `ns-agent-platform`) + `ns-postgres-rag` + `ns-graphrag`. Aliases: `agent-creator`, `agents-api`. |
+| `agents` | Extends `spec-driven`. Adds the agent pipeline (Stage 1 `ns-agent-adaptation`, Stage 2 `ns-agent-architecture`, Stage 3 `ns-langgraph-agents`, Stage 4 `ns-agent-platform`, Stage 5 `ns-agent-app-integration`) + `ns-postgres-rag` + `ns-graphrag`. Aliases: `agent-creator`, `agents-api`. |
 | `full` | Bundled NS presets: `gitlab` + `qa` + `frontend` + `project-manager` + `agents` (plus leftover skills those presets already list). Includes `ns-postgres-rag` and `ns-graphrag` via `agents`. |
 
 Aliases: `frontend-prototype` → `frontend`, `spec-driven-gitlab` → `gitlab`, `agent-creator` / `agents-api` → `agents`.

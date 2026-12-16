@@ -263,7 +263,7 @@ Choose **one** of:
 
 Skill ids match directory names under `skills/<skill-id>/` in the [skills repo](https://github.com/nextstage-brasil/agent-skills). Third-party skills are never installed: `templates/third-party-skills.json` drives `harness update` cleanup of copies older versions installed and the review-only suggestions printed after `init`. The Skills CLI is pinned (`SKILLS_CLI` in `src/installer.js`).
 
-Interactive wizard groups catalog skills by `catalog.json` **categories**. `implementation` is code workers (no RAG). Pick **Retrieval (RAG)** for `ns-postgres-rag` / `ns-graphrag`. **Labs (agents)** is `ns-agent-adaptation`, `ns-agent-architecture`, `ns-langgraph-agents`, `ns-agent-platform`. `--preset agents` still installs RAG + labs together.
+Interactive wizard groups catalog skills by `catalog.json` **categories**. `implementation` is code workers (no RAG). Pick **Retrieval (RAG)** for `ns-postgres-rag` / `ns-graphrag`. **Labs (agents)** is `ns-agent-adaptation`, `ns-agent-architecture`, `ns-langgraph-agents`, `ns-agent-platform`, `ns-agent-app-integration` (plus opt-in `ns-mcp-shield`). `--preset agents` still installs RAG + labs together.
 
 ---
 

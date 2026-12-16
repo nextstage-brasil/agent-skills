@@ -2,6 +2,33 @@
 
 Migration notes for skills promoted into this repository as the canonical home for agent-agnostic workflows.
 
+## Agent inside an application — new skill + hardened runtime (2026-12-16)
+
+| Skill | Version | Change |
+| ----- | ------- | ------ |
+| `ns-agent-app-integration` | 1.0 | New. Application controls session: agent token, SSE relay, conversation DB, HITL bridge, agent registry, decoupled chat UI, embedded panel, audit. Writes `docs/specs/agent-app-integration.md`. `templates/reference-code/` (relay, UI turn state, embed bridge + tests). `depends`: `ns-harness`, `ns-langgraph-agents`. Catalog + `skill-paths.json` + `agents` preset |
+| `ns-langgraph-agents` | 1.20 → 1.21 | New `caller-and-turn-control.md`, `conversation-grounding.md`, `coverage-gates.ts.snippet`. `guardrail-and-adversarial.md`: classifier contract, refusal handling. `streaming-and-hitl.md`: HITL kinds. `graph-spec.md`: Gates, Caller and personas. Template runtime changes below |
+| `ns-spec-driven` | 1.8.9 → 1.8.10 | `intelligent_saas` loads integration skill when installed |
+| `ns-reviewer` | 2.7 → 2.8 | Application-side chat diff loads integration anti-patterns when installed |
+| `ns-agent-architecture`, `ns-agent-platform`, `ns-harness` | 1.26, 1.2, 1.8.1 | Pointers; artifact path |
+
+Template `agent-runtime/` — existing agent-api trees keep working; changes apply to new bootstrap or manual port:
+
+| Area | Before | Now |
+| ---- | ------ | --- |
+| Caller | `X-User-Id` trusted from anyone | `AGENT_SERVICE_KEY` + `X-Agent-Key`, tenant, user. Production refuses start without key |
+| Thread | Client could invent id; no owner check | `POST /threads` only; UUID; owner + agent + subject checked (`009_thread_binding.sql`) |
+| `POST /threads` | Ran graph, returned `state` | Returns `thread_id` only |
+| Concurrency, Stop | None | `409` second turn; `POST /threads/:id/cancel` |
+| **Bug fix:** client disconnect | Listener on request never fired after body read; turn kept running | Listener on response |
+| **Bug fix:** resume without decision | Counted as approved | Rejected |
+| **Bug fix:** status line | Turn opened with previous turn's `userFacingIntent` | First state chunk ignored |
+| Failure text | Raw exception to client | Safe copy + code; raw in log |
+| LLM stall | No limit per call | `LLM_SILENCE_TIMEOUT_MS`; stopped turn starts no new call |
+| Guard | Always passed | Optional classifier `AGENT_GUARD_MODE` (default `off`) |
+
+**Consumer action:** existing agent-api: port the three bug fixes (`src/http/stream-turn.ts`, `src/http/hitl-resume.ts`) and the service key. Presets: `npx @nextstage-brasil/harness --preset agents` adds new skill.
+
 ## Board sync — status via `set_issue_status` + status guard (2026-12-16)
 
 | Skill | Version | Change |

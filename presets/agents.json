@@ -1,13 +1,14 @@
 {
   "name": "agents",
   "requires_harness": ">=1.0.0",
-  "description": "Spec-driven + agent design + LangGraph labs + Postgres RAG + GraphRAG",
+  "description": "Spec-driven + agent design + LangGraph labs + application integration + Postgres RAG + GraphRAG",
   "extends": "spec-driven",
   "includes": [
     "skills/ns-agent-adaptation",
     "skills/ns-agent-architecture",
     "skills/ns-agent-platform",
     "skills/ns-langgraph-agents",
+    "skills/ns-agent-app-integration",
     "skills/ns-postgres-rag",
     "skills/ns-graphrag"
   ]

@@ -10,6 +10,7 @@
       "whenAnySkill": [
         "ns-agent-architecture",
         "ns-langgraph-agents",
+        "ns-agent-app-integration",
         "ns-postgres-rag",
         "ns-graphrag"
       ]

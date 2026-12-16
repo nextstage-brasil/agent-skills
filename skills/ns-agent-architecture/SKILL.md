@@ -4,7 +4,7 @@ description: "(NS) Lock agent architecture ADR — LangGraph vs CrewAI, topology
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.25"
+  version: "1.26"
 depends:
   - ns-harness
   - ns-langgraph-agents
@@ -264,3 +264,4 @@ Trigger: "document why this agent is like this", "we never wrote the architectur
 - `ns-living-spec` — owns `docs/specs/agent.md` (behavior). Does not overwrite this ADR
 - `ns-langgraph-agents` — grep/Glob skill file. Present: read before LangGraph recommendations (includes JSON-planner operator progress). Implementation after report; compensation runtime doctrine
 - `ns-agent-platform` — after ADR: compute topology, tenant/platform, LLM-gateway-as-product (`docs/specs/agent-platform.md`). Not a `depends` of this skill
+- `ns-agent-app-integration` — after runtime: application session, relay, history, personas on one screen, chat UI. Several personas with same tools and policy = its registry, not multi-agent topology

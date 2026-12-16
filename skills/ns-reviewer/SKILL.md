@@ -4,7 +4,7 @@ description: "(NS) Code quality gate: SOLID, clean code, performance, security, 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "2.7"
+  version: "2.8"
 depends:
   - ns-harness
 ---
@@ -126,6 +126,8 @@ Within each section, order by severity:
 3. Suggestion (consider)
 
 Diff touches `agent-api` (or LangGraph runtime paths): load `../ns-langgraph-agents/references/anti-patterns.md`. Placement, Prompt inject, Bind parity, Spec drift, colon wire names = Critical if violated.
+
+Diff touches application side of agent chat (relay, agent token, tool route, conversation tables, chat UI, embed): load `../ns-agent-app-integration/references/anti-patterns.md` when installed. Its Critical table = Critical.
 
 ### AI / agent diff criteria
 
