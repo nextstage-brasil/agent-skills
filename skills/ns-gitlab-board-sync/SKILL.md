@@ -1,10 +1,10 @@
 ---
 name: ns-gitlab-board-sync
-description: "(NS) Sync existing GitLab issues with local planning/execution — milestone, RF labels, status, assignee, estimates, spent time. Use during implementation when tasks link to GitLab issues or after plan-version-from-gitlab sync — not for creating new issues (use mcp-gitlab-usage). Always atomic set_issue_labels and three-step status cycle."
+description: "(NS) Sync existing GitLab issues with local planning/execution — milestone, RF labels, status, assignee, estimates, spent time. Use during implementation when tasks link to GitLab issues or after plan-version-from-gitlab sync — not for creating new issues (use mcp-gitlab-usage). Status via set_issue_status; other labels via one atomic set_issue_labels; three-step status cycle."
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.2"
+  version: "1.3"
 ---
 
 # GitLab Board Sync
@@ -26,7 +26,26 @@ Read `references/gitlab-sync-config.template.md` for expected fields:
 - `status_backlog`, `status_in_progress`, `status_done`, `status_blocked`
 - `rf_label_format`, `base_branch`, `work_branch`, `mr_target_branch`
 
-Discover unknown status labels via `list_project_labels` — confirm with human.
+Config = **single source** of status label names. Label name missing/unconfirmed → ask human once, record in config. Never guess. No label-listing MCP tool.
+
+## Label tools
+
+| Label kind | Tool |
+| ---------- | ---- |
+| `Status: *` | `set_issue_status` — replaces every `Status: *` label with one. **FORBIDDEN:** `set_issue_labels` for `Status: *` |
+| Others (RF, team, unit) | **One** `set_issue_labels` per transition — `remove_labels` + `add_labels` atomically |
+
+## Status guard
+
+`set_issue_status` replaces every `Status: *` label → read current status (`read_issue`) first. Never overwrite in-progress/done/blocked on re-sync.
+
+| Transition | Current status | Action |
+| ---------- | -------------- | ------ |
+| Flow A | none, or `status_backlog` | Set `status_backlog` (no-op when already set) |
+| Start (task / unit) | none, or `status_backlog` | Set `status_in_progress` |
+| Start (task / unit) | `status_in_progress` | Skip |
+| Complete (task / unit) | `status_in_progress` | Set `status_done` |
+| Any | other | Change nothing; report issue + current status |
 
 ## Flow C — Pre-implementation read
 
@@ -42,7 +61,7 @@ Per issue in map (excluding `exclude_issues`):
 
 1. Validate milestone (project + group)
 2. `update_issue` with `milestone_id`
-3. **One** `set_issue_labels` — `remove_labels` + `add_labels` atomically (RF, Status, Equipe)
+3. `set_issue_status: status_backlog` per **Status guard**; **one** `set_issue_labels` for non-status labels (RF, team)
 4. `assign_issue`
 5. `set_issue_estimate` from linked task header (seconds) **only if** `time_stats.time_estimate` is empty — never overwrite; skip values < 60
 
@@ -55,19 +74,18 @@ When task row maps 1:1 to its own GitLab issue (no delivery units file, or unpub
 ### Task start (before coding)
 
 ```
-remove: status_backlog
-add: status_in_progress
+set_issue_status: status_in_progress   # Status guard
 ```
 
 Record `START_TIME` / `START_EPOCH` when coding starts (for wall-clock `add_issue_spent_time` — see `../ns-execution-gitlab-issue/references/time-tracking.md`).
 
 ### Task complete (after validation)
 
-Only if already `status_in_progress`:
+Only if already `status_in_progress` (Status guard):
 
 ```
-remove: status_in_progress
-add: status_done, RF: NNN
+set_issue_status: status_done
+set_issue_labels add: RF: NNN
 add_issue_spent_time
 add_issue_comment (internal=true)
 ```
@@ -81,19 +99,17 @@ Run **only** when SSoT row is Flow D (published `issue_iid` + local execute, no 
 ### Unit start (before coding unit tasks)
 
 ```
-remove: status_backlog
-add: status_in_progress
+set_issue_status: status_in_progress   # Status guard
 ```
 
 Record `START_TIME` / `START_EPOCH` when coding starts for unit (wall-clock for unit-level spent).
 
 ### Unit complete (after unit validation + review approved)
 
-Only if already `status_in_progress`:
+Only if already `status_in_progress` (Status guard):
 
 ```
-remove: status_in_progress
-add: status_done
+set_issue_status: status_done
 add_issue_comment (internal=true)
 ```
 
@@ -106,7 +122,9 @@ add_issue_comment (internal=true)
 | Wrong                               | Right                            |
 | ----------------------------------- | -------------------------------- |
 | `assignee` on `update_issue`        | `assign_issue`                   |
-| Two label calls for one transition  | Single atomic `set_issue_labels` |
+| `Status: *` via `set_issue_labels`  | `set_issue_status`               |
+| Two label calls for one non-status transition | Single atomic `set_issue_labels` |
+| Guessed label names                 | Config keys; ask human once      |
 | Manual `Milestone:` label           | `milestone_id` on `update_issue` |
 | `set_issue_estimate` for time spent | `add_issue_spent_time` with wall-clock duration |
 | `set_issue_estimate` when estimate already set | Skip — preserve existing |
