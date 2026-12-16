@@ -57,7 +57,7 @@ Review before done. Diff touches `agent-api`: Placement, Prompt inject, Bind par
 | ------------ | ------------ | --- |
 | Browser direct to agent-api | Bypasses auth, audit, conversation SoT | Application relay — `intelligent-saas.md` Conversation hop |
 | Conversation persisted only in checkpointer | No product history, resume, or compliance | Application PG owns conversation; checkpointer = turn state |
-| `thread_id` generated on client | Session hijack, orphan threads | Application creates and maps `thread_id` to CS session |
+| `thread_id` generated on client | Session hijack, orphan threads | Application creates and maps `thread_id` to application session |
 | `/dev-chat` exposed as product chat | Training UI in production surface | Product chat via Application; `/dev-chat` local training only |
 | Agent env or DNS in frontend bundle | Leaks internal topology | Frontend calls Application only; runtime stays internal |
 

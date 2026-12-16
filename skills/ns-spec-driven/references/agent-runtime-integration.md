@@ -45,7 +45,7 @@ SoT: `stacks/intelligent-saas.md` → **Conversation hop (canonical)** — seque
 | ----- | ---- |
 | Chat UI calls Application only | App routes for message SSE, resume, history |
 | Application relays SSE to agent-api on internal network | Same envelope, no reinterpret |
-| `thread_id` lifecycle | Application creates, maps to CS session, rehydrates |
+| `thread_id` lifecycle | Application creates, maps to application session, rehydrates |
 | Conversation persistence | Application PG — not checkpointer alone |
 | HITL resume | Browser to Application to agent-api `POST /resume` |
 | `/dev-chat` | Local agent-api training only — never product surface |

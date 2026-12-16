@@ -28,7 +28,7 @@ sequenceDiagram
   participant Chat as Chat UI
   participant Ag as Agent-API
 
-  Op->>App: opens chat (CS session)
+  Op->>App: opens chat (application session)
   App->>Chat: mounts UI
   Chat->>App: POST message SSE
   App->>App: validates session + permission
@@ -56,7 +56,7 @@ sequenceDiagram
 
 | Layer | Owns |
 | ----- | ---- |
-| Application | Conversation SoT — history, CS session, permission, audit, application PG |
+| Application | Conversation SoT — history, application session, permission, audit, application PG |
 | Agent checkpointer | Turn execution state only — **not** conversation DB |
 | Application | `thread_id` — create, map to session, rehydrate on resume |
 | Agent-API `GET /dev-chat` | Local training UI when `DEV_CHAT_ENABLED` — **not** product chat surface |
