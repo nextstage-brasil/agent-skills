@@ -1,6 +1,6 @@
 # Browser tools (capability detection)
 
-Browser lane needs capabilities, not one fixed tool. Pick tool by profile `execution.browser_tool_preference`; probe; record tool + missing capabilities in ledger. Never invent a result a tool cannot capture.
+Browser lane needs capabilities, not one fixed tool. Pick tool by profile `execution.browser_tool_preference`; probe; record tool + missing capabilities in ledger. Never invent result tool cannot capture.
 
 ## Capabilities
 
@@ -36,15 +36,15 @@ Unknown id in profile → `--check-profile` warning; skipped.
 
 ## Rules
 
-- Missing capability → its evidence kind absent; gate rejects evidence of a missing capability. Report §6 lists tool + missing; judge `evidence` dimension loses the scenario when a missing capability is in `evidence.capture` (`homologation-judge.md`).
+- Missing capability → its evidence kind absent; gate rejects evidence of missing capability. Report §7 lists tool + missing; judge `evidence` dimension loses scenario when missing capability is in `evidence.capture` (`homologation-judge.md`).
 - Session: reuse when `auth.session_check` keys present; login via `auth.strategy` once; credentials never printed or captured.
-- PII masking via script channel before each screenshot (`evidence-capture.md`). Script unavailable → screenshots stay local (`pii_scrubbed: false`) unless `pii_fields` empty.
-- Tool answers unexpectedly (unknown format, incoherent state) → stall (`failure-triage.md`), not a triage class.
-- **Image budget:** assert on text (a11y snapshot / page text), never on a screenshot image. Save screenshot to file without viewing when tool allows; view image only for visual / usability / responsive judgment.
+- PII masking via script channel before each screenshot (`evidence-capture.md`). Script unavailable → screenshots stay local (`pii_scrubbed: false`) unless `pii_fields: none_on_screens`.
+- Tool answers unexpectedly (unknown format, incoherent state) → stall (`failure-triage.md`), not triage class.
+- **Image budget:** assert on text (a11y snapshot / page text), never on screenshot image. Save screenshot to file without viewing when tool allows; view image only for visual / usability / responsive judgment.
 
 ## Assertion records
 
-Screenshot shows screen; record shows what was checked. One JSON per check, written under `<run_dir>/raw/`, stored by `qa_evidence.py add --kind assertion` (always allowed; not an `evidence.capture` kind; secrets + e-mails redacted; schema: `scripts/qa_assertions.py`):
+Screenshot shows screen; record shows what was checked. One JSON per check, written under `<run_dir>/raw/`, stored by `qa_evidence.py add --kind assertion` (always allowed; not `evidence.capture` kind; secrets + e-mails redacted; schema: `scripts/qa_assertions.py`):
 
 | Key | Value |
 | --- | ----- |

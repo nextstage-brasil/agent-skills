@@ -38,13 +38,13 @@ Envelope (every command): `contract_version: 1`, `command`, `run_id`, `ok`, `err
 
 `kind` (qa-env): `container` \| `volume` \| `database` \| `image` \| `worktree`. `evidence_dir` = agent only. `urls[].name` = `[a-z][a-z0-9_]*`; health check `{name}` resolves against it.
 
-`seed` and `reset` run the project's seed/reset commands with `QA_RUN_ID` and `QA_DATA_PREFIX` in their environment (the template passes both for either command).
+`seed` and `reset` run project's seed/reset commands with `QA_RUN_ID` and `QA_DATA_PREFIX` in their environment (template passes both for either command).
 
 ## Run ownership
 
 - Id charset `^[A-Za-z0-9.][A-Za-z0-9._/:@+-]*$`, no `..` — ids reach command arguments (`cleanup.md` → Registration).
 - Every created id MUST embed `run_id`, boundary-aware (`cleanup.md` → Registration): namespace `qa-<run_id>` (compose project, slot name, image tag, `.worktrees/qa-<run_id>`, DB `qa_<run_id>`). Pool slots/shared stacks reused across runs = not run-owned: never listed, never removed; data left there → ledger `residual_state`.
-- `created_resources` = every run-owned resource existing after the call (idempotent union). Agent appends only `kind:id` pairs not yet in `run.json`.
+- `created_resources` = every run-owned resource existing after call (idempotent union). Agent appends only `kind:id` pairs not yet in `run.json`.
 - Script MUST NOT touch anything it did not create for this run: base images, daily/shared stack, other runs.
 
 ## Idempotency
@@ -62,7 +62,7 @@ Envelope (every command): `contract_version: 1`, `command`, `run_id`, `ok`, `err
 1. Reads `--manifest`; manifest `run_id` ≠ `--run` or any unsafe/non-run-owned `qa-env` id → refuse before any removal (exit 2). Acts only on `via: qa-env` entries. `--resource` outside that set → refuse. No `--resource` → all `qa-env` entries (leftover mode).
 2. Order: `container` → `volume`/`database` → `image` → `worktree`.
 3. First failure → stop; `failed` = that resource; rest → `skipped`; exit 1.
-4. Never `--force` a worktree removal; pending changes = failure.
+4. Never `--force` worktree removal; pending changes = failure.
 
 ## Timeouts
 

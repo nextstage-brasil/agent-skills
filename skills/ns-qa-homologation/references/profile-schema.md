@@ -1,8 +1,8 @@
 # QA profile schema
 
-Consumer file: `docs/context/qa-profile.md` — Markdown + one fenced `yaml` block. Profile = **only** place for project QA values; skill reads keys, never hardcodes values. Q0 validates via `scripts/qa_gate.py --check-profile` (machine form: `templates/qa-profile.schema.json`). Invalid value / missing required key / unknown key (typo guard) / unfilled `<placeholder>` → exit 3, stop at Q0 with reason. Placeholder errors say `(required)` or `(optional: delete the line)`; pattern errors carry a `hint:` (`qa_profile_rules.PLACEHOLDER_HINTS`, `_PATTERN_HINTS`).
+Consumer file: `docs/context/qa-profile.md` — Markdown + one fenced `yaml` block. Profile = **only** place for project QA values; skill reads keys, never hardcodes values. Q0 validates via `scripts/qa_gate.py --check-profile` (machine form: `templates/qa-profile.schema.json`). Invalid value / missing required key / unknown key (typo guard) / unfilled `<placeholder>` → exit 3, stop at Q0 with reason. Placeholder errors say `(required)` or `(optional: delete the line)`; pattern errors carry `hint:` (`qa_profile_rules.PLACEHOLDER_HINTS`, `_PATTERN_HINTS`).
 
-Full example: `templates/qa-profile.template.md`. Section `execution`: `profile-schema-execution.md`. Sections `data`, `evidence`, `cleanup`, `verdict`, `judge`, `policy` + **Autonomy** table: `profile-schema-policy.md`.
+Full example: `templates/qa-profile.template.md`. Section `execution`: `profile-schema-execution.md`. Sections `data`, `evidence`, `cleanup`, `verdict`, `judge`, `policy`: `profile-schema-policy.md`. **Autonomy** levels: `../SKILL.md`.
 
 ## YAML subset
 
@@ -71,11 +71,11 @@ Output JSON: `autonomy_declared`, `autonomy_effective`, `autonomy_caps` (reasons
 | `comment_visibility` | — | `internal`\|`public` | `internal` | Q9 comment `internal` flag. `public` = every issue reader (customers included) |
 | `attachments.max_per_comment` | — | int 1–10 (MCP limit) | `10` | `upload_url` used exactly as MCP returns |
 
-`R*` = value MUST be a key in `status_source`. Status applied via `set_issue_status` only.
+`R*` = value MUST be key in `status_source`. Status applied via `set_issue_status` only.
 
 **Q1 status guard**, Q9 result statuses, re-homologation: `status-cycle.md`. Every applicable side (dev; QA unless mode `none`) checked before any write; side outside `*_from` / `*_running` → stop at Q1.
 
-**Absent key** (any `R*`): key missing from `status_source` → that status step skipped + logged; never guessed; never a label string in profile.
+**Absent key** (any `R*`): key missing from `status_source` → that status step skipped + logged; never guessed; never label string in profile.
 
 ### `environment`
 

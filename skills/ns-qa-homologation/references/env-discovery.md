@@ -10,7 +10,7 @@ No project `qa-env` script: generic driver `scripts/qa_env_auto.py` runs env fro
 | `.nextstage-harness/local/qa-env.json` | Machine facts: compose files, service roles, port modes, health paths, seed/reset argv, fingerprints, tool versions, validation, timings | no |
 | `.nextstage-harness/local/qa-env.md` | Generated human summary | no |
 
-Cache schema: `../templates/qa-env-cache.schema.json`. Ignored via `git rev-parse --git-path info/exclude` (common git dir: linked worktrees too), entry `/.nextstage-harness/local/` added once after `git check-ignore`. Harness `.dockerignore` excludes `/.nextstage-harness/`: never in a build context.
+Cache schema: `../templates/qa-env-cache.schema.json`. Ignored via `git rev-parse --git-path info/exclude` (common git dir: linked worktrees too), entry `/.nextstage-harness/local/` added once after `git check-ignore`. Harness `.dockerignore` excludes `/.nextstage-harness/`: never in build context.
 
 **Never cached:** secrets, `.env` values, `environment` / `env_file` content. Env var **names** only. Commands = argv arrays; `argv[0]` ∈ `docker npm pnpm yarn make composer php python3` or repo script path. Secret scan before every write → refused.
 

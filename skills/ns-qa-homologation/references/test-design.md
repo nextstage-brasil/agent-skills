@@ -18,7 +18,7 @@ ACs + impact → risk-ordered scenarios. Output `<run_dir>/plan.yml` (shape: `..
 | `critical`, `high` | `positive` + `negative` + `business_rule` |
 | `medium`, `low` | `positive` |
 
-Type truly not applicable → `waivers: [{ac, type, reason}]` (`negative` / `business_rule` only). Waivers listed in report §5; judge counts a waived type as missing depth (not actionable, `homologation-judge.md`).
+Type truly not applicable → `waivers: [{ac, type, reason}]` (`negative` / `business_rule` only). Waivers listed in report §7; judge counts waived type as missing depth (not actionable, `homologation-judge.md`).
 
 Every AC ≥1 scenario. Every area ≥1 scenario. Unlimited scenario count.
 
@@ -63,7 +63,7 @@ Never credit: undeclared file (even same tag), no `file` attribute, `@AC-n` with
 
 `automate: true` → runner-lane scenario whose declared specs are no `existing` hit (input to Q8 at L3: `automation-handoff.md`).
 
-`entry`, `steps[]`, `expect` feed report §2 failure card (`report-rendering.md`): plain words a dev can repeat without opening the spec. Required when `run.json` `skill_version` ≥ 0.7.0 (`--check-plan` rejects absence); older runs optional.
+`entry`, `steps[]`, `expect` feed report §2 failure card (`report-rendering.md`): plain words dev can repeat without opening spec. Required when `run.json` `skill_version` ≥ 0.7.0 (`--check-plan` rejects absence); older runs optional.
 
 ## Shape
 

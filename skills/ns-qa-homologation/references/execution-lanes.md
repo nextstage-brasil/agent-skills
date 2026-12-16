@@ -9,11 +9,11 @@
 | `runner` | positive, negative, business_rule, regression with deterministic assertion | JUnit (`results/`), screenshot, `runner_video` | ≥1 `junit` |
 | `browser` | usability, visual, responsive, exploratory; all when `runner: none` | screenshot, console, network, assertion | ≥1 screenshot; tool with `navigate` + `screenshot`; 0.9.0+: pass ≥1 assertion `match: true`, fail ≥1 `match: false` |
 
-Runner first: anything assertable becomes executable spec. Browser lane = complement, never substitute for a runner scenario.
+Runner first: anything assertable becomes executable spec. Browser lane = complement, never substitute for runner scenario.
 
 ## Ledger skeleton (Q6 start)
 
-Before first run: `python3 scripts/qa_run.py init-ledger --run-dir <run_dir> [--browser-tool <id|none> [--tool-missing <cap>]...]` (browser scenarios need the probe result; never overwrites). Builds:
+Before first run: `python3 scripts/qa_run.py init-ledger --run-dir <run_dir> [--browser-tool <id|none> [--tool-missing <cap>]...]` (browser scenarios need probe result; never overwrites). Builds:
 
 | Key | From |
 | --- | ---- |
@@ -61,4 +61,4 @@ Then `qa_run.py phase --set Q6 --state passed`. Exit 2 → fix ledger per `error
 
 ## Resume
 
-Re-read `run.json`, then ledger. Next scenario = first `not_run` "pending execution", or first whose `qa_triage.py` action is non-terminal. Never re-merge a round (refused).
+Re-read `run.json`, then ledger. Next scenario = first `not_run` "pending execution", or first whose `qa_triage.py` action is non-terminal. Never re-merge round (refused).

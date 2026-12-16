@@ -10,4 +10,4 @@ Every lane. Ledger + lanes: `execution-lanes.md`; browser tool capabilities: `br
 
 - Name `evidence/S-<n>-<seq>-<slug>.<ext>`; JUnit `results/<round>/<name>.xml` (before 0.9.0 also `results/<name>.xml`). Gate rejects other layouts.
 - **PII** (closed by default): before each screenshot hide every profile `evidence.pii_fields` selector in DOM (script channel of tool); pass each masked (or absent) selector as `--pii-masked`. No OCR. Selector not masked, or `pii_fields` `[]` / absent → `pii_scrubbed: false` → withheld at Q9, kept locally (`publication.md`, `cleanup.md`). `none_on_screens` → `pii_scrubbed: true`.
-- Kind outside `evidence.capture` → refused (`assertion` always allowed: not a capture). Symlinks, unsafe labels, content not matching extension → refused (exit 2).
+- Kind outside `evidence.capture` → refused (`assertion` always allowed: not capture). Symlinks, unsafe labels, content not matching extension → refused (exit 2).

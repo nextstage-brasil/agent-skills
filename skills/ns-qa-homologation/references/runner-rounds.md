@@ -1,6 +1,6 @@
 # Runner rounds (Q6 runner lane, Q8 stability)
 
-One round = one runner invocation. Script builds command; agent runs it; merge binds result to round. Never hand-build runner command, never copy or edit a JUnit report. Rules marked 0.9.0+ apply to runs whose `run.json` `skill_version` ≥ 0.9.0.
+One round = one runner invocation. Script builds command; agent runs it; merge binds result to round. Never hand-build runner command, never copy or edit JUnit report. Rules marked 0.9.0+ apply to runs whose `run.json` `skill_version` ≥ 0.9.0.
 
 ## Command
 
@@ -18,7 +18,7 @@ One round = one runner invocation. Script builds command; agent runs it; merge b
 
 `<dir>` = `results` (Q6) / `automation` (Q8). Executes nothing except read-only git.
 
-**Console budget:** run argv with stdout + stderr redirected to `log` (beside the round's raw folder: runner may wipe that folder). Never read log whole: merge result first; failed round → `tail -n 40 <log>`.
+**Console budget:** run argv with stdout + stderr redirected to `log` (beside round's raw folder: runner may wipe that folder). Never read log whole: merge result first; failed round → `tail -n 40 <log>`.
 
 ## Lint rules guarding results
 
@@ -32,16 +32,16 @@ One round = one runner invocation. Script builds command; agent runs it; merge b
 
 ## Merge (Q6)
 
-`junit_to_ledger.py --junit results/run-<n>/` (or the round files, all of them, as repeated `--junit`). 0.9.0+:
+`junit_to_ledger.py --junit results/run-<n>/` (or round files, all of them, as repeated `--junit`). 0.9.0+:
 
 - Round folder + Q6 manifest required; manifest `base_url` = ledger `environment.url` (results of another build refused).
 - Credit 0.13.0+: case `file` = spec scenario declares (`specs`) + bare `@S-n`, or exact title in that spec's `cases`. Undeclared file, no `file`, issue-prefixed tag → `unmapped` hint, no run (`test-design.md` → Declared specs). 0.9.0–0.12.x: `@<iid>:S-n` / `@<iid>:AC-n` credit, bare = hint, other issue ignored.
 - Each history run gets `target_url` + `spec_sha256` (hash of scenario's spec files from manifest).
 - `--change spec_fix` needs changed `spec_sha256`; unchanged spec → `--change none`; changed spec under `none` → refused. Spec fix writes `raw/spec-fix/S-<n>-<k>.diff` (snapshot diff, redacted) + `fix_diff {path, sha256, added, removed}`; report shows it.
 - Ledger `e2e_commit` = manifest commit; other commit → refused.
-- Report whose content (whitespace/comments ignored) already backs another report → refused: copy is never a new round.
+- Report whose content (whitespace/comments ignored) already backs another report → refused: copy is never new round.
 
-Before 0.9.0: one `results/<name>.xml` or a round folder; bare tags; no manifest.
+Before 0.9.0: one `results/<name>.xml` or round folder; bare tags; no manifest.
 
 ## Gate (0.9.0+, `--check-ledger`)
 

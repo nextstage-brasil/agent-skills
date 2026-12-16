@@ -22,7 +22,7 @@ Label names only from `tracker.status_source`; profile stores keys. Writes via `
 | ------------------------- | ------ |
 | label of any `*_from` key | `set` → `*_running` |
 | `*_running` label | `no-op` |
-| `*_running` key absent from `status_source`, or no `*_from` key present | `skipped` + logged (not a stop) |
+| `*_running` key absent from `status_source`, or no `*_from` key present | `skipped` + logged (not stop) |
 | other | `stop`: nothing written on either issue; exit 2 (≥ L1) |
 
 ≥ L1: `set_issue_status` for each `apply[]` entry = only tracker write before Q9. L0: read-only; `set` = would set (recorded, exit 0). Q1 gate (runs 0.12.0+): `status-guard.json` of this run; ≥ L1 `proceed: true`.

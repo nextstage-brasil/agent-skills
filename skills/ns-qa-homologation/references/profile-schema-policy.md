@@ -1,4 +1,4 @@
-# QA profile schema — data, evidence, cleanup, verdict, judge, policy, autonomy
+# QA profile schema — data, evidence, cleanup, verdict, judge, policy
 
 Continuation of `profile-schema.md` (legend, YAML subset, gate extras there). `R` = required. Default `—` = none; profile must set it.
 
@@ -60,20 +60,11 @@ Fixed behaviour (not profile keys): final verdict only; comment published only o
 
 ## Autonomy
 
-| Level | Execute | Publish comment | Status labels | E2E commit/MR |
-| ----- | ------- | --------------- | ------------- | ------------- |
-| `L0` plan | no | no | no | no |
-| `L1` execute | yes (verdict + score in local report) | no (local report) | Q1 sync only | no |
-| `L2` publish | yes | yes, on approval | yes | no |
-| `L3` autonomous | yes | yes, on approval | yes | yes (own branch, never merge) |
-
-Invariants, every level: never close issue; never log time; never merge; never push base/protected branch; never `--force`; never change product code; never print credentials; never remove resource not in this run's `run.json`; never publish comment or final status without approval of the exact preview.
-
-Docker/E2E/GitLab authorization: `../../ns-harness/references/acceptance-tier.md`.
+Levels, effective level, invariants: `../SKILL.md` → Autonomy levels, Invariants. Docker/E2E/GitLab authorization: `../../ns-harness/references/acceptance-tier.md`.
 
 ## Removed keys (0.7.0)
 
-Fixed values (skill behaves same whatever profile says) or keys no script read. Old profiles still validate: key dropped + warning; fixed key with any other value → error. Delete the lines.
+Fixed values (skill behaves same whatever profile says) or keys no script read. Old profiles still validate: key dropped + warning; fixed key with any other value → error. Delete lines.
 
 | Removed key | Was |
 | ----------- | --- |

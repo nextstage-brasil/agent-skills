@@ -1,6 +1,6 @@
 # Q5 Environment + data
 
-Env dedicated to run, healthy, at MR commit, seeded. Output `<run_dir>/env.json`. Runs at effective level ≥ L1 only (L0: skip; report §2 "not provisioned at this level"). Script contract: `qa-env-contract.md`.
+Env dedicated to run, healthy, at MR commit, seeded. Output `<run_dir>/env.json`. Runs at effective level ≥ L1 only (L0: skip). Script contract: `qa-env-contract.md`.
 
 ## Provider
 
@@ -31,8 +31,8 @@ Isolation `slot` only: env dedicated to this run. Shared env → MUST NOT seed o
 | --------- | ------ |
 | Script + profile checks all pass | healthy |
 | Env commit = MR commit | verified |
-| Env commit ≠ MR commit, but MR commit is an ancestor of it (monorepo import, merge commit inside the deployed history) | Run `python3 scripts/qa_commit_ancestry.py --run-dir <run_dir> --repo . --mr-commit <mr sha> --env-commit <env sha> --mr-file <path>...` (every MR changed file; read-only `git merge-base --is-ancestor`, `git rev-list --count`, `git log --name-only`; use the MR's merge commit as seen in the repo). Exit 0 writes `commit-ancestry.json` (`commits_ahead`, `retouched_files` = MR files changed again after MR commit); ledger gate treats commit as verified; `retouched_files` non-empty → verdict cap With reservations. `verdict.json` `commit.match` = `exact` / `ancestor`. Exit 2 → mismatch below. Ledger keeps the real, different SHAs |
-| Commit mismatch (no proof) / unreadable / `mr: none` | Gate fails, no retry (redeploy is not the agent's call). `qa_run.py phase --set Q5 --state failed`; stop execution; `env.json` + ledger skeleton (`qa_run.py init-ledger`) `environment` record observed commit, every scenario `blocked` → `--check-ledger` `blocked_reasons` → verdict Blocked; Q10 outcome `blocked` |
+| Env commit ≠ MR commit, but MR commit is ancestor of it (monorepo import, merge commit inside deployed history) | Run `python3 scripts/qa_commit_ancestry.py --run-dir <run_dir> --repo . --mr-commit <mr sha> --env-commit <env sha> --mr-file <path>...` (every MR changed file; read-only `git merge-base --is-ancestor`, `git rev-list --count`, `git log --name-only`; use MR's merge commit as seen in repo). Exit 0 writes `commit-ancestry.json` (`commits_ahead`, `retouched_files` = MR files changed again after MR commit); ledger gate treats commit as verified; `retouched_files` non-empty → verdict cap With reservations. `verdict.json` `commit.match` = `exact` / `ancestor`. Exit 2 → mismatch below. Ledger keeps real, different SHAs |
+| Commit mismatch (no proof) / unreadable / `mr: none` | Gate fails, no retry (redeploy is not agent's call). `qa_run.py phase --set Q5 --state failed`; stop execution; `env.json` + ledger skeleton (`qa_run.py init-ledger`) `environment` record observed commit, every scenario `blocked` → `--check-ledger` `blocked_reasons` → verdict Blocked; Q10 outcome `blocked` |
 | Health still failing after ENV retries | Whole run Blocked (see **Failures**) |
 
 **Build changed mid-run** (human says build/env changed after Q5): re-run this check (deployed commit + health) on demand. Match → continue. Mismatch → rules above. No automatic re-check later.
@@ -45,7 +45,7 @@ Isolation `slot` only: env dedicated to this run. Shared env → MUST NOT seed o
 | `urls[]` | `{name, url}` from `up`/`info` (url: `[{name: app, url}]`) |
 | `commit`, `mr_commit`, `commit_verified` | Observed, expected, bool |
 | `health`, `checks[]` | `ok` \| `failed`; script + profile check results |
-| `data[]` | `{entity, ref, data_source[, scenarios]}` seeded; `scenarios` (S-ids) = which failure cards show the ref (absent → every card) |
+| `data[]` | `{entity, ref, data_source[, scenarios]}` seeded; `scenarios` (S-ids) = which failure cards show ref (absent → every card) |
 | `attempts` | `{env_reset, reseed}` counters; `auto`: + `rediscover` (0/1, = `run.json environment.rediscover`) |
 
 Feeds ledger `environment {commit, url, health, resets}` (`qa_run.py init-ledger`: `urls[name=app]`, `attempts.env_reset`).
@@ -53,7 +53,7 @@ Feeds ledger `environment {commit, url, health, resets}` (`qa_run.py init-ledger
 ## Data cycle: prepare → test → discard
 
 - **Prepare** in dedicated env only. Data id = `data.run_prefix` + `run_id`. Never reuse another run's data.
-- **Ladder** (`data.mock.order`, most real first). Use next rung only when previous cannot create the precondition; `mock.allowed: false` → first rung only.
+- **Ladder** (`data.mock.order`, most real first). Use next rung only when previous cannot create precondition; `mock.allowed: false` → first rung only.
 
 | Rung | How | Ledger `data_source` |
 | ---- | --- | -------------------- |
@@ -67,7 +67,7 @@ Feeds ledger `environment {commit, url, health, resets}` (`qa_run.py init-ledger
 
 ## `residual_state`
 
-Ledger key always present (`[]` = nothing left). One `{entity, ref, reason}` per entity left outside run-owned resources: every seeded/created entity under `provider: url`; any write outside the run env (forbidden — also stall). Data inside a kept run-owned env → not residual (removed with env).
+Ledger key always present (`[]` = nothing left). One `{entity, ref, reason}` per entity left outside run-owned resources: every seeded/created entity under `provider: url`; any write outside run env (forbidden — also stall). Data inside kept run-owned env → not residual (removed with env).
 
 ## Failures
 

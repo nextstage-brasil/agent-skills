@@ -1,13 +1,13 @@
 # Failure triage, checkpoint, stall
 
-Every failed run classified **before** any retry. Objective signals first; agent judgment only for residue, recorded on the run. Engine: `scripts/qa_triage_rules.py`; decision: `python3 scripts/qa_triage.py --ledger <run_dir>/qa-ledger.json --scenario S-<n>` (writes nothing; exit 0 decision, 2 history breaks protocol → fix history or stall, 3 bad input). `--check-ledger` replays every history: recorded `status`/`triage` must match.
+Every failed run classified **before** any retry. Objective signals first; agent judgment only for residue, recorded on run. Engine: `scripts/qa_triage_rules.py`; decision: `python3 scripts/qa_triage.py --ledger <run_dir>/qa-ledger.json --scenario S-<n>` (writes nothing; exit 0 decision, 2 history breaks protocol → fix history or stall, 3 bad input). `--check-ledger` replays every history: recorded `status`/`triage` must match.
 
 ## Run record (ledger `history[]`)
 
 | Field | Values | Who |
 | ----- | ------ | --- |
 | `outcome` | `pass` \| `fail` | runner (`junit_to_ledger.py`) / agent (browser) |
-| `source` | round `results/<round>/` (before 0.9.0 also `results/<name>.xml`) — **required** on runner lane (gate re-reads it: its outcome for the scenario must equal `outcome`); absent on browser lane | `junit_to_ledger.py` |
+| `source` | round `results/<round>/` (before 0.9.0 also `results/<name>.xml`) — **required** on runner lane (gate re-reads it: its outcome for scenario must equal `outcome`); absent on browser lane | `junit_to_ledger.py` |
 | `cross_check` | `confirmed` \| `not_reproduced` \| `inconclusive` \| `no_tool` — only on run confirming PRODUCT (2nd healthy reproduction) | agent (browser lane) |
 | `change` | `none` \| `env_reset` \| `reseed` \| `spec_fix` — what changed before this run | must equal previous action's change |
 | `health` | `ok` \| `failed` \| `unknown` — re-check after failed run (`environment.md` steps 3–4) | agent |
@@ -30,27 +30,27 @@ Rows 1–3, 5–7: failed run. Row 4: any run.
 | 6 | `suggested_class: PRODUCT` (health ok) | PRODUCT | `reproduce` unchanged | — | 2 healthy reproductions → cross-check → `fail` + finding (`reproduced` ≤ replayed count) |
 | 7 | none of above | — | `stall` | — | — |
 
-Pass after recovery → `pass`, triage = last failure class. Unchanged re-run after a pass allowed (spec file re-run for another scenario): passes stay `pass`; a fail makes window FLAKY. Change (reset/reseed/fix) starts new window: earlier outcomes no longer count for FLAKY / PRODUCT. Precedence ENV > DATA > FLAKY > TEST/PRODUCT. Caps independent; no global sum; checkpoint does not reset them.
+Pass after recovery → `pass`, triage = last failure class. Unchanged re-run after pass allowed (spec file re-run for another scenario): passes stay `pass`; fail makes window FLAKY. Change (reset/reseed/fix) starts new window: earlier outcomes no longer count for FLAKY / PRODUCT. Precedence ENV > DATA > FLAKY > TEST/PRODUCT. Caps independent; no global sum; checkpoint does not reset them.
 
 ## Rules
 
-- **TEST:** fix spec only. **Never** change product code, weaken/delete an assertion, skip/`.only`, `force`, `cy.wait(<ms>)`, raise timeouts to mask, or ignore `uncaught:exception` to go green.
+- **TEST:** fix spec only. **Never** change product code, weaken/delete assertion, skip/`.only`, `force`, `cy.wait(<ms>)`, raise timeouts to mask, or ignore `uncaught:exception` to go green.
 - **PRODUCT:** health re-run ok on each reproducing run; finding `{severity, class, reproduced[, proof]}` linked to scenario; no further retry.
 - **Cross-check** (runner lane, 2nd healthy reproduction): repeat scenario `steps` in browser lane, record assertion (`browser-tools.md`); set `cross_check` on that run before `qa_triage.py`. `confirmed` (record `match: false`) / `no_tool` → `fail` PRODUCT; `not_reproduced` → TEST `fix_spec` (spec bug); `inconclusive` → stall. 0.9.0+ gate: confirmed defect on critical/high AC needs `confirmed` or `no_tool`. Report card shows it.
 - **PRODUCT lock** (0.9.0+): window already holds healthy fail suggested PRODUCT → later `suggested_class: TEST` without `spec_error` stalls. Human decides; spec never "fixed" until green.
+- **ENV exhausted:** stop executing; remaining scenarios `blocked` (`triage: ENV`, `blocked_reason`, empty history); ledger `blocked_reasons` names it; keep everything. Env never healthy at Q5 → same: skeleton ledger (`health: failed`), every scenario blocked.
+- **Interrupted** (stop at checkpoint/stall mid-retry): scenario `blocked` + `blocked_reason`; triage = replay class. Never `pass`.
+- Run-level counters: `environment.resets` (ledger) = `env.json` `attempts.env_reset`.
 
 ## Finding class + severity (runs created by 0.8.0+, `--check-ledger`)
 
 | `class` | Meaning | Rule |
 | ------- | ------- | ---- |
-| `delivery_defect` | Delivery does not do what an AC asks | Default for a confirmed defect (scenario `fail` + triage `PRODUCT`) |
-| `pre_existing` | Defect already present before the MR | `proof` required: reproduced on MR base commit, or issue that already reports it |
-| `environment`, `test_data`, `other` | Finding outside a confirmed defect | Never on a confirmed defect |
+| `delivery_defect` | Delivery does not do what AC asks | Default for confirmed defect (scenario `fail` + triage `PRODUCT`) |
+| `pre_existing` | Defect already present before MR | `proof` required: reproduced on MR base commit, or issue that already reports it |
+| `environment`, `test_data`, `other` | Finding outside confirmed defect | Never on confirmed defect |
 
-No other class. Severity floor on a confirmed defect = most critical AC its scenario covers: critical → `blocker`; high → `high`; medium/low → none. Class + severity follow evidence, never the wanted verdict (`delivery_defect` `blocker`/`high` → Not homologated).
-- **ENV exhausted:** stop executing; remaining scenarios `blocked` (`triage: ENV`, `blocked_reason`, empty history); ledger `blocked_reasons` names it; keep everything. Env never healthy at Q5 → same: skeleton ledger (`health: failed`), every scenario blocked.
-- **Interrupted** (stop at checkpoint/stall mid-retry): scenario `blocked` + `blocked_reason`; triage = replay class. Never `pass`.
-- Run-level counters: `environment.resets` (ledger) = `env.json` `attempts.env_reset`.
+No other class. Severity floor on confirmed defect = most critical AC its scenario covers: critical → `blocker`; high → `high`; medium/low → none. Class + severity follow evidence, never desired verdict (`delivery_defect` `blocker`/`high` → Not homologated).
 
 ## Checkpoint
 
