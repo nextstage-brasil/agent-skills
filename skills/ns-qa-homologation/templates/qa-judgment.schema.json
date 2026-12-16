@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-judgment.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-judgment.schema.json",
   "title": "QA homologation judgment (qa-judgment.json)",
   "description": "Written by scripts/qa_judge.py (Q7b, references/homologation-judge.md): score 0-10 of the homologation itself, per dimension, what is missing for 10 and the completion-loop state. Distinct from the Q7 verdict and from ns-judge.",
   "type": "object",

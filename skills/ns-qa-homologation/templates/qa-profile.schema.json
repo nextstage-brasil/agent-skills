@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-profile.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-profile.schema.json",
   "title": "QA profile (YAML block of docs/context/qa-profile.md)",
   "description": "Machine form of references/profile-schema.md. Validated by scripts/qa_gate.py --check-profile. Cross-field rules the schema cannot express (placeholders, judge weight sum, status keys, inferred markers, pii_fields at L2+) live in qa_profile_rules.py. Keys removed in 0.7.0 (fixed values, no effect) are dropped with a warning before validation (qa_profile_rules.DEPRECATED_KEYS).",
   "type": "object",

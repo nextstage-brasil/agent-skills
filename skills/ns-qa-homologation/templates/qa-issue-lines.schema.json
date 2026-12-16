@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-issue-lines.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-issue-lines.schema.json",
   "title": "QA issue acceptance lines (issue-lines.json, Q1)",
   "description": "Written by scripts/qa_issue_lines.py from the saved issue description; never edited by hand (qa_gate.py --check-plan re-derives it). Each line must map to an AC issue_lines entry or an acceptance.yml excluded_lines entry.",
   "type": "object",

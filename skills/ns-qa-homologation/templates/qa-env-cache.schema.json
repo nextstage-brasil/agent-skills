@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-env-cache.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-env-cache.schema.json",
   "title": "QA environment cache (.nextstage-harness/local/qa-env.json)",
   "description": "Machine-derived facts of how this repository starts on this machine (environment.provider auto). Written by scripts/qa_env_discover.py, read by scripts/qa_env_auto.py. Local, excluded from git, never holds a secret: env var names only, commands as argv arrays. Cross-field rules (argv[0] allowlist, url services, secret scan) live in qa_env_cache.py.",
   "type": "object",

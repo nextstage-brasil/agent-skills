@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-plan.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-plan.schema.json",
   "title": "QA test plan (plan.yml, Q3 areas + Q4 scenarios)",
   "description": "Structure of the Q4 artifact. Coverage, minimum types, area links and risk order are cross-checked in qa_plan_rules.py. See references/test-design.md.",
   "type": "object",

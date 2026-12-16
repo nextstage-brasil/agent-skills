@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-verdict.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-verdict.schema.json",
   "title": "QA homologation verdict (verdict.json)",
   "description": "Written by scripts/qa_gate.py --verdict from a ledger that passed --check-ledger (references/verdict-rubric.md). Final verdict (no provisional state). Labels come from the report i18n table (label_key).",
   "type": "object",

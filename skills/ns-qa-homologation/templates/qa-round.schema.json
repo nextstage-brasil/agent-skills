@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-round.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-round.schema.json",
   "title": "QA runner round manifest (runner/<dir>-<round>.json)",
   "description": "Written by scripts/qa_runner.py command before the agent runs the runner; never edited by hand. One runner invocation = one round: its JUnit reports land in `results`. junit_to_ledger.py (Q6) and qa_automation.py record-run (Q8) bind runs to it; --check-ledger re-checks target URL and spec hashes (runs created by 0.9.0+).",
   "type": "object",

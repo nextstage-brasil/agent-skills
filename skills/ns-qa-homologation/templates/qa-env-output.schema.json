@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-env-output.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-env-output.schema.json",
   "title": "qa-env script output (stdout JSON of one subcommand)",
   "description": "Contract between the agent and the consumer qa-env script (references/qa-env-contract.md). Validated by scripts/qa_gate.py --check-env; per-command allowed keys, ok/error pairing and run-owned ids live in qa_env_rules.py. Output that fails this contract triggers the stall rule, never a retry.",
   "type": "object",

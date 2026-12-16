@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-acceptance.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-acceptance.schema.json",
   "title": "QA acceptance criteria (acceptance.yml, Q2)",
   "description": "Structure of the Q2 artifact. Cross-checks (unique ids, assumption rules) live in qa_plan_rules.py. See references/acceptance-criteria.md.",
   "type": "object",

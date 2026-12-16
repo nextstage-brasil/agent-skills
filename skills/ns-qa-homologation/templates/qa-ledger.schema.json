@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nextstage-brasil/skills/skills/ns-qa-homologation/templates/qa-ledger.schema.json",
+  "$id": "https://github.com/nextstage-brasil/agent-skills/skills/ns-qa-homologation/templates/qa-ledger.schema.json",
   "title": "QA homologation run ledger",
   "description": "Contract for qa-ledger.json written by ns-qa-homologation. One ledger per run; the verdict and the homologation score are computed from it. Validated by scripts/qa_gate.py --check-ledger.",
   "type": "object",
