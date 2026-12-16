@@ -735,7 +735,9 @@ Should not land in canonical.
         skills: {
           vitest: { source: 'antfu/skills', sourceType: 'github' },
           'postgresql-table-design': { source: 'someone-else/fork', sourceType: 'github' },
-          'ns-harness': { source: 'nextstage-brasil/skills', sourceType: 'github' },
+          'ns-harness': { source: 'nextstage-brasil/agent-skills', sourceType: 'github' },
+          // Project installed before the repository rename: old source must stay valid.
+          'ns-coder': { source: 'nextstage-brasil/skills', sourceType: 'github' },
         },
       }, null, 2)}\n`, 'utf8');
       for (const name of ['langchain-fundamentals', 'skill-creator', 'vitest', 'postgresql-table-design']) {
@@ -762,6 +764,7 @@ Should not land in canonical.
       assert((readManifestSkills(removeDir)?.external ?? []).length === 0, 'manifest externals cleared');
       const lockAfter = JSON.parse(readFileSync(join(removeDir, 'skills-lock.json'), 'utf8'));
       assert(!lockAfter.skills.vitest && lockAfter.skills['ns-harness'] && lockAfter.skills['postgresql-table-design'], 'lock drops only removed entries');
+      assert(lockAfter.skills['ns-coder']?.source === 'nextstage-brasil/skills', 'lock entry with the pre-rename source stays untouched');
     } finally {
       rmSync(removeDir, { recursive: true, force: true });
     }

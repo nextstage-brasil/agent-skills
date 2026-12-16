@@ -64,7 +64,7 @@ Options:
   --global, -g           Install skills globally (passed to skills CLI)
   --agent <name>         Target agent: cursor, claude-code, antigravity (aliases: agy, gemini) (repeatable; default from manifest or all)
   --copy                 Copy skill files instead of symlinking
-  --source <path>        Skills source (default: nextstage-brasil/skills or local repo)
+  --source <path>        Skills source (default: nextstage-brasil/agent-skills or local repo)
   --yes, -y              Non-interactive; install all skills and default scaffold
   --no-scaffold          Skip AGENTS.md and docs/ scaffolding
   --keep-agents-md       With uninstall: keep AGENTS.md and CLAUDE.md

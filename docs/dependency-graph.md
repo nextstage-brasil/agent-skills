@@ -91,8 +91,8 @@ Stage 1 adaptation, Stage 2 architecture ADR, Stage 3 LangGraph runtime, Stage 4
 When `depends` is not resolved by the Skills CLI, install peers explicitly:
 
 ```bash
-npx skills add nextstage-brasil/skills --skill ns-spec-driven --full-depth -y
-npx skills add nextstage-brasil/skills --skill ns-coder --full-depth -y
+npx skills add nextstage-brasil/agent-skills --skill ns-spec-driven --full-depth -y
+npx skills add nextstage-brasil/agent-skills --skill ns-coder --full-depth -y
 ```
 
 Harness `init` warns when declared `depends` peers are missing.

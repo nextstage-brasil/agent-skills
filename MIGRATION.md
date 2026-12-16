@@ -16,6 +16,7 @@ npx @nextstage-brasil/harness@1 --preset spec-driven --yes
 5. **Presets** — declarative JSON in `presets/`; harness reads `presets/index.json` at runtime.
 6. **`nsutil-mcp` removed** — not a catalog skill; generated in the application at use time.
 7. **No third-party skills** (2026-11-30) — harness stops installing upstream skills (`skill-creator`, `langchain-*`, `mcp-builder`, `vitest`, `llm-evaluation`, `postgresql-table-design`). `harness update` deletes copies it installed; `init` only lists them for review. Details: `skills/_meta/MIGRATION.md`.
+8. **Repository renamed** (2026-12-16) — `nextstage-brasil/skills` is now `nextstage-brasil/agent-skills`. Existing installs keep working through the GitHub redirect. Recommended in consumer projects: update `source` in the Skills CLI lock (`skills-lock.json`) and install with `npx skills add nextstage-brasil/agent-skills@<skill> --full-depth -y`.
 
 ## Rename map (install by new name)
 
@@ -49,6 +50,6 @@ See [`skills/_meta/MIGRATION.md`](skills/_meta/MIGRATION.md) for complete tables
 ## Manual peer install (until skills#861)
 
 ```bash
-npx skills add nextstage-brasil/skills --skill ns-spec-driven --full-depth -y
-npx skills add nextstage-brasil/skills --skill ns-coder --full-depth -y
+npx skills add nextstage-brasil/agent-skills --skill ns-spec-driven --full-depth -y
+npx skills add nextstage-brasil/agent-skills --skill ns-coder --full-depth -y
 ```
