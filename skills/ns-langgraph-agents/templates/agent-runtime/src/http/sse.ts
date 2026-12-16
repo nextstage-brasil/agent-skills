@@ -84,6 +84,9 @@ export function envelope(
   if (extra?.interrupt !== undefined) {
     out.interrupt = extra.interrupt;
   }
+  if (extra?.guard !== undefined) {
+    out.guard = extra.guard;
+  }
   if (extra?.render_spec !== undefined) {
     out.render_spec = extra.render_spec;
   }

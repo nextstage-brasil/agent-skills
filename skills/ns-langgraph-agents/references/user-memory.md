@@ -13,7 +13,7 @@ Decide first in `ns-agent-adaptation` → `references/planning-and-memory.md`. "
 | `user_id` from auth (JWT `sub`, gateway header) — never body/path | Prevents IDOR |
 | No `user_id` → memory off for the turn | Anonymous turns stay stateless |
 
-Scaffold: `X-User-Id` → `RunCtx.userId` (`src/http/server.ts` `resolveUserId`). Products replace with real auth.
+Scaffold: `X-User-Id`, trusted only with valid `X-Agent-Key` → `RunCtx.userId` (`src/http/caller.ts`). Key contract: `caller-and-turn-control.md`.
 
 ## 2. Kinds
 

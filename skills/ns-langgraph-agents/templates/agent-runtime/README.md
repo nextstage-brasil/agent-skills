@@ -30,6 +30,9 @@ Placeholders `{{PRODUCT_SLUG}}` and `{{PRODUCT_DISPLAY_NAME}}` are substituted a
 | Memory | `src/memory/checkpointer.ts` (turn state); `user-memory.ts` + `user-memory-context.ts` (user-scoped long-term, `008_user_memories.sql`) |
 | User memory HTTP | `src/http/memory-routes.ts` — caller-scoped `/memories` CRUD for the frontend |
 | LLM + JSON logs | `src/llm/` — providers `lmstudio\|openai\|openrouter\|vllm`; `BASE_URL` / `REASONING` per stage |
+| Caller identity | `src/http/caller.ts` (`X-Agent-Key`, tenant, user, user token), `turn-binding.ts` (agent persona, anchored record) |
+| Turn control | `src/http/thread-routes.ts`, `active-turns.ts` — ownership, one turn per thread, cancel |
+| Input guard | `src/graph/guard/` + `prompts/guard.md` — off by default, `AGENT_GUARD_MODE` |
 | HTTP | `src/http/server.ts` (`initDb()` + `initOtel()` + skills bootstrap on startup) |
 | Postman | `postman/agent-api.postman_collection.json` |
 | Tests | `tests/setup.ts` — **no** `*.test.ts` under `src/` |
@@ -61,12 +64,29 @@ docker build -t agent-api .   # optional; Postgres/LLM stay outside compose
 | `LLM_*` | Main profile + optional per-stage `LLM_<STAGE>_{PROVIDER,MODEL,API_KEY,TEMPERATURE,BASE_URL,REASONING}` |
 | `LLM_LIGHT_*` | Optional lighter model |
 | `AGENT_MAX_ANALYST_ITERATIONS` | Analyst hop cap (default 3) |
+| `AGENT_SERVICE_KEY` | Shared secret with the application backend. **Required in production** (the server refuses to start without it) |
+| `AGENT_GUARD_MODE` | `off` (default), `fail-open`, `fail-closed`. Must match `guard_fail_mode` in `graph-spec.md` |
+| `LLM_SILENCE_TIMEOUT_MS` | Abort one LLM call after this long without new text (default 45000). Keep it below `TURN_LATENCY_BUDGET_MS` |
 
 See `.env.example`. In Docker, host LLM URLs use `host.docker.internal`.
 
 ## LangSmith (opt-in)
 
 Set `LANGSMITH_ENABLED=true` and `LANGCHAIN_API_KEY`. Every `graph.invoke()` / stream must use `buildRunConfig(threadId, ctx)` for LangGraph `thread_id`. HTTP handlers wrap invokes in `runStorage.run({ threadId, tenantId }, ...)`.
+
+## Who may call this API
+
+Only the application backend, on an internal network. See `references/caller-and-turn-control.md`.
+
+| Header | Meaning |
+|--------|---------|
+| `X-Agent-Key` | Proves the caller is the application |
+| `X-Tenant-Id`, `X-User-Id` | Authenticated identity, asserted by the application |
+| `Authorization: Bearer` | Short-lived user token. Read it from `getRunCtx()?.userToken` inside tools and send it to the application API, so access control stays there |
+
+Without `AGENT_SERVICE_KEY` (local dev) the headers are optional and the tenant is `1`. Dev chat works only in that mode.
+
+`POST /threads` takes `{ agent?: { id }, subject_id? }` and binds the thread to them. Every later `message` and `resume` must send the same `agent.id` and `subject_id`, plus `agent.system_prompt` with the current persona.
 
 ## Postman
 
@@ -90,6 +110,8 @@ Motor is fixed; persona is mutable per turn via `RunnableConfig.configurable` �
 | `gather_product_prompt` | Optional gather-only override |
 | `composer_product_prompt` | Optional composer-only override |
 
+The HTTP layer fills `product_system_prompt` from `agent.system_prompt` in the request body.
+
 Nodes MUST call `composeSystemPrompt({ role, configurable })` from `src/conversation/system-prompt.ts` → `base_invariant(role) + injected`. Injected text does **not** expand allowlist or waive HITL. See `references/prompt-and-capability-injection.md`.
 
 ## Conversation-observed locale
@@ -102,7 +124,7 @@ The agent learns durable facts about **the user** (preferences, glossary/synonym
 
 | Piece | Where |
 |-------|-------|
-| Identity | `X-User-Id` from your gateway/BFF (scaffold) → `RunCtx.userId`; absent → memory off |
+| Identity | `X-User-Id` from the application backend → `RunCtx.userId`; absent (local dev) → memory off |
 | Read | `loadUserMemoryBlock()` once per turn → appended by `composeSystemPrompt` (never in state/checkpointer) |
 | Write | analyst `memoryOps` (first hop) → `memory_write` node → `memoryNotices` → composer acknowledges |
 | Manage | `GET/POST /memories`, `GET/PATCH/DELETE /memories/:id`, `DELETE /memories` (purge) |

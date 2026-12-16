@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import type { z } from "zod";
 import { createChatModel } from "./provider.js";
 import type { LlmConfig } from "./config.js";
+import { withLlmDeadline } from "./deadline.js";
 import { getRunCtx, accumulateTurnUsage } from "../observability/run-context.js";
 import { logCheckpoint, logLlmCall, getNextStepNumber } from "../observability/postgres.js";
 
@@ -211,7 +212,9 @@ async function invokeRaw(
   const messages = buildMessages(params);
 
   const t0 = Date.now();
-  const response = await model.invoke(messages);
+  const response = await withLlmDeadline((signal) =>
+    model.invoke(messages, { signal }),
+  );
   const latencyMs = Date.now() - t0;
 
   const raw =
@@ -263,25 +266,32 @@ async function streamRaw(
   let cachedTokens = 0;
 
   const t0 = Date.now();
-  const stream = await model.stream(messages);
-  for await (const chunk of stream) {
-    raw += chunkToText(chunk.content);
-    const partial = extractPartialMarkdown(raw, field);
-    if (partial !== null && partial !== lastEmitted) {
-      lastEmitted = partial;
-      params.onPartialMarkdown?.(partial);
+  await withLlmDeadline(async (signal, onOutput) => {
+    const stream = await model.stream(messages, { signal });
+    for await (const chunk of stream) {
+      const text = chunkToText(chunk.content);
+      if (text) {
+        raw += text;
+        onOutput();
+      }
+      const partial = extractPartialMarkdown(raw, field);
+      if (partial !== null && partial !== lastEmitted) {
+        lastEmitted = partial;
+        params.onPartialMarkdown?.(partial);
+      }
+      const usage = chunk.usage_metadata;
+      if (usage) {
+        promptTokens =
+          (usage.input_tokens as number | undefined) ?? promptTokens;
+        completionTokens =
+          (usage.output_tokens as number | undefined) ?? completionTokens;
+        cachedTokens =
+          (
+            usage as { input_token_details?: { cache_read?: number } }
+          ).input_token_details?.cache_read ?? cachedTokens;
+      }
     }
-    const usage = chunk.usage_metadata;
-    if (usage) {
-      promptTokens = (usage.input_tokens as number | undefined) ?? promptTokens;
-      completionTokens =
-        (usage.output_tokens as number | undefined) ?? completionTokens;
-      cachedTokens =
-        (
-          usage as { input_token_details?: { cache_read?: number } }
-        ).input_token_details?.cache_read ?? cachedTokens;
-    }
-  }
+  });
   const latencyMs = Date.now() - t0;
 
   await recordLlmObservability(config, params, raw, latencyMs, {

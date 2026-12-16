@@ -10,6 +10,13 @@ export type ProgressKind =
   | "planning"
   | "wrapping_up";
 
+/** Safe copy for a failed turn. The technical cause goes to the log, never to the client. */
+export function turnFailureMessage(locale?: string | null): string {
+  return isPtLocale(locale)
+    ? "Não foi possível concluir a resposta. Tente novamente."
+    : "The answer could not be completed. Please try again.";
+}
+
 export function progressMessage(
   kind: ProgressKind,
   locale?: string | null,

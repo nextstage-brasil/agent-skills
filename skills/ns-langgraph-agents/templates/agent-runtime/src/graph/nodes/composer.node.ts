@@ -9,6 +9,7 @@ import { composeSystemPrompt } from "../../conversation/system-prompt.js";
 import { loadRolePromptMeta } from "../../conversation/load-role-prompt.js";
 import { resolveLlmConfigForRole } from "../../llm/config.js";
 import { streamJsonSchema } from "../../llm/json-output.js";
+import { rethrowIfTurnAborted } from "../../observability/run-context.js";
 import { loadUserMemoryBlock } from "../../memory/user-memory-context.js";
 import type { MemoryNotice } from "../../memory/user-memory.js";
 
@@ -85,6 +86,7 @@ export async function composerNode(
         ],
       };
     } catch (err) {
+      rethrowIfTurnAborted(err);
       const md = withMemoryAck(composeFromState(state), state);
       emitResponseStreaming(config, md);
       return {

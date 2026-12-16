@@ -1,4 +1,5 @@
 import type { AgentStreamUsage } from "../shared/usage.js";
+import type { GuardRefusal } from "../state.js";
 
 export type { AgentStreamUsage } from "../shared/usage.js";
 
@@ -16,6 +17,8 @@ export type AgentStreamStatus =
 export type InterruptOption = {
   id: string;
   label: string;
+  /** Second line that tells similar options apart. */
+  detail?: string;
 };
 
 export type InterruptPayload = {
@@ -33,6 +36,8 @@ export type AgentStreamEnvelope = {
   tool_name?: string;
   tool_kind?: "local" | "mcp" | "skill";
   interrupt?: InterruptPayload;
+  /** Present when the guard refused the turn, so the application can audit it. */
+  guard?: GuardRefusal;
   render_spec?: unknown;
   paint?: unknown;
 };

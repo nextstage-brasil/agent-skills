@@ -14,9 +14,28 @@ function truncateSchema(schema: unknown): unknown {
   return { _truncated: true, preview: raw.slice(0, SCHEMA_TRUNCATE) };
 }
 
-/** Analyst user payload: current message, catalog+inputSchema, prior results. */
-export function buildAnalystUserPayload(state: AgentStateType): string {
+/** configurable key: business record the application anchored this conversation to. */
+export const SUBJECT_ID_KEY = "subject_id";
+
+export function readSubjectId(
+  configurable: Record<string, unknown> | undefined,
+): string | undefined {
+  const value = configurable?.[SUBJECT_ID_KEY];
+  return typeof value === "string" ? value : undefined;
+}
+
+/** Analyst user payload: anchored record, current message, catalog+inputSchema, prior results. */
+export function buildAnalystUserPayload(
+  state: AgentStateType,
+  subjectId?: string,
+): string {
   const lines: string[] = [];
+  if (subjectId) {
+    lines.push("## Anchored record");
+    lines.push(`id: ${subjectId}`);
+    lines.push("Already resolved by the application. Use this id; do not search for it.");
+    lines.push("");
+  }
   lines.push("## Current user message");
   lines.push(lastHumanText(state.messages) || "(empty)");
   lines.push("");

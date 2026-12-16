@@ -20,10 +20,10 @@ Typical turn order:
 | `tool_started` | Tool name + args summary (executor) |
 | `tool_finished` | Truncated result summary (executor) |
 | `response_streaming` | Cumulative markdown (replace prior) — **composer only**; **draft** until Approval Gate clears when HITL applies |
-| `completed` | Terminal success — repeats final message; optional `render_spec` / `paint` |
-| `interrupted` | Terminal pause — HITL pending. Payload `interrupt: { kind, question, options: [{ id, label }], always_escalate? }`. No `render_spec`/`paint` |
-| `failed` | Terminal error |
-| `cancelled` | Client abort |
+| `completed` | Terminal answer — repeats final message; optional `render_spec` / `paint`; `error_code` + `guard` when answer is refusal or fallback |
+| `interrupted` | Terminal pause — HITL pending. Payload `interrupt: { kind, question, options: [{ id, label, detail? }], always_escalate? }`. No `render_spec`/`paint` |
+| `failed` | Terminal error — safe copy + stable code; raw error text in log only |
+| `cancelled` | Cancel route or client disconnect; code `AGENT-CLIENT-CANCEL` |
 
 Rules:
 
@@ -109,6 +109,20 @@ Resume JSON (minimum):
 }
 ```
 
+### HITL kinds
+
+Pending interrupt = SoT for valid answers. Body cannot invent an option.
+
+| Kind | Options | Missing / unknown decision | Logged outcome |
+| ---- | ------- | -------------------------- | -------------- |
+| `tool_approval` | approve, reject (+ offered extras, e.g. `edit`) | **Rejected**. Approval needs explicit yes | `approved` \| `rejected` \| `answered` |
+| `disambiguation` | Candidates `{ id, label, detail }` | `400` `AGENT-HITL-INVALID-DECISION` | `answered` |
+| Open question | None matching approve; free text `answer` | `400` | `answered` |
+
+Resume payload: `{ decision, outcome, answer? }`. Node runs tool only on `decision === "approved"`.
+
+`interrupt()` re-runs its node from the top on resume: ask before side effects. Disambiguation flow and replay rules: `conversation-grounding.md`.
+
 ## Detecting interrupts
 
 `streamEvents` v3: `stream.interrupted`, `stream.interrupts` — resume until clear.
@@ -118,14 +132,17 @@ Resume JSON (minimum):
 ## HTTP routes (minimum)
 
 ```
-POST /threads              → create thread_id
-POST /threads/:id/message  → body { message, ...extra }; Accept text/event-stream → SSE else JSON
-POST /threads/:id/resume   → HITL resume; same SSE when Accept SSE; option → { decision: option.id }
+POST /threads              → { agent?, subject_id? }; create owned thread; no graph run
+POST /threads/:id/message  → { message, agent?, subject_id? }; Accept text/event-stream → SSE else JSON
+POST /threads/:id/resume   → HITL resume; same SSE when Accept SSE; { decision: option.id } or { answer }
+POST /threads/:id/cancel   → { cancelled }; idempotent
 GET  /health
 /memories[/:id]           → user memory CRUD (user-memory.md)
 GET  /dev-chat             → styled shell + React bench (greenfield streaming_sse MUST)
 GET  /dev-chat/app.js      → esbuild bundle (503 if missing — run build:dev-chat)
 ```
+
+Identity, ownership, binding, cancel, deadlines: `caller-and-turn-control.md`.
 
 ### Who is the HTTP client
 
@@ -134,7 +151,7 @@ GET  /dev-chat/app.js      → esbuild bundle (503 if missing — run build:dev-
 | `agent_runtime` | Direct HTTP client (CLI, Postman, dev-chat, integrator) | Browser may hit agent-api when product is the runtime itself |
 | `intelligent_saas` | **Application** on internal network | Browser **never** calls agent-api; App owns `thread_id`, relays SSE envelope unchanged |
 
-`intelligent_saas` SoT: `ns-spec-driven/references/stacks/intelligent-saas.md` Conversation hop.
+`intelligent_saas` SoT: `ns-spec-driven/references/stacks/intelligent-saas.md` Conversation hop. How to build application side: `ns-agent-app-integration`.
 
 ### Dev-chat (greenfield)
 
@@ -150,7 +167,7 @@ Dev-chat = same SSE envelope as `POST /threads/:id/message` (+ resume). Not a su
 
 ### Turn latency budget
 
-`TURN_LATENCY_BUDGET_MS` (default 60000) at HTTP layer. Exceed: stop new work; partial composer if evidence exists, else `failed` + `turn_latency_budget_exceeded`. Not client `cancelled`. `references/error-and-reliability.md`.
+`TURN_LATENCY_BUDGET_MS` (default 60000) at HTTP layer. Exceed: stop new work; partial composer if evidence exists, else `failed` + `AGENT-LATENCY-BUDGET`. Not client `cancelled`. `references/error-and-reliability.md`.
 
 ## Postman
 

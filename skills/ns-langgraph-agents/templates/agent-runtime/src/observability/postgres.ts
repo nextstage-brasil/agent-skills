@@ -20,18 +20,42 @@ export async function syncTenant(id: string, name: string): Promise<void> {
   );
 }
 
-export async function logThread(
+export type ThreadOwner = {
+  tenantId: string;
+  userId: string | null;
+  /** Application agent this thread is bound to; null when the runtime serves one persona. */
+  agentId: string | null;
+  /** Business record the conversation is anchored to, if any. */
+  subjectId: string | null;
+};
+
+export async function createThread(
   threadId: string,
-  tenantId: string,
-  userId?: string,
+  owner: ThreadOwner,
 ): Promise<void> {
-  const pool = getPool();
-  await pool.query(
-    `INSERT INTO threads (id, tenant_id, user_id, status)
-     VALUES ($1, $2, $3, 'active')
-     ON CONFLICT (id) DO UPDATE SET updated_at = NOW()`,
-    [threadId, tenantId, userId ?? null],
+  await getPool().query(
+    `INSERT INTO threads (id, tenant_id, user_id, agent_id, subject_id, status)
+     VALUES ($1, $2, $3, $4, $5, 'active')`,
+    [threadId, owner.tenantId, owner.userId, owner.agentId, owner.subjectId],
   );
+}
+
+export async function findThreadOwner(
+  threadId: string,
+): Promise<ThreadOwner | null> {
+  const result = await getPool().query<ThreadOwner>(
+    `SELECT tenant_id AS "tenantId", user_id AS "userId",
+            agent_id AS "agentId", subject_id AS "subjectId"
+       FROM threads WHERE id = $1`,
+    [threadId],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function touchThread(threadId: string): Promise<void> {
+  await getPool().query(`UPDATE threads SET updated_at = NOW() WHERE id = $1`, [
+    threadId,
+  ]);
 }
 
 export async function updateThreadStatus(

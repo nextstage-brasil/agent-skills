@@ -17,8 +17,10 @@ export async function respondNode(
     }
   }
 
+  // A refused turn leaves no trace: its question was removed, so its answer stays out too.
+  const keepAnswer = md && state.guardRoute !== "respond";
   return {
-    messages: md ? [new AIMessage(md)] : [],
+    messages: keepAnswer ? [new AIMessage(md)] : [],
     plan: "done",
     turnDecisions: [],
   };

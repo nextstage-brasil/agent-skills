@@ -1,0 +1,63 @@
+// Deterministic checks between analyst "complete" and the composer.
+// Adapt `ToolEvidence` to your hydrate output. Never branch on tool names.
+
+export type ToolEvidence = {
+  /** Source family, e.g. the MCP server id. */
+  source: string;
+  status: "ok" | "empty" | "error";
+  /** "items" = individual records, "aggregate" = totals only. */
+  shape: "items" | "aggregate" | "none";
+};
+
+/** Filled by the analyst JSON (`answerShape`), validated with zod. */
+export type AnswerNeed = {
+  factual: boolean;
+  shape: "items" | "aggregate" | "any";
+};
+
+export type CoverageGate =
+  | "no_source"
+  | "all_empty_or_failed"
+  | "single_family"
+  | "aggregate_only";
+
+const NOTICE: Record<CoverageGate, string> = {
+  no_source: "No source was consulted. Plan a call, or state that none applies.",
+  all_empty_or_failed:
+    "Every call returned nothing. Try another source or term. Empty means absent only in the source consulted.",
+  single_family: "Only one source family was consulted before concluding absence.",
+  aggregate_only: "The user asked for individual items; the evidence only has totals.",
+};
+
+function detectGap(
+  need: AnswerNeed,
+  evidence: ToolEvidence[],
+  availableSources: ReadonlySet<string>,
+): CoverageGate | null {
+  if (!need.factual) return null;
+  if (evidence.length === 0) return "no_source";
+
+  const useful = evidence.filter((e) => e.status === "ok");
+  if (useful.length === 0) {
+    const consulted = new Set(evidence.map((e) => e.source));
+    const othersLeft = [...availableSources].some((s) => !consulted.has(s));
+    return othersLeft ? "single_family" : "all_empty_or_failed";
+  }
+  const onlyTotals = useful.every((e) => e.shape === "aggregate");
+  return need.shape === "items" && onlyTotals ? "aggregate_only" : null;
+}
+
+/**
+ * Returns a notice for one more analyst hop, or null to go to the composer.
+ * `alreadyFired` comes from `turnDecisions`: each gate fires once per turn.
+ */
+export function coverageNotice(params: {
+  need: AnswerNeed;
+  evidence: ToolEvidence[];
+  availableSources: ReadonlySet<string>;
+  alreadyFired: ReadonlySet<CoverageGate>;
+}): { gate: CoverageGate; notice: string } | null {
+  const gate = detectGap(params.need, params.evidence, params.availableSources);
+  if (!gate || params.alreadyFired.has(gate)) return null;
+  return { gate, notice: NOTICE[gate] };
+}

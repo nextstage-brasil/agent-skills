@@ -84,7 +84,6 @@ describe("message SSE stream", () => {
 
     server = createServer(async (req, res) => {
       await streamGraphTurn({
-        req,
         res,
         graph,
         input: { messages: [new HumanMessage("hi")] },
@@ -140,7 +139,6 @@ describe("message SSE stream", () => {
 
     server = createServer(async (req, res) => {
       await streamGraphTurn({
-        req,
         res,
         graph,
         input: { messages: [new HumanMessage("hi")] },
@@ -180,7 +178,6 @@ describe("message SSE stream", () => {
 
     server = createServer(async (req, res) => {
       await streamGraphTurn({
-        req,
         res,
         graph,
         input: { resume: { decision: "approved" } },

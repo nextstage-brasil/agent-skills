@@ -8,6 +8,7 @@ import {
   hitlTurnDecisionEvent,
   HitlResumeError,
   interruptRequiresApprover,
+  resolveHitlDecision,
 } from "../../src/http/hitl-resume.js";
 
 describe("assertHitlResumeApprover", () => {
@@ -118,5 +119,35 @@ describe("canonicalDecisionOutcome", () => {
   it("normalizes approve/reject", () => {
     expect(canonicalDecisionOutcome("approve")).toBe("approved");
     expect(canonicalDecisionOutcome("reject")).toBe("rejected");
+  });
+
+  it("never turns a missing or unknown decision into an approval", () => {
+    expect(canonicalDecisionOutcome(undefined)).toBe("rejected");
+    expect(canonicalDecisionOutcome("yes please")).toBe("rejected");
+  });
+});
+
+describe("resolveHitlDecision", () => {
+  const gate = (...ids: string[]) => ({
+    kind: "k",
+    question: "?",
+    options: ids.map((id) => ({ id, label: id.toUpperCase() })),
+  });
+
+  it("keeps an extra option offered by an approval gate", () => {
+    expect(
+      resolveHitlDecision({ decision: "edit" }, gate("approved", "rejected", "edit")),
+    ).toMatchObject({ decision: "edit", outcome: "answered" });
+  });
+
+  it("accepts free text only on question gates", () => {
+    expect(resolveHitlDecision({ answer: " last year " }, gate("a", "b"))).toEqual({
+      decision: "answered",
+      outcome: "answered",
+      answer: "last year",
+    });
+    expect(
+      resolveHitlDecision({ answer: "ok go" }, gate("approved", "rejected")).outcome,
+    ).toBe("rejected");
   });
 });

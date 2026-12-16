@@ -6,7 +6,7 @@
 | ----- | ------- | -------------- |
 | Tool execution | "Issue not found" | `ToolMessage` `status: "error"` — model recovers |
 | Tool transport | MCP timeout, 502 | Log + retry; may abort turn |
-| LLM provider | Rate limit, invalid JSON | Retry/backoff; fallback prompt |
+| LLM provider | Rate limit, invalid JSON, silent stall | Retry/backoff; fallback prompt; silence deadline (`caller-and-turn-control.md`) |
 | Planner/guard | Invalid action enum | Circuit breaker |
 | Graph | Uncaught exception | SSE/HTTP `failed` + checkpoint preserved |
 
@@ -48,7 +48,7 @@ Model returns JSON plans:
 
 | Env | Default | On exceed |
 | --- | ------- | --------- |
-| `TURN_LATENCY_BUDGET_MS` | 60000 | Stop new LLM/tool work; composer on existing evidence, else `failed` + `turn_latency_budget_exceeded` |
+| `TURN_LATENCY_BUDGET_MS` | 60000 | Stop new LLM/tool work; composer on existing evidence, else `failed` + `AGENT-LATENCY-BUDGET` |
 
 Tool budget OK but turn slow: explicit timeout — not silent stall or client-only `cancelled`. Partial reply beats empty `failed` when channels already hold evidence.
 
@@ -96,6 +96,8 @@ Two turns may race on shared state or artifact.
 | Forbidden | Silent last-write-wins on shared artifact |
 
 Version field on shared records/artifacts. Surface conflict to operator — do not overwrite.
+
+Same thread: one running turn. Second request `409` `AGENT-TURN-IN-PROGRESS`, not queued (`caller-and-turn-control.md`).
 
 ## Parallel producer staleness
 

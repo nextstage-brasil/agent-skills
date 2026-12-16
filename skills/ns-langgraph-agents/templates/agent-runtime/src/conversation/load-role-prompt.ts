@@ -5,12 +5,14 @@ import type { SystemPromptRole } from "./system-prompt.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+export type RolePromptName = SystemPromptRole | "guard";
+
 export type RolePromptMeta = {
   body: string;
   promptVersion: string;
 };
 
-const cache = new Map<SystemPromptRole, RolePromptMeta>();
+const cache = new Map<RolePromptName, RolePromptMeta>();
 
 function parseFrontmatter(raw: string): { body: string; promptVersion: string } {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
@@ -26,7 +28,7 @@ function parseFrontmatter(raw: string): { body: string; promptVersion: string } 
 
 /** Parse raw prompt file text — throws when prompt_version missing. */
 export function parseRolePromptSource(
-  role: SystemPromptRole,
+  role: RolePromptName,
   raw: string,
 ): RolePromptMeta {
   const parsed = parseFrontmatter(raw);
@@ -40,7 +42,7 @@ export function parseRolePromptSource(
 }
 
 /** Load role markdown + prompt_version (frontmatter required). */
-export function loadRolePromptMeta(role: SystemPromptRole): RolePromptMeta {
+export function loadRolePromptMeta(role: RolePromptName): RolePromptMeta {
   const hit = cache.get(role);
   if (hit !== undefined) {
     return hit;

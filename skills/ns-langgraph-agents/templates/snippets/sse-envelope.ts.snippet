@@ -13,7 +13,7 @@ export type AgentStreamStatus =
 export type InterruptPayload = {
   kind: string;
   question: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; detail?: string }[];
   always_escalate?: boolean;
 };
 
@@ -30,6 +30,7 @@ export type AgentStreamEnvelope = {
   tool_name?: string;
   tool_kind?: "local" | "mcp" | "skill";
   interrupt?: InterruptPayload;
+  guard?: { category: string; reason: string };
   render_spec?: unknown;
   paint?: unknown;
 };

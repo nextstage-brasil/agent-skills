@@ -50,12 +50,11 @@ function readInitialMessage(): string {
   return el?.dataset.initialMessage ?? "";
 }
 
-function uuid(): string {
-  if (crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return `thread_${Date.now()}`;
-}
+/** Dev bench identity — in production the application backend sets it. */
+const DEV_HEADERS = {
+  "Content-Type": "application/json",
+  "X-User-Id": "dev-user",
+};
 
 const LS = "agentapi.devchat.v2";
 
@@ -152,10 +151,8 @@ export function App() {
       dispatch({ type: "turn_open" });
       try {
         const headers: Record<string, string> = {
-          "Content-Type": "application/json",
+          ...DEV_HEADERS,
           Accept: "text/event-stream",
-          // Dev bench identity — production gateways set X-User-Id from auth.
-          "X-User-Id": "dev-user",
         };
         if (token.trim()) {
           headers.Authorization = `Bearer ${token.trim()}`;
@@ -216,22 +213,56 @@ export function App() {
     [handleEnvelope, token],
   );
 
+  const apiUrl = useCallback(
+    (path: string) => `${baseUrl.replace(/\/$/, "")}${path}`,
+    [baseUrl],
+  );
+
+  /** Threads are owned: only the API creates them, with the same agent/subject as the turns. */
+  const createThread = useCallback(async (): Promise<string> => {
+    const res = await fetch(apiUrl("/threads"), {
+      method: "POST",
+      headers: DEV_HEADERS,
+      body: JSON.stringify(extraPayload()),
+    });
+    const data = (await res.json()) as { thread_id?: string; error?: string };
+    if (!res.ok || !data.thread_id) {
+      throw new Error(data.error ?? `HTTP ${res.status}`);
+    }
+    return data.thread_id;
+  }, [apiUrl, extraPayload]);
+
+  const stopTurn = useCallback(async () => {
+    const tid = threadId.trim();
+    if (tid) {
+      await fetch(apiUrl(`/threads/${encodeURIComponent(tid)}/cancel`), {
+        method: "POST",
+        headers: DEV_HEADERS,
+      }).catch(() => undefined);
+    }
+    abortRef.current?.abort();
+  }, [apiUrl, threadId]);
+
   const sendMessage = useCallback(async () => {
     const text = composer.trim();
     if (!text || isSendBlocked(state)) return;
     let tid = threadId.trim();
     if (!tid) {
-      tid = uuid();
+      try {
+        tid = await createThread();
+      } catch (e) {
+        handleEnvelope({ status: "failed", message: String(e) });
+        return;
+      }
       setThreadId(tid);
     }
     setComposer("");
-    const body = { message: text, thread_id: tid, ...extraPayload() };
     await runSse(
-      `${baseUrl.replace(/\/$/, "")}/threads/${encodeURIComponent(tid)}/message`,
-      body,
+      apiUrl(`/threads/${encodeURIComponent(tid)}/message`),
+      { message: text, ...extraPayload() },
       text,
     );
-  }, [composer, state, threadId, extraPayload, runSse, baseUrl]);
+  }, [composer, state, threadId, createThread, handleEnvelope, extraPayload, runSse, apiUrl]);
 
   const resume = useCallback(
     async (optionId: string, interrupt: InterruptPayload) => {
@@ -246,11 +277,11 @@ export function App() {
         body.approver_role = approverRole;
       }
       await runSse(
-        `${baseUrl.replace(/\/$/, "")}/threads/${encodeURIComponent(tid)}/resume`,
+        apiUrl(`/threads/${encodeURIComponent(tid)}/resume`),
         body,
       );
     },
-    [threadId, extraPayload, approverId, approverRole, runSse, baseUrl],
+    [threadId, extraPayload, approverId, approverRole, runSse, apiUrl],
   );
 
   return (
@@ -266,12 +297,12 @@ export function App() {
           />
         </label>
         <label>
-          Bearer token
+          User token (forwarded to tools)
           <input
             id="token"
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            placeholder="AGENT_SERVICE_BEARER_TOKEN"
+            placeholder="short-lived user token"
           />
         </label>
         <label>
@@ -279,7 +310,7 @@ export function App() {
           <input
             value={threadId}
             onChange={(e) => setThreadId(e.target.value)}
-            placeholder="empty = new uuid"
+            placeholder="empty = new thread"
           />
         </label>
         <label>
@@ -288,14 +319,14 @@ export function App() {
             id="payload"
             value={payload}
             onChange={(e) => setPayload(e.target.value)}
-            placeholder='{"tenant_id":"1"}'
+            placeholder='{"agent":{"id":"1","system_prompt":"…"},"subject_id":"42"}'
           />
         </label>
         <div className="actions">
           <button
             type="button"
             onClick={() => {
-              setThreadId(uuid());
+              setThreadId("");
               setThreadTotals({ prompt: 0, cached: 0, completion: 0 });
             }}
           >
@@ -397,6 +428,7 @@ export function App() {
                     onClick={() => resume(opt.id, state.interrupt!)}
                   >
                     {opt.label}
+                    {opt.detail ? <small> — {opt.detail}</small> : null}
                   </button>
                 ))}
               </div>
@@ -432,7 +464,7 @@ export function App() {
               type="button"
               className="stop"
               hidden={!isSendBlocked(state)}
-              onClick={() => abortRef.current?.abort()}
+              onClick={() => void stopTurn()}
             >
               Stop
             </button>

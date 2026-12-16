@@ -133,7 +133,7 @@ safeguard → agent → tools → END
 
 **When:** user-facing; injection risk.
 
-**Pattern:** classifier node before main LLM — not system prompt alone. Doctrine: `guardrail-and-adversarial.md` (scope/safety, not routing). Scaffold `guard.node.ts` fail-open ≠ production lock.
+**Pattern:** classifier node before main LLM — not system prompt alone. Doctrine: `guardrail-and-adversarial.md` (scope/safety, not routing). Scaffold ships it off ≠ production lock.
 
 ## Selection guide
 
