@@ -6,7 +6,6 @@ import {
   alwaysInstallSkills,
   getPreset,
   listCategories,
-  listPresets,
   assertPresetHarnessCompatible,
   warnMissingDepends,
   resolveDepends,
@@ -39,7 +38,6 @@ import { logResolvedAgents } from './logResolvedAgents.js';
 import { pruneExcludedAgentAdapters } from './pruneExcludedAgentAdapters.js';
 import { syncClaudeMd } from './syncClaudeMd.js';
 import { resolveRepoRoot, listPresetDocuments } from './presets.js';
-import { discoverSkillsWithDomain } from './resolveSkillPath.js';
 import { join } from 'node:path';
 
 export async function runInit(argv = {}) {
@@ -433,73 +431,4 @@ function resolveScaffoldOptions(argv) {
     docs: true,
     force: false,
   };
-}
-
-export function printList(options = {}) {
-  const hasFilter = Boolean(options.presets || options.skills || options.domain);
-  const showPresets = Boolean(options.presets || !hasFilter);
-  const showSkills = Boolean(options.skills || options.domain || !hasFilter);
-  const domainFilter = options.domain;
-
-  p.intro('NextStage skill catalog');
-
-  if (showPresets) {
-    p.log.step('Presets (presets/index.json)');
-    for (const preset of listPresets()) {
-      p.log.info(`${preset.id} — ${preset.label ?? preset.description}`);
-      if (preset.includes?.length) {
-        p.log.message(`includes: ${preset.includes.join(', ')}`);
-      }
-      p.log.message(`resolved (${preset.skills.length}): ${preset.skills.join(', ')}`);
-    }
-  }
-
-  if (showSkills) {
-    const repoRoot = resolveRepoRoot();
-    const skills = discoverSkillsWithDomain(join(repoRoot, 'skills')).filter((skill) => {
-      if (!domainFilter) return true;
-      return skill.domain === domainFilter || (domainFilter === 'root' && skill.domain === null);
-    });
-
-    p.log.step(domainFilter ? `Skills (${domainFilter}/)` : 'Skills (skills/)');
-    for (const skill of skills) {
-      p.log.message(`${skill.path} → ${skill.id}`);
-    }
-  }
-
-  if (showPresets) {
-    const presetIds = listPresets().map((preset) => preset.id).join(' | ');
-
-    p.note(
-      [
-        `Presets: ${presetIds}`,
-        '',
-        'Install a preset (skills + dependencies + scaffold):',
-        '  npx @nextstage-brasil/harness --preset spec-driven --yes',
-        '  npx @nextstage-brasil/harness --preset gitlab --yes',
-        '  npx @nextstage-brasil/harness --preset agents --yes',
-        '  npx @nextstage-brasil/harness --preset frontend-prototype --yes',
-        '',
-        'Install one skill only (no scaffold):',
-        '  npx @nextstage-brasil/harness --skill ns-gitlab-board-sync --no-scaffold -y',
-        '',
-        'Preview what a preset would install:',
-        '  npx @nextstage-brasil/harness --preset gitlab --dry-run',
-        '',
-        'Refresh skills already in the project:',
-        '  npx @nextstage-brasil/harness update',
-        '',
-        'Project agents (stored in .nextstage-harness/manifest.json):',
-        '  npx @nextstage-brasil/harness agents',
-        '  npx @nextstage-brasil/harness agents set --agent cursor',
-        '  npx @nextstage-brasil/harness agents set --agent claude',
-        '  npx @nextstage-brasil/harness agents set --agent antigravity',
-        '  npx @nextstage-brasil/harness agents set --agent cursor --agent claude',
-        '  npx @nextstage-brasil/harness agents set --agent antigravity --agent claude',
-      ].join('\n'),
-      'Install',
-    );
-  }
-
-  p.outro('Interactive wizard: npx @nextstage-brasil/harness');
 }

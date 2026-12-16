@@ -29,6 +29,8 @@ import { buildSubagentBody } from '../src/subagentCanonical.js';
 import { ensureSubagents } from '../src/ensureSubagents.js';
 import { runUninstall, assessUninstall } from '../src/uninstall.js';
 import { stripIgnoreContent } from '../src/patchIgnoreContent.js';
+import { allSkillNames, alwaysInstallSkills, getPreset } from '../src/catalog.js';
+import { presetSummaries } from '../src/listCatalog.js';
 import {
   AGENTS_HOME,
   DOCKERIGNORE_BLOCK_HEADER,
@@ -1313,18 +1315,31 @@ Should not land in canonical.
 
     const listOut = runCli(['list'], harnessRoot);
     assert(listOut.status === 0, `list should pass: ${listOut.stderr}${listOut.stdout}`);
+    for (const command of ['--preset <name> --yes', '--skill <name> --no-scaffold', 'list --skills', '--help']) {
+      assert(listOut.stdout.includes(command), `list should show command: ${command}`);
+    }
     assert(
-      listOut.stdout.includes('agents set --agent cursor'),
-      'list should show agents set command',
+      listOut.stdout.split('ns-coder').length === 2,
+      'list must show a skill only in the preset that adds it (not again in presets that extend it)',
     );
     assert(
-      listOut.stdout.includes('--preset gitlab --yes'),
-      'list should show preset install command',
+      Math.max(...listOut.stdout.split('\n').map((line) => line.length)) <= 80 && !listOut.stdout.includes('\u001b'),
+      'piped list must fit 80 columns, without color codes',
     );
+    for (const preset of presetSummaries()) {
+      const shown = new Set([...alwaysInstallSkills(), ...preset.adds, ...preset.parents.flatMap((id) => getPreset(id).skills)]);
+      assert(
+        shown.size === preset.skills.length && preset.skills.every((skill) => shown.has(skill)),
+        `list ${preset.name}: parents + added skills must equal what the preset installs`,
+      );
+    }
+    const listSkillsOut = runCli(['list', '--skills'], harnessRoot);
+    assert(listSkillsOut.status === 0, `list --skills should pass: ${listSkillsOut.stderr}`);
     assert(
-      listOut.stdout.includes('--skill ns-gitlab-board-sync --no-scaffold'),
-      'list should show single-skill install command',
+      allSkillNames().every((skill) => listSkillsOut.stdout.includes(`  ${skill} `)),
+      'list --skills must show every catalog skill',
     );
+    assert(/ns-qa-homologation +qa, full/.test(listSkillsOut.stdout), 'list --skills must name the presets of a skill');
 
     // 14. uninstall removes harness install, keeps docs/
     mkdirSync(join(tempDir, 'docs', 'context'), { recursive: true });

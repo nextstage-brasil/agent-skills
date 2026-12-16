@@ -45,7 +45,8 @@ docs/context|specs|versions/      # SDD artifacts (.gitkeep in each)
 | `harness sync --check` | Local mode — exit 1 if adapters drift, orphan `.mdc`, or `CLAUDE.md` missing while `claude-code` is active |
 | `harness uninstall` | Remove harness install (skills, adapters, scaffold; keeps `docs/`) |
 | `harness uninstall --keep-agents-md` | Same, but keep `AGENTS.md` / `CLAUDE.md` |
-| `harness list` | Presets and skill catalog |
+| `harness list` | Presets: size and what each adds to the preset it extends |
+| `harness list --skills` | Every skill and the presets that install it |
 
 ### Flags
 

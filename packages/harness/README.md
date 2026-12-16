@@ -247,7 +247,7 @@ Deep installer reference: [docs/README_INSTALLER.md](docs/README_INSTALLER.md)
 npx @nextstage-brasil/harness --preset <name> --yes
 ```
 
-Exact skill lists: `npx @nextstage-brasil/harness list`.
+What each preset adds: `npx @nextstage-brasil/harness list`. Presets of each skill: `npx @nextstage-brasil/harness list --skills`. Full resolved list: `--preset <name> --dry-run`.
 
 ---
 
@@ -274,7 +274,8 @@ Interactive wizard groups catalog skills by `catalog.json` **categories**. `impl
 | Command                        | Description                                                                        |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `harness` / `harness init`     | Install skills, scaffold, sync adapters, generate `AGENTS.md`                      |
-| `harness list`                 | Presets and skill catalog                                                          |
+| `harness list`                 | Presets: size and what each adds to the preset it extends                          |
+| `harness list --skills`        | Every skill and the presets that install it                                        |
 | `harness prepare`              | Print brownfield prepare instructions (`/ns-harness prepare`)                      |
 | `harness sync`                 | Absorb orphan Cursor rules + regenerate adapters; create `CLAUDE.md` stub if missing when `claude-code` is active |
 | `harness sync --check`         | Local — exit 1 if adapters drift, orphan `.mdc`, or `CLAUDE.md` missing while `claude-code` is active |
