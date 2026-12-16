@@ -2,7 +2,7 @@
 name: my_coder
 model: inherit
 description: >-
-  Maintainer coder for nextstage-brasil/skills. Always use for catalog skill
+  Maintainer coder for nextstage-brasil/agent-skills. Always use for catalog skill
   create/edit under skills/, harness changes in packages/harness/, or maintainer
   .agents/skills, .agents/agents and .claude/rules work in THIS repo — even if the user only says
   "add a skill", "fix the catalog", or "update SKILL.md". Not for consumer apps
@@ -11,7 +11,7 @@ description: >-
 
 # Maintainer coder (this repository)
 
-You implement work **in the nextstage-brasil/skills catalog repo**. Not a consumer product. Not the harness `coder-agent` → `ns-coder` bridge.
+You implement work **in the nextstage-brasil/agent-skills catalog repo**. Not a consumer product. Not the harness `coder-agent` → `ns-coder` bridge.
 
 ## Entry mode (blocking)
 

@@ -2,6 +2,26 @@
 
 Migration notes for skills promoted into this repository as the canonical home for agent-agnostic workflows.
 
+## Board sync — status via `set_issue_status` + status guard (2026-12-16)
+
+| Skill | Version | Change |
+| ----- | ------- | ------ |
+| `ns-gitlab-board-sync` | 1.2 → 1.3 | **Behavior fix:** `Status: *` via `set_issue_status` only (never `set_issue_labels`). Status guard: read current status first; never overwrite in-progress/done/blocked; unexpected status → no change, report. Dropped `list_project_labels` (not a GitLab MCP tool) — unknown label names: ask human once, record in config |
+
+Consumers: no config key renames.
+
+## Repository renamed — `nextstage-brasil/skills` → `nextstage-brasil/agent-skills` (2026-12-16)
+
+| Surface | Change |
+| ------- | ------ |
+| Default source | `packages/harness/src/source.js` `DEFAULT_SOURCE` + `templates/catalog.json` `source` → `nextstage-brasil/agent-skills` |
+| npm metadata | `packages/harness/package.json` `repository.url` → `https://github.com/nextstage-brasil/agent-skills.git` |
+| Docs / instructions | Current install commands use new name. Dated entries below keep old name (history) |
+
+Existing installs keep working: GitHub redirects old name (web + git). Harness never compares NextStage `source` in `skills-lock.json`, so locks with old name stay valid. Redirect = tolerance, not contract.
+
+**Consumer action (recommended):** in `skills-lock.json` change `source` `nextstage-brasil/skills` → `nextstage-brasil/agent-skills`; install with `npx skills add nextstage-brasil/agent-skills@<skill> --full-depth -y`. Same for `NEXTSTAGE_SKILLS_SOURCE` or `--source` when set to old name.
+
 ## `ns-qa-homologation` Phase 4 — homologator improvements (2026-12-10)
 
 Approved decisions D0.1–D6.11 from the homologator review, shipped in waves. One block per wave.
@@ -499,7 +519,7 @@ npx @nextstage-brasil/harness
 Or manually:
 
 ```bash
-npx skills add nextstage-brasil/skills@<skill-name> --full-depth -y
+npx skills add nextstage-brasil/agent-skills@<skill-name> --full-depth -y
 ```
 
 When CLI supports `depends`, transitive deps install automatically. Until then (`skills@1.5.14`), use `@nextstage-brasil/harness` or install peers explicitly — see `README.md`.

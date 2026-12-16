@@ -373,4 +373,4 @@ Brownfield refinement: **`/ns-harness` agents-md** in your agent.
 
 Also refreshed on every `harness sync`, `harness update`, and `harness init` when `.nextstage-harness/` exists.
 
-Package docs: [github.com/nextstage-brasil/skills](https://github.com/nextstage-brasil/skills) · `packages/harness/README.md`
+Package docs: [github.com/nextstage-brasil/agent-skills](https://github.com/nextstage-brasil/agent-skills) · `packages/harness/README.md`
