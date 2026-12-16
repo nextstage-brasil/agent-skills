@@ -2,6 +2,14 @@
 
 Migration notes for skills promoted into this repository as the canonical home for agent-agnostic workflows.
 
+## Board sync — status via `set_issue_status` + status guard (2026-12-16)
+
+| Skill | Version | Change |
+| ----- | ------- | ------ |
+| `ns-gitlab-board-sync` | 1.2 → 1.3 | **Behavior fix:** `Status: *` via `set_issue_status` only (never `set_issue_labels`). Status guard: read current status first; never overwrite in-progress/done/blocked; unexpected status → no change, report. Dropped `list_project_labels` (not a GitLab MCP tool) — unknown label names: ask human once, record in config |
+
+Consumers: no config key renames.
+
 ## Repository renamed — `nextstage-brasil/skills` → `nextstage-brasil/agent-skills` (2026-12-16)
 
 | Surface | Change |
