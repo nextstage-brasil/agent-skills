@@ -4,7 +4,7 @@ description: "(NS) Code quality gate: SOLID, clean code, performance, security, 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "2.8"
+  version: "2.9"
 depends:
   - ns-harness
 ---
@@ -91,6 +91,8 @@ Every review **must** include overall score **1–10**. **`Approved`** = zero Cr
 
 Score **quality of touched module/file after diff**, not hunk-alone correctness. Minimal patch leaving/worsening SSoT/DRY/OCP in file **cannot** score 9–10.
 
+**Reuse scan (before scoring):** each new helper, state, config key, abstraction or flow in diff — grep repo for equivalent. Hit or no requirement asking for it = reuse / speculative cap-8 row (**Performance, security, testability** table).
+
 ### Score caps (lowest that fits)
 
 | Condition in touched module | Max score |
@@ -161,8 +163,8 @@ Keep anti-patterns delegation above. Extra criteria when diff touches agent/LLM 
 | Live-tier test without documented on-demand trigger, or credentials not from env/secret manager | **Warning** |
 | Unjustified type escape hatch | **Warning** |
 | New dependency or abstraction not approved in task | **Warning** |
-| New code duplicates existing repo helper, stdlib/platform feature, or installed dependency | **Warning** + score cap **8** |
-| Speculative option/config/wrapper not asked by task | **Warning** + score cap **8** |
+| New helper, state, flow, config or abstraction where existing repo symbol, stdlib/platform feature, or installed dependency covers need. Finding **must** name that symbol | **Warning** + score cap **8** |
+| Speculative option/config/wrapper/mechanism no task requirement asks for. Finding **must** name missing requirement | **Warning** + score cap **8** |
 | Moved/merged code lost validation or error handling | **Warning** + score cap **8** |
 | New non-trivial logic (branch, loop, parser, money, security) without test | **Warning** + score cap **8** |
 

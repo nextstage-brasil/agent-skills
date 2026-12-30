@@ -4,7 +4,7 @@ description: "(NS) Ad-hoc coding — bug fixes, refactors, scripts, migrations �
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "2.6"
+  version: "2.7"
 depends:
   - ns-harness
   - ns-investigator
@@ -116,8 +116,11 @@ Then:
 - **Rules + code same turn:** rule request + code delivers diff same turn, not harness text only.
 - **Diff-first** — only required lines; no unrelated formatting
 - **Prefer editing** existing files over new files
-- **Minimal change** — reuse ladder, no speculative code, root-cause fix at shared callers: `references/minimal-change.md`
-- **Large change gate:** >1 file simultaneously, >20 lines in one file, or public contract change: one-line plan, wait for approval
+- **Minimal change (always):**
+  - Reuse first — grep for existing helper, state, flow before new code. New code only when none fits.
+  - Nothing unrequested — no option, config flag, wrapper, "for later" code.
+  - Edge cases, root-cause at shared callers, never-cut list: `references/minimal-change.md`
+- **Large change gate:** >1 file simultaneously, >20 lines in one file, or public contract change: one-line plan, wait for approval. Under `ns-execution-gitlab-issue`: its **Scope gate** replaces this
 - **No commits** unless human explicitly asks — when committing, see `../ns-harness/references/agent-git-identity.md`
 - **No SDD version artifacts** — no `task-NNN.md`, `requirements.md`, `execution-handoff.md`, or `docs/versions/` writes. Conditional living-spec updates under `docs/specs/` via `ns-living-spec` allowed (see **Living specs**).
 - **No gratuitous comments** unless requested
@@ -200,7 +203,7 @@ Then: what changed, follow-ups, blocked Criticals if applicable.
 
 | Condition | Action |
 | --------- | ------ |
-| Large change gate | Plan + wait |
+| Large change gate | Plan + wait (issue execution: its Scope gate) |
 | Public contract change | Stop, explain, ask |
 | Ask-before gate (dep / abstraction / schema / CI / cross-package move) | Stop, ask |
 | Protected-test change would weaken coverage | Stop; fix behavior or ask |

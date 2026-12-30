@@ -4,7 +4,7 @@ Smallest diff that fully solves task. Read at step 4 (**Identify minimal diff**)
 
 ## Rules
 
-1. **Reuse ladder** — before new code, stop at first hit: existing helper/pattern in codebase → standard library/platform feature → already-installed dependency → minimum new code.
+1. **Reuse ladder** — before new code, stop at first hit: existing helper/pattern/state/flow in codebase → standard library/platform feature → already-installed dependency → minimum new code.
 2. **No speculation** — no option, config flag, wrapper, type conversion, or "for later" code the task did not ask for.
 3. **Bug fix** — grep all callers of touched function. Fix root cause once in shared code, not per caller.
 4. **Moved/merged code** keeps its validation and error handling.

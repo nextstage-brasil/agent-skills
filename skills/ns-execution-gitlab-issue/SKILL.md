@@ -4,7 +4,7 @@ description: "(NS) Execute a GitLab issue end-to-end — status gates, worktree 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.9"
+  version: "1.10"
 depends:
   - ns-harness
   - ns-reviewer
@@ -137,7 +137,10 @@ Never under `.cursor/`. Abort if a worktree already exists for this id and is in
    - Post comment **mentioning issue author** (`@{author.username}` from `read_issue`) with questions, options, recommended default.
    - Mirror same question in interactive chat and wait.
    - On answer (chat and/or issue comment): add pause duration to `PAUSED_SECONDS`, set status back to `status_in_progress` (Em andamento), re-invoke engine with resolved doubt appended.
-6. No intermediate confirmations otherwise — this loop only pause until Phase 4 review gate.
+6. **Scope gate** — issue = approved scope; replaces `ns-coder` large change gate here (both paths):
+   - Before first edit: one-line plan in chat — files to touch + existing symbols reused. No wait.
+   - Before Phase 4: compare diff vs plan. New file, config, state, abstraction or public contract outside plan and issue AC: remove it. Truly needed: stop and ask (same pause + status flow as step 5); Engine returns it to caller.
+7. No other intermediate confirmations — loop pauses only for step 5 / step 6 doubts until Phase 4 review gate.
 
 ### SDD unit mode
 

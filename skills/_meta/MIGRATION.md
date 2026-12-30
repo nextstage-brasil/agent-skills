@@ -2,6 +2,14 @@
 
 Migration notes for skills promoted into this repository as the canonical home for agent-agnostic workflows.
 
+## Minimal change — issue scope gate + reuse scan (2026-12-30)
+
+| Skill | Version | Change |
+| ----- | ------- | ------ |
+| `ns-execution-gitlab-issue` | 1.9 → 1.10 | Phase 2 **Scope gate**: one-line plan before first edit (no wait), diff vs plan before Phase 4; out-of-plan mechanism removed or asked. Replaces `ns-coder` large change gate in issue mode |
+| `ns-coder` | 2.6 → 2.7 | Reuse-first + nothing-unrequested inline in Implementation rules; large change gate defers to issue Scope gate. `minimal-change.md` reuse ladder covers state/flow |
+| `ns-reviewer` | 2.8 → 2.9 | Reuse scan before scoring; reuse / speculative cap-8 rows cover state, flow, config, abstraction and must name existing symbol or missing requirement |
+
 ## Agent inside an application — new skill + hardened runtime (2026-12-16)
 
 | Skill | Version | Change |
