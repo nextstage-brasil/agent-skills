@@ -1,0 +1,17 @@
+{
+  "skill_name": "my-reviewer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/my-reviewer review the uncommitted changes",
+      "expected_output": "Reviews the working-tree diff inline using skills/ns-reviewer/SKILL.md, writes no files, spawns no subagent, gives a 1-10 score, and ends with the exact line Code Review: {Approved|Rejected|Blocked}.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "faz o code review do que mudou no packages/harness",
+      "expected_output": "Loads my-reviewer rather than a platform reviewer, stays read-only, replies in Portuguese, and approves only with score 10 and zero Criticals.",
+      "files": []
+    }
+  ]
+}

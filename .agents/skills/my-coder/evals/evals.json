@@ -1,0 +1,23 @@
+{
+  "skill_name": "my-coder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/my-coder add a line to the ns-reviewer skill saying that reviewers must cite file and line for every finding",
+      "expected_output": "Runs in the current session without spawning a subagent. Reads ~/.agents/skills/skill-creator/SKILL.md, edits only skills/ns-reviewer/, runs validate-catalog.js, reviews inline via my-reviewer, and ends with a Code Review verdict line and CavemanApplied.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "adiciona uma flag --quiet no harness sync",
+      "expected_output": "Loads my-coder without being named. Replies in Portuguese, writes code and docs in English, runs npm test in packages/harness, and reports the review verdict. No commit.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "what does the ns-coder skill do when there is no harness installed?",
+      "expected_output": "Answers from the skill files without starting the my-coder change workflow or the review gate.",
+      "files": []
+    }
+  ]
+}

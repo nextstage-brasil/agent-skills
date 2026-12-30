@@ -128,6 +128,7 @@ export const GITIGNORE_ENTRIES = [
   '/.claude/worktrees/',
   '/.claude/settings.local.json',
   '/docs/qa/',
+  '**/.DS_Store',
 ];
 
 /**

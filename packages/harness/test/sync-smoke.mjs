@@ -28,7 +28,7 @@ import { syncSubagents } from '../src/syncSubagents.js';
 import { buildSubagentBody } from '../src/subagentCanonical.js';
 import { ensureSubagents } from '../src/ensureSubagents.js';
 import { runUninstall, assessUninstall } from '../src/uninstall.js';
-import { stripIgnoreContent } from '../src/patchIgnoreContent.js';
+import { patchIgnoreContent, stripIgnoreContent } from '../src/patchIgnoreContent.js';
 import { allSkillNames, alwaysInstallSkills, getPreset } from '../src/catalog.js';
 import { presetSummaries } from '../src/listCatalog.js';
 import {
@@ -708,6 +708,34 @@ Should not land in canonical.
     assert(
       !migratedGitignore.split('\n').includes('.cursor/rules/'),
       'migrated gitignore should drop unprefixed .cursor/rules/',
+    );
+
+    // 10b. ignore merge never duplicates, keeps existing order and widens bare .DS_Store
+    const patchIgnore = (content) => patchIgnoreContent(content, '# H', ['/a/', '/b/', '**/.DS_Store']);
+    for (const [label, input, expected] of [
+      ['empty file', '', '# H\n/a/\n/b/\n**/.DS_Store\n'],
+      ['entry before new block', 'z/\n**/.DS_Store\nc/\n', 'z/\n**/.DS_Store\nc/\n\n# H\n/a/\n/b/\n'],
+      ['entry outside old block', '**/.DS_Store\n\n# H\n/a/\n/b/\n', '**/.DS_Store\n\n# H\n/a/\n/b/\n'],
+      ['old block', 'z/\n\n# H\n/b/\n/a/\n\nc/\n', 'z/\n\n# H\n/b/\n/a/\n**/.DS_Store\n\nc/\n'],
+      ['custom line inside block', '# H\n/a/\ncustom\n/b/\n', '# H\n/a/\n**/.DS_Store\ncustom\n/b/\n'],
+      ['bare form', 'z/\n.DS_Store\nc/\n\n# H\n/a/\n/b/\n', 'z/\n**/.DS_Store\nc/\n\n# H\n/a/\n/b/\n'],
+      ['bare form, other casing', '.DS_store\n\n# H\n/a/\n/b/\n', '**/.DS_Store\n\n# H\n/a/\n/b/\n'],
+      ['root-anchored form', '/.DS_Store\n\n# H\n/a/\n/b/\n', '**/.DS_Store\n\n# H\n/a/\n/b/\n'],
+      ['bare and canonical', '.DS_Store\n\n# H\n/a/\n/b/\n**/.DS_Store\n', '**/.DS_Store\n\n# H\n/a/\n/b/\n'],
+      ['CRLF', '# H\r\n/a/\r\n/b/\r\n', '# H\r\n/a/\r\n/b/\r\n**/.DS_Store\r\n'],
+      ['mixed line endings', 'z/\r\nc/\n# H\n/a/\n/b/\n', 'z/\r\nc/\n# H\n/a/\n/b/\n**/.DS_Store\r\n'],
+      ['no trailing newline', '# H\r\n/a/\r\n/b/', '# H\r\n/a/\r\n/b/\r\n**/.DS_Store\r\n'],
+      ['all entries, no block', '/b/\n/a/\n.DS_Store\n', '/b/\n/a/\n**/.DS_Store\n'],
+    ]) {
+      const patched = patchIgnore(input);
+      assert(patched === expected, `ignore merge (${label}): got ${JSON.stringify(patched)}`);
+      assert(patchIgnore(patched) === patched, `ignore merge (${label}) should be idempotent`);
+    }
+
+    const crlfPatched = patchIgnore('z/\r\n');
+    assert(
+      stripIgnoreContent(crlfPatched, '# H', ['/a/', '/b/', '**/.DS_Store']) === 'z/\r\n',
+      'strip should remove the managed block from CRLF files and keep user lines',
     );
 
     // 11. prune-retired-skills removes old dirs only when replacement exists

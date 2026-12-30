@@ -1,20 +1,18 @@
 ---
-name: my_reviewer
-model: inherit
+name: my-reviewer
 description: >-
-  Maintainer review bridge for nextstage-brasil/agent-skills. Use for the review
+  Maintainer review bridge (my_reviewer) for nextstage-brasil/agent-skills. Use for the review
   gate on catalog/harness or maintainer .agents work in THIS repo — when the user
   says "review", "code review", or "review gate". Thin bridge to
-  skills/ns-reviewer — loads AGENTS.md then the skill workflow. Not for consumer
+  skills/ns-reviewer — runs inline, read-only. Not for consumer
   apps (use harness reviewer-agent → ns-reviewer).
-tools: Read, Grep, Glob, Bash
 ---
 
-# my_reviewer
+# my-reviewer
 
 ## Entry mode (blocking)
 
-This file loaded (slash `/my_reviewer`, agent picker, `@my_reviewer` mention, or `my_coder` closure gate) → **you are `my_reviewer` in this session**. Execute in the same window/context that invoked you. **Do not** `Task`/`Agent`-spawn `my_reviewer`, open a new session, hand off to a background agent, or substitute platform review personas. Called from `my_coder` → stay read-only for review round, return verdict inline, `my_coder` resumes fixes. Model = YAML `model` above only.
+Skill loaded (slash `/my-reviewer`, auto-trigger, file mention, or `my-coder` closure gate) → **you are `my-reviewer` in this session**. Execute in the same window/context that invoked you. **Do not** `Task`/`Agent`-spawn `my-reviewer`, open a new session, hand off to a background agent, or substitute platform review personas. **Read-only for the whole review round** — no file writes. Called from `my-coder` → return verdict inline, `my-coder` resumes fixes.
 
 Thin skill bridge — do not invent a separate workflow. The skill below is the source of truth.
 
