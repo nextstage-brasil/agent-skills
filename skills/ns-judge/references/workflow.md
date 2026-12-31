@@ -19,8 +19,13 @@ Script dir: skill `scripts/` (installed copy under `.agents/skills/ns-judge/scri
 | AC law | `python3 scripts/prove_ac.py --mode adhoc\|closure\|issue [--repo .] [--version VERSION_SAN] [--requirements PATH] [--ac-file PATH]` | **0** none missing; **2** Rejected (skip residual LLM); **1** skip scripts, continue LLM |
 | Bypasses | `python3 scripts/scan_bypasses.py --repo . [--base REF]` — `--base` = target branch when work is committed; includes untracked. Diff on stdin still works | **always 0** |
 | Output gate | `python3 scripts/review_gate.py {findings.json} [--repo .]` | **0** JSON ok; **1** edit JSON, not product Blocked |
+| Receipt (`Approved` only) | `python3 scripts/judge_receipt.py write {findings.json} --code-receipt {ID} {AC law args}` | **0** prints `AC proof:` + `Judge receipt:` lines; **1** AC proof rejected or did not run, gate failed, or code receipt missing/stale |
 
 `prove_ac.py` **1** → skip it; residual + `review_gate.py` still run.
+
+`AC proof:` values: `pass (N of M AC lines checked)`; `not proven (0 of M …)`, `n/a (no AC line in …)`, `n/a (no AC source)` = script proved nothing, residual must cover every AC in `checks`.
+
+Several repos: one judge receipt per repo, each with own code receipt.
 
 `prove_ac.py` **2**: caller formats fix map, `Delivery Review: Rejected`, **no** judge LLM.
 

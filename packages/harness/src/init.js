@@ -262,7 +262,7 @@ export async function runInit(argv = {}) {
     const claudeHooks = syncClaudeHooks(detection.projectRoot, { agents });
     if (claudeHooks.warning) p.log.warn(claudeHooks.warning);
     if (claudeHooks.written.length > 0) {
-      p.log.success('Updated .claude/settings.json (review Stop hook)');
+      p.log.success('Updated .claude/settings.json (gate Stop hooks)');
     }
   } catch (error) {
     p.log.warn(error instanceof Error ? error.message : String(error));

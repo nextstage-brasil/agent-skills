@@ -10,7 +10,7 @@ import { syncDockerignore, buildDockerignoreBlock } from '../src/syncDockerignor
 import { syncGitignore, buildGitignoreBlock } from '../src/syncGitignore.js';
 import { generateAgentsMd } from '../src/generateAgentsMd.js';
 import { AGENTS_MD_REFRESH_COMMAND, REVIEW_GATE_HEADING, agentsMdWarnings } from '../src/agentsMdChecks.js';
-import { REVIEW_HOOK_COMMAND, syncClaudeHooks } from '../src/syncClaudeHooks.js';
+import { JUDGE_HOOK_COMMAND, REVIEW_HOOK_COMMAND, syncClaudeHooks } from '../src/syncClaudeHooks.js';
 import { skillInstallWarnings } from '../src/skillInstallWarnings.js';
 import { pruneRetiredSkills, assessPruneRetiredSkills } from '../src/pruneRetiredSkills.js';
 import { migrateRetiredSkillRefs } from '../src/migrateRetiredSkillRefs.js';
@@ -1326,7 +1326,7 @@ Should not land in canonical.
       assert(merged.hooks.Stop[1].hooks[0].command === REVIEW_HOOK_COMMAND, 'hook merge adds the review hook');
       assert(syncClaudeHooks(reviewDir, withClaude).written.length === 0, 'hook sync is idempotent');
 
-      const runHook = (message, projectDir = reviewDir) => spawnSync('sh', ['-c', REVIEW_HOOK_COMMAND], {
+      const runHook = (message, projectDir = reviewDir, command = REVIEW_HOOK_COMMAND) => spawnSync('sh', ['-c', command], {
         input: JSON.stringify({ last_assistant_message: message, cwd: reviewDir }),
         env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
         encoding: 'utf8',
@@ -1334,6 +1334,23 @@ Should not land in canonical.
       assert(JSON.parse(runHook('Code Review: Approved').stdout).decision === 'block', 'hook blocks an unbacked verdict');
       assert(runHook('Done.').stdout === '', 'hook ignores other messages');
       assert(runHook('Code Review: Approved', tmpdir()).status === 0, 'hook must not block when the skill is not installed');
+
+      const judgeScripts = join(reviewDir, AGENTS_HOME, 'skills', 'ns-judge', 'scripts');
+      mkdirSync(judgeScripts, { recursive: true });
+      for (const file of ['judge_receipt.py', 'review_gate.py', 'prove_ac.py']) {
+        copyFileSync(join(harnessRoot, '..', '..', 'skills', 'ns-judge', 'scripts', file), join(judgeScripts, file));
+      }
+      syncClaudeHooks(reviewDir, withClaude);
+      const gateCommands = readSettings().hooks.Stop.flatMap((group) => group.hooks.map((hook) => hook.command));
+      assert(
+        JSON.stringify(gateCommands) === JSON.stringify(['echo team', REVIEW_HOOK_COMMAND, JUDGE_HOOK_COMMAND]),
+        'installing ns-judge adds its hook next to the review hook, once',
+      );
+      const judged = runHook('Delivery Review: Approved', reviewDir, JUDGE_HOOK_COMMAND);
+      assert(JSON.parse(judged.stdout).decision === 'block', 'judge hook blocks an unbacked delivery verdict');
+      rmSync(judgeScripts, { recursive: true });
+      syncClaudeHooks(reviewDir, withClaude);
+      assert(!JSON.stringify(readSettings()).includes('judge_receipt.py'), 'removing ns-judge removes its hook');
 
       syncClaudeHooks(reviewDir, { agents: ['cursor'] });
       assert(JSON.stringify(readSettings()) === JSON.stringify(teamSettings), 'excluding claude-code restores team settings');

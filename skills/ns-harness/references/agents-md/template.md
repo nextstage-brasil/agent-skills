@@ -66,7 +66,7 @@ Applies to every code, PR, or issue review: asked by the human, or required to c
 - Load the `ns-reviewer` `SKILL.md` before reviewing. No findings, score, or `Code Review:` line without it in context.
 - Host built-in review commands, skills, and personas do not replace it, unless the human names one for this run.
 - Closure review runs in `reviewer-agent`. This is a standing user request to spawn it: do not ask again. Cannot spawn: review in-session and report `Review mode: self-review ({reason})`.
-- `Code Review: Approved` needs the evidence table and the `Review receipt:` line. Step not executed: say so; no `Approved`.
+- `Code Review: Approved` needs the evidence table and the `Review receipt:` line. `Delivery Review: Approved` needs the `AC proof:` and `Judge receipt:` lines. Step not executed: say so; no `Approved`.
 - Two harness instructions conflict: stop and report both. Never pick one silently.
 
 ## Workflows

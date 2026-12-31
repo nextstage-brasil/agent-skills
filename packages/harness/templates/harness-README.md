@@ -43,7 +43,7 @@ npx @nextstage-brasil/harness <command>
 | `.cursor/agents/*.md` | Cursor subagent bridges | **No** — generated; set `model` in manifest; gitignored |
 | `.claude/agents/*.md` | Claude subagent bridges | **No** — generated; set `model` in manifest; gitignored |
 | `.claude/skills/` | Claude skill symlinks | **No** — generated when `claude-code` is active; gitignored |
-| `.claude/settings.json` | Team Claude Code settings (permissions, hooks) | **Yes** — the harness manages one entry only: the review `Stop` hook (below) |
+| `.claude/settings.json` | Team Claude Code settings (permissions, hooks) | **Yes** — the harness manages only the gate `Stop` hooks (below) |
 
 **Mental model:** truth = `.nextstage-harness/` + `.agents/skills/` · mirrors = `.cursor/` + `.claude/` + `.agents/rules/` (regenerated via `harness sync`; gitignored).
 
@@ -109,11 +109,13 @@ Orchestrators follow spawn gate in `ns-harness` → `references/subagent-dispatc
 ]
 ```
 
-### Review hook (Claude Code)
+### Gate hooks (Claude Code)
 
 When `ns-reviewer` is installed and `claude-code` is active, `harness sync` adds a `Stop` hook to `.claude/settings.json`. It blocks a final message with `Code Review: Approved` unless the message carries a `Review receipt:` line that matches the current files. The receipt is written by `ns-reviewer/scripts/review_receipt.py` after it checks that every touched file has a row with an existing `path:line`. It needs `python3`; without it the hook does nothing. Receipts live in `.git/nextstage-review/`.
 
-The receipt proves that every file was covered, not that the review was good.
+When `ns-judge` is installed, a second hook does the same for `Delivery Review: Approved` and its `Judge receipt:` line. `ns-judge/scripts/judge_receipt.py` writes that receipt only when `prove_ac.py` finds the acceptance criteria tokens in the repo, `review_gate.py` accepts the findings and the code review receipt is still valid. The report must also carry its `AC proof:` line, which says how many criteria were checked. The receipt depends on the code review receipt, so a code change after the review invalidates both.
+
+Receipts prove coverage and existing evidence, not that the review was good.
 
 ### Add a subagent
 

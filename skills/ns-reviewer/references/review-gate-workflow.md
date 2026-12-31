@@ -123,6 +123,8 @@ Every closure response **must** include:
 | Judge skill | `ns-judge` (in-session; `n/a` if code never Approved) |
 | Judge round | Last delivery round: `1`, `2`, or `3` \| `n/a` |
 | Judge gate | `review_gate.py exit {code}` \| `skipped ({reason})` \| `n/a` (code never Approved) |
+| AC proof | Line printed by `judge_receipt.py`, verbatim \| `skipped (no python3)` \| `n/a` (not Approved) |
+| Judge receipt | Line printed by `judge_receipt.py`, verbatim \| `unavailable (no python3)` \| `n/a` (not Approved) |
 | Delivery score | Last overall score from judge \| `n/a` |
 | Delivery verdict | Exact line: `Delivery Review: {Approved\|Rejected\|Blocked}` \| `n/a` (code not Approved). Adhoc AC proof may be `n/a` inside judge report when no `--requirements` / `--ac-file` |
 | Living specs | When caller is `ns-coder`: `updated` \| `skipped: {reason}` \| `n/a` |

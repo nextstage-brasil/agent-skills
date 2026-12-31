@@ -15,15 +15,12 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 TABLE_COLUMNS = ["file", "checked against", "evidence", "result"]
 EVIDENCE_REF = re.compile(r"^(?P<path>.+):(?P<line>\d+)(?:-\d+)?$")
-APPROVED_LINE = re.compile(
-    r"^[\s>|*_`#-]*(?:Code verdict[\s|*_`]*)?Code Review:[\s*_`]*Approved[\s|*_`.]*$",
-    re.MULTILINE,
-)
-RECEIPT_LINE = re.compile(r"Review receipt:[\s|*_`]*(?P<id>[0-9a-f]{12})\b(?:\s*@\s*(?P<root>[^\n|`]+))?")
 DELETED = "deleted"
 # Closure steps write handoffs and living specs here after the verdict.
 CLOSURE_PREFIX = "docs/"
@@ -31,6 +28,27 @@ CLOSURE_PREFIX = "docs/"
 
 class ReceiptError(Exception):
     """Receipt cannot be written or no longer matches the reviewed files."""
+
+
+@dataclass(frozen=True)
+class Gate:
+    """A verdict the final message may only claim next to a valid receipt."""
+
+    name: str
+    receipt_label: str
+    verify: Callable[[Path, str, str], None]  # checkout root, receipt ID, final message
+    advice: str
+
+    def claims_approval(self, message: str) -> bool:
+        line = (
+            rf"^[\s>|*_`#-]*(?:{self.name} verdict[\s|*_`]*)?"
+            rf"{self.name} Review:[\s*_`]*Approved[\s|*_`.]*$"
+        )
+        return re.search(line, message, re.MULTILINE) is not None
+
+    def receipts(self, message: str) -> list[re.Match[str]]:
+        line = rf"{self.receipt_label}:[\s|*_`]*(?P<id>[0-9a-f]{{12}})\b(?:\s*@\s*(?P<root>[^\n|`]+))?"
+        return list(re.finditer(line, message))
 
 
 def git(root: Path, *args: str) -> str:
@@ -144,6 +162,24 @@ def table_errors(root: Path, files: dict[str, str], rows: dict[str, dict[str, st
     return errors
 
 
+def store_receipt(root: Path, content: dict) -> str:
+    body = json.dumps(content, sort_keys=True)
+    receipt_id = hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
+    store = store_dir(root)
+    store.mkdir(parents=True, exist_ok=True)
+    (store / f"{receipt_id}.json").write_text(body, encoding="utf-8")
+    return receipt_id
+
+
+def load_receipt(root: Path, receipt_id: str, key: str) -> dict:
+    """Stored receipt; `key` tells code receipts from judge receipts."""
+    path = store_dir(root) / f"{receipt_id}.json"
+    receipt = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if key not in receipt:
+        raise ReceiptError(f"receipt {receipt_id} was never written")
+    return receipt
+
+
 def write_receipt(root: Path, base_ref: str, table: str) -> str:
     base = resolve_base(root, base_ref)
     files = snapshot(root, base)
@@ -152,19 +188,11 @@ def write_receipt(root: Path, base_ref: str, table: str) -> str:
     errors = table_errors(root, files, parse_table(table))
     if errors:
         raise ReceiptError("\n".join(errors))
-    body = json.dumps({"base": base, "files": files}, sort_keys=True)
-    receipt_id = hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
-    store = store_dir(root)
-    store.mkdir(parents=True, exist_ok=True)
-    (store / f"{receipt_id}.json").write_text(body, encoding="utf-8")
-    return f"Review receipt: {receipt_id} @ {root}"
+    return f"{CODE_GATE.receipt_label}: {store_receipt(root, {'base': base, 'files': files})} @ {root}"
 
 
 def verify_receipt(root: Path, receipt_id: str) -> None:
-    path = store_dir(root) / f"{receipt_id}.json"
-    if not path.is_file():
-        raise ReceiptError(f"receipt {receipt_id} was never written")
-    receipt = json.loads(path.read_text(encoding="utf-8"))
+    receipt = load_receipt(root, receipt_id, "files")
     reviewed = receipt["files"]
     current = snapshot(root, receipt["base"])
     stale = sorted(
@@ -176,27 +204,34 @@ def verify_receipt(root: Path, receipt_id: str) -> None:
         raise ReceiptError(f"receipt {receipt_id} is stale, changed after review: {', '.join(stale[:10])}")
 
 
-def verdict_problem(message: str, cwd: Path) -> str | None:
-    if not APPROVED_LINE.search(message):
+CODE_GATE = Gate(
+    name="Code",
+    receipt_label="Review receipt",
+    verify=lambda root, receipt_id, _message: verify_receipt(root, receipt_id),
+    advice="Read the ns-reviewer SKILL.md, review every touched file, and write the receipt",
+)
+
+
+def verdict_problem(gate: Gate, message: str, cwd: Path) -> str | None:
+    if not gate.claims_approval(message):
         return None
-    receipts = list(RECEIPT_LINE.finditer(message))
+    receipts = gate.receipts(message)
     if not receipts:
-        return "no `Review receipt:` line"
+        return f"no `{gate.receipt_label}:` line"
     for match in receipts:
         try:
-            verify_receipt(repo_root(Path((match["root"] or str(cwd)).strip())), match["id"])
+            gate.verify(repo_root(Path((match["root"] or str(cwd)).strip())), match["id"], message)
         except ReceiptError as error:
             return str(error)
     return None
 
 
-def run_hook() -> int:
+def run_hook(gate: Gate) -> int:
     payload = json.load(sys.stdin)
-    problem = verdict_problem(payload.get("last_assistant_message") or "", Path(payload.get("cwd") or "."))
+    problem = verdict_problem(gate, payload.get("last_assistant_message") or "", Path(payload.get("cwd") or "."))
     if problem:
         reason = (
-            f"`Code Review: Approved` is not backed by a review: {problem}. "
-            "Read the ns-reviewer SKILL.md, review every touched file, and write the receipt; "
+            f"`{gate.name} Review: Approved` is not backed by a review: {problem}. {gate.advice}; "
             "or resend the report without the Approved verdict, stating the review was not done."
         )
         print(json.dumps({"decision": "block", "reason": reason}))
@@ -210,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", default="HEAD", help="ref the work started from (target branch when committed)")
     args = parser.parse_args(argv)
     if args.command == "hook":
-        return run_hook()
+        return run_hook(CODE_GATE)
     try:
         root = repo_root(Path(args.repo))
         if args.command == "files":

@@ -218,7 +218,7 @@ export async function runUpdate(argv = {}) {
   const claudeHooks = syncClaudeHooks(projectRoot, { agents });
   if (claudeHooks.warning) details.push(claudeHooks.warning);
   if (claudeHooks.written.length > 0) {
-    details.push('Updated .claude/settings.json (review Stop hook)');
+    details.push('Updated .claude/settings.json (gate Stop hooks)');
   }
 
   const readmeResult = refreshHarnessReadme(projectRoot);

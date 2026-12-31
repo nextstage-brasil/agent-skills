@@ -4,7 +4,7 @@ description: "(NS) Delivery proof after Code Review: Approved. AC tokens, spec-c
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.2"
+  version: "1.3"
 depends:
   - ns-harness
   - ns-reviewer
@@ -51,6 +51,7 @@ Details + CLI: `references/workflow.md`. Token regex lives in `scripts/prove_ac.
 4. Residual LLM (scripts skipped **or** prove exit 0): leftover that tests did **not** already catch. Do **not** restate phpunit/lint. Naked suppressions from `scan_bypasses.py` = judge in residual. Claim needs evidence (Pass E, stricter: AC tokens).
 5. Write `findings.json` in git dir (`references/workflow.md`). Run `review_gate.py`; gate fail → verify claim again, edit JSON, re-run. Not product `Blocked`.
 6. Report `review_gate: exit {code}` or `review_gate: skipped ({reason})`. Verdict without it = judge not done.
+   `Approved` only: `python3 scripts/judge_receipt.py write {findings.json} --code-receipt {ID} {prove_ac args}`; ID = `Review receipt:` of last code review; `{prove_ac args}` = same `--mode` / source flags as step 2 (script runs proof again itself). Copy both printed lines (`AC proof:`, `Judge receipt:`) verbatim. AC source exists = pass it; never pick `adhoc` without source to skip proof. Exit 1 = verdict not proven: fix cause, never write line by hand. Stale code receipt → code review again first. No `python3`: `Judge receipt: unavailable (no python3)`.
 7. Last line: `Delivery Review: {Approved|Rejected|Blocked}`. Score in Executive Summary.
 
 ## Score gate (same table as ns-reviewer)
@@ -91,7 +92,7 @@ Also: ledger missing / unmapped; `ui-contract` testid/copy; visual checklist lit
 
 ### adhoc
 
-Skip AC proof unless `--requirements` or `--ac-file`. Residual still runs. Parent report may mark AC proof `n/a`.
+Skip AC proof unless `--requirements` or `--ac-file`. Residual still runs. AC proof = `n/a (no AC source)`.
 
 ## Required output
 
@@ -102,8 +103,9 @@ Skip AC proof unless `--requirements` or `--ac-file`. Residual still runs. Paren
 - Score **10**
 - One sentence vs rubric
 - Two-line assessment
-- AC proof: `pass` \| `n/a` (adhoc, no source)
+- `AC proof:` line printed by `judge_receipt.py`; no Python: `AC proof: skipped (no python3)`
 - `review_gate: exit 0` \| `review_gate: skipped ({reason})`
+- `Judge receipt:` line
 
 Then: `Delivery Review: Approved`
 
@@ -139,3 +141,4 @@ Then: `Delivery Review: Rejected` or `Delivery Review: Blocked`
 | `scripts/prove_ac.py` | AC / ledger / ui-contract / visual law |
 | `scripts/scan_bypasses.py` | Suppression candidates (checkout or diff stdin) |
 | `scripts/review_gate.py` | findings.json gate |
+| `scripts/judge_receipt.py` | Write judge receipt; Claude Code `Stop` hook |

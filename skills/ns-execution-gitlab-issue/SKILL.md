@@ -4,7 +4,7 @@ description: "(NS) Execute a GitLab issue end-to-end — status gates, worktree 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.11"
+  version: "1.12"
 depends:
   - ns-harness
   - ns-reviewer
@@ -171,7 +171,7 @@ Canonical rules: `../ns-reviewer/references/review-gate-workflow.md`.
    - Call 3 only after that second coder (delta found residual and/or introduced Critical). Call 3 not score **10**, or `Blocked`, or rounds exhausted → `status_blocked` (Em Impedimento), post findings, stop. No coder on `Blocked`. No `END_TIME`, spent, or Dev 100%. No judge.
 3. On `Code Review: Approved` only: read `../ns-judge/SKILL.md` in-session (`--mode issue --ac-file` from synthesis). Python optional. `Delivery Review: Approved` only at 10. Judge Rejected: fix map; product files changed → code review again (must Approved) then judge again. Max 3 judge rounds.
 4. Both Approved → Phase 3 step 4 (END + spent + Dev 100% + delivery comment).
-5. Phase 5 handoff (Approved only). Final output: `Fatto!` + `MR_URLS` + `Review receipt:` line + `Code Review: {verdict}` + `Delivery Review: {verdict}` — exact strings returned. `WORKTREE_MODE = reused`: also Step 0 local test commands (`git fetch origin && git switch {WORK_BRANCH}`).
+5. Phase 5 handoff (Approved only). Final output: `Fatto!` + `MR_URLS` + `Review receipt:` + `AC proof:` + `Judge receipt:` lines + `Code Review: {verdict}` + `Delivery Review: {verdict}` — exact strings returned. `WORKTREE_MODE = reused`: also Step 0 local test commands (`git fetch origin && git switch {WORK_BRANCH}`).
 
 ## Phase 5 — QA handoff (after both Approved)
 

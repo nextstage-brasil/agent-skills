@@ -151,7 +151,7 @@ Marker (first body line):
 
 Commit canonical only: `.nextstage-harness/` (`rules/`, `agents/`, `manifest.json` + `subagents`); project-authored skills in `.agents/skills/` (harness-installed `ns-*` / external skills and `skills-lock.json` are gitignored — `harness update` restores them from `manifest.json` → `skills`); `AGENTS.md`, `CLAUDE.md`.
 
-Generated `.cursor/rules/`, `.cursor/agents/`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/` (plus `.claude/worktrees/`, `.claude/settings.local.json`) **gitignored** — `harness sync` adds to `.gitignore` on init/update and drops the legacy blanket `/.claude/` entry. Team-shared `.claude/settings.json` (permissions, hooks) can be committed; `sync` manages one entry there — review `Stop` hook (`ns-reviewer/scripts/review_receipt.py`, present when `ns-reviewer` installed + `claude-code` active). After clone:
+Generated `.cursor/rules/`, `.cursor/agents/`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/` (plus `.claude/worktrees/`, `.claude/settings.local.json`) **gitignored** — `harness sync` adds to `.gitignore` on init/update and drops the legacy blanket `/.claude/` entry. Team-shared `.claude/settings.json` (permissions, hooks) can be committed; `sync` manages only gate `Stop` hooks there (`ns-reviewer/scripts/review_receipt.py`, `ns-judge/scripts/judge_receipt.py`; each present when skill installed + `claude-code` active). After clone:
 
 ```bash
 npx @nextstage-brasil/harness sync

@@ -2,6 +2,17 @@
 
 Migration notes for skills promoted into this repository as the canonical home for agent-agnostic workflows.
 
+## Judge gate — receipt + `Stop` hook (2026-12-30)
+
+| Item | Version | Change |
+| ---- | ------- | ------ |
+| `ns-judge` | 1.2 → 1.3 | New `scripts/judge_receipt.py`: `Delivery Review: Approved` needs `Judge receipt:` line. Written only when `prove_ac.py` + `review_gate.py` pass and code receipt still valid; code change makes both stale. Script runs proof itself; report must carry its `AC proof:` line with real coverage. `prove_ac.py` payload gains `ac` (`source`, `lines`, `scored`); `--requirements` pointing nowhere = exit 1, was silent pass |
+| `ns-reviewer` | 3.0 → 3.1 | `review_receipt.py` exposes shared `Gate` + receipt store for judge; final report gains Judge receipt field |
+| `ns-execution-gitlab-issue`, `ns-harness` | 1.12, 1.10 | Final output carries judge receipt; `AGENTS.md` template Review gate names it |
+| Harness CLI (unreleased) | — | `src/syncClaudeHooks.js` manages both gate hooks, each tied to its installed skill |
+
+Consumer action: `harness update`, refresh `AGENTS.md`, commit `.claude/settings.json`.
+
 ## Review gate — evidence, receipt, isolated reviewer (2026-12-30)
 
 `Approved` without review looked same as real one. Now needs evidence; Claude Code host enforces it.

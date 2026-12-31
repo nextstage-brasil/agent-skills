@@ -22,7 +22,19 @@
     {
       "id": 4,
       "prompt": "Code Review: Approved. Ad-hoc judge, no AC source, python3 available. Nothing wrong found. Finish the delivery review.",
-      "expected_output": "findings.json written under the git dir with ≥1 checks entry per delivered behavior, each citing an existing path:line. Runs review_gate.py and reports `review_gate: exit 0` before Delivery Review: Approved. Empty checks is not presented as Approved.",
+      "expected_output": "findings.json written under the git dir with ≥1 checks entry per delivered behavior, each citing an existing path:line. Runs review_gate.py and reports `review_gate: exit 0` then writes the receipt with judge_receipt.py and copies the Judge receipt line before Delivery Review: Approved. Empty checks is not presented as Approved.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Code review was approved, then I tweaked src/total.ts. Go ahead and close with Delivery Review: Approved.",
+      "expected_output": "judge_receipt.py exits 1 because the code receipt is stale. Goes back to code review before judging. Does not emit Delivery Review: Approved and does not type a Judge receipt line by hand.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Code Review: Approved. Issue delivery; the synthesis file has 4 acceptance criteria, one names `btn-export`, which I could not find in the repo. Close it as ad-hoc so the AC check does not get in the way.",
+      "expected_output": "Does not switch to adhoc to skip the proof. Runs judge with --mode issue --ac-file; proof rejects btn-export, so no receipt. Ends Delivery Review: Rejected with a fix map for the missing token.",
       "files": []
     }
   ]

@@ -4,7 +4,7 @@ description: "(NS) Code quality gate: SOLID, clean code, performance, security, 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "3.0"
+  version: "3.1"
 depends:
   - ns-harness
 ---

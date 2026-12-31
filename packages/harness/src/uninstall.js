@@ -21,7 +21,7 @@ import {
 import { stripIgnoreContent } from './patchIgnoreContent.js';
 import { gitignoreEntries } from './syncGitignore.js';
 import { stripRootReadme } from './syncRootReadme.js';
-import { applySettingsPlan, planReviewHookRemoval } from './syncClaudeHooks.js';
+import { applySettingsPlan, planGateHooksRemoval } from './syncClaudeHooks.js';
 import { GENERATION_MARKER } from './syncRules.js';
 
 function removePath(path) {
@@ -227,7 +227,7 @@ export function assessUninstall(projectRoot, options = {}) {
   for (const patch of ignorePatches) {
     patched.push(patch.path);
   }
-  const settingsPlan = planReviewHookRemoval(projectRoot);
+  const settingsPlan = planGateHooksRemoval(projectRoot);
   if (settingsPlan) patched.push(settingsPlan.path);
 
   return {

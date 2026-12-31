@@ -374,7 +374,7 @@ async function runSync(parsed) {
       console.log('  CLAUDE.md → Claude Code boot stub');
     }
     if (claudeHooksResult.written.length > 0) {
-      console.log('  .claude/settings.json → review Stop hook');
+      console.log('  .claude/settings.json → gate Stop hooks');
     }
   } else {
     console.log('No adapters written');

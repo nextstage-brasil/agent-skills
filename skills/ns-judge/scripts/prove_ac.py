@@ -390,73 +390,62 @@ def load_text(path: Path) -> str:
         raise ProofError(str(exc)) from exc
 
 
-def run_adhoc(
-    repo: Path,
-    requirements: Path | None,
-    ac_file: Path | None,
-    version_san: str | None,
-) -> list[dict]:
-    if requirements is None and ac_file is None:
-        return []
-    source = ac_file or requirements
-    if source is None:
-        return []
-    return prove_ac_lines(load_text(source), source, repo, version_san)
-
-
-def run_issue(repo: Path, ac_file: Path | None, version_san: str | None) -> list[dict]:
-    if ac_file is None:
+def find_ac_source(args: argparse.Namespace, repo: Path, version_san: str | None) -> Path | None:
+    requirements = Path(args.requirements).resolve() if args.requirements else None
+    ac_file = Path(args.ac_file).resolve() if args.ac_file else None
+    if args.mode == "issue" and ac_file is None:
         raise ProofError("--ac-file required for --mode issue")
-    return prove_ac_lines(load_text(ac_file), ac_file, repo, version_san)
+    if args.mode == "closure":
+        return requirements or find_version_file(repo, "requirements.md", version_san)
+    return ac_file or (requirements if args.mode == "adhoc" else None)
 
 
-def run_closure(
-    repo: Path, requirements: Path | None, version_san: str | None
-) -> list[dict]:
-    req = requirements or find_version_file(repo, "requirements.md", version_san)
-    missing: list[dict] = []
-    if req is not None and req.is_file():
-        missing.extend(prove_ac_lines(load_text(req), req, repo, version_san))
-    missing.extend(prove_ledger(repo, version_san))
-    missing.extend(prove_ui_contract(repo, version_san))
-    missing.extend(prove_visual(repo, version_san))
-    return missing
+def ac_coverage(source: Path | None, text: str) -> dict:
+    """How much the script really checked: zero misses over zero lines is not proof."""
+    items = parse_checkbox_items(text)
+    scored = sum(1 for _, body in items if extract_tokens(body))
+    return {"source": source.name if source else None, "lines": len(items), "scored": scored}
 
 
-def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Prove AC tokens against the repo")
+def prove(args: argparse.Namespace) -> dict:
+    repo = Path(args.repo).resolve()
+    if not repo.is_dir():
+        raise ProofError(f"repo not a directory: {repo}")
+    requirements = Path(args.requirements).resolve() if args.requirements else None
+    version_san = resolve_version_san(repo, args.version, requirements, required=(args.mode == "closure"))
+    source = find_ac_source(args, repo, version_san)
+    text = load_text(source) if source else ""
+    missing = prove_ac_lines(text, source, repo, version_san) if source else []
+    if args.mode == "closure":
+        missing.extend(prove_ledger(repo, version_san))
+        missing.extend(prove_ui_contract(repo, version_san))
+        missing.extend(prove_visual(repo, version_san))
+    return {"missing": missing, "version_san": version_san, "ac": ac_coverage(source, text)}
+
+
+def add_proof_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--mode", choices=("adhoc", "closure", "issue"), required=True)
     parser.add_argument("--repo", default=".")
     parser.add_argument("--version")
     parser.add_argument("--requirements")
     parser.add_argument("--ac-file")
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Prove AC tokens against the repo")
+    add_proof_arguments(parser)
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv if argv is not None else sys.argv[1:])
-    repo = Path(args.repo).resolve()
-    if not repo.is_dir():
-        print(json.dumps({"error": f"repo not a directory: {repo}"}), file=sys.stderr)
-        return EXIT_SKIP
-    requirements = Path(args.requirements).resolve() if args.requirements else None
-    ac_file = Path(args.ac_file).resolve() if args.ac_file else None
     try:
-        version_san = resolve_version_san(
-            repo, args.version, requirements, required=(args.mode == "closure")
-        )
-        if args.mode == "adhoc":
-            missing = run_adhoc(repo, requirements, ac_file, version_san)
-        elif args.mode == "issue":
-            missing = run_issue(repo, ac_file, version_san)
-        else:
-            missing = run_closure(repo, requirements, version_san)
+        payload = prove(args)
     except ProofError as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return EXIT_SKIP
-    payload = {"missing": missing, "version_san": version_san}
     print(json.dumps(payload, indent=2))
-    return EXIT_REJECTED if missing else EXIT_OK
+    return EXIT_REJECTED if payload["missing"] else EXIT_OK
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ Interactive wizard. Prefer CI / scripts? Use flags below — every common path i
 | `.nextstage-harness/rules/`                   | **Edit rules here** — single source of truth           |
 | `.cursor/rules/`, `.claude/rules/`, `.agents/rules/` | Generated adapters — do not edit by hand        |
 | `AGENTS.md` + `CLAUDE.md`                     | Project entry for agents                               |
-| `.claude/settings.json`                       | One managed `Stop` hook: blocks `Code Review: Approved` without a review receipt (Claude Code + `ns-reviewer`) |
+| `.claude/settings.json`                       | Managed `Stop` hooks: block `Code Review: Approved` / `Delivery Review: Approved` without a receipt (Claude Code + `ns-reviewer` / `ns-judge`) |
 | `docs/context`, `docs/specs`, `docs/versions` | SDD folders (`sdd/` + `pm/` per version; unless `--no-scaffold`) |
 
 Every install also pulls **alwaysInstall** skills: `ns-harness` (plus its dependencies). Presets add Spec-Driven, PM, GitLab, and other packs on top.
@@ -368,7 +368,7 @@ Do **not** put `init` after flags (`--source … init` is invalid). `init` is th
 2. Resolves `depends` from `templates/catalog.json`
 3. Runs `npx skills add` → `.agents/skills/`
 4. Scaffolds `.nextstage-harness/`, `.agents/`, `docs/` (unless `--no-scaffold`)
-5. `harness sync` — rule adapters + Claude skill symlinks + review `Stop` hook
+5. `harness sync` — rule adapters + Claude skill symlinks + gate `Stop` hooks
 6. `harness agents-md` — baseline `AGENTS.md` + `CLAUDE.md` (existing file kept; warns when it lacks the Review gate section or `ns-qa-homologation` routing for installed skills)
 
 Host requirements warn on every install path (preset, `--skill`, `--all`, manual): `ns-qa-homologation` → Python 3.9+.

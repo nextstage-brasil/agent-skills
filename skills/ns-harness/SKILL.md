@@ -4,7 +4,7 @@ description: "(NS) Harness boot + brownfield prepare. Triggers: /ns-harness, pre
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.9"
+  version: "1.10"
 ---
 
 # NextStage Harness

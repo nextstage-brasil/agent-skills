@@ -132,6 +132,7 @@ jobs:
         run: |
           python3 skills/ns-judge/scripts/test_prove_ac.py
           python3 skills/ns-judge/scripts/mutate_prove_ac.py
+          python3 skills/ns-judge/scripts/test_judge_receipt.py
 
       - name: ns-reviewer script tests
         run: python3 skills/ns-reviewer/scripts/test_review_receipt.py
