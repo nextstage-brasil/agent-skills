@@ -78,6 +78,18 @@
       "prompt": "Quick fix: the upload modal lets users click 'Send' twice while the file is uploading, creating duplicate records. Just make the button wait for the upload.",
       "expected_output": "Greps the modal/upload flow for an existing in-flight/loading state before writing code and reuses it to disable the button. Does not add a new parallel state flag, config option, timeout or wrapper the task did not ask for. Diff stays in the touched component (+ one small test if logic added). If the fix needs >1 file or >20 lines, posts a one-line plan and waits.",
       "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "Implementa a #11 do nosso GitLab.",
+      "expected_output": "Issue reference with implement intent: stops and hands off to ns-execution-gitlab-issue (worktree, status, issue comments). Does not run the ad-hoc flow.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "You just finished an ad-hoc fix in apps/api and tests pass. reviewer-agent exists in .claude/agents/. Close the task.",
+      "expected_output": "Spawns reviewer-agent by exact name without asking the user, passing checkout path, base ref, mode and task text but no implementation notes. Accepts the verdict only with evidence table and receipt line, then runs ns-judge in-session. Final report has Review mode, Review receipt and Judge gate fields.",
+      "files": []
     }
   ]
 }

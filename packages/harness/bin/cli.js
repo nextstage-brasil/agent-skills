@@ -8,6 +8,7 @@ import { syncSubagents } from '../src/syncSubagents.js';
 import { syncDockerignore } from '../src/syncDockerignore.js';
 import { syncGitignore } from '../src/syncGitignore.js';
 import { syncClaudeMd } from '../src/syncClaudeMd.js';
+import { syncClaudeHooks } from '../src/syncClaudeHooks.js';
 import { addRule } from '../src/addRule.js';
 import { addSubagent } from '../src/addSubagent.js';
 import { generateAgentsMd } from '../src/generateAgentsMd.js';
@@ -316,11 +317,14 @@ async function runSync(parsed) {
     ? { written: [], skipped: [] }
     : syncGitignore(projectRoot);
   const claudeMdResult = syncClaudeMd(projectRoot, { agents, check: parsed.check });
+  const claudeHooksResult = syncClaudeHooks(projectRoot, { agents, check: parsed.check });
+  if (claudeHooksResult.warning) console.warn(claudeHooksResult.warning);
   const drifts = [
     ...rulesResult.drifts,
     ...skillsResult.drifts,
     ...subagentsResult.drifts,
     ...claudeMdResult.drifts,
+    ...claudeHooksResult.drifts,
   ];
 
   if (parsed.check) {
@@ -347,7 +351,8 @@ async function runSync(parsed) {
     + subagentsResult.written.length
     + dockerignoreResult.written.length
     + gitignoreResult.written.length
-    + claudeMdResult.written.length;
+    + claudeMdResult.written.length
+    + claudeHooksResult.written.length;
   if (totalWritten > 0) {
     console.log(`Synced ${totalWritten} adapter(s)`);
     if (skillsResult.written.length > 0) {
@@ -367,6 +372,9 @@ async function runSync(parsed) {
     }
     if (claudeMdResult.written.length > 0) {
       console.log('  CLAUDE.md → Claude Code boot stub');
+    }
+    if (claudeHooksResult.written.length > 0) {
+      console.log('  .claude/settings.json → review Stop hook');
     }
   } else {
     console.log('No adapters written');

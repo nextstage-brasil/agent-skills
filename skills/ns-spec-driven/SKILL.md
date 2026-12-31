@@ -4,7 +4,7 @@ description: '(NS) Spec-driven delivery — clarify, requirements, tasks (incl. 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.8.10"
+  version: "1.8.11"
 depends:
   - ns-harness
   - ns-coder
@@ -97,7 +97,7 @@ flowchart LR
 | Delivery units | After all tasks (optional) | Gate 4 when GitLab possible; `references/delivery-units.md` only when publish, parallel, or resume file |
 | Handoff     | After tasks (or Gate 4 when run) | `references/execution-handoff.md` |
 | Execute     | Always                       | See execute routing below                                                                                                                                                            |
-| Close       | After delivery               | `ns-reviewer` in-session; `ns-judge` in-session only if `Code Review: Approved`; `ns-living-spec` after `Delivery Review: Approved` only (`../ns-reviewer/references/review-gate-workflow.md`). Skip second pair if Step 5 already ran both. |
+| Close       | After delivery               | `ns-reviewer` (spawn gate); `ns-judge` in-session only if `Code Review: Approved`; `ns-living-spec` after `Delivery Review: Approved` only (`../ns-reviewer/references/review-gate-workflow.md`). Skip second pair if Step 5 already ran both. |
 | Quick       | ≤3 files, one-sentence scope | In-session `ns-coder` (cheap — **MUST NOT** spawn `coder-agent`)                                                                                                                      |
 
 Details: `references/auto-sizing.md`, `references/router.md`.
@@ -122,7 +122,7 @@ Chat short, natural language. **Read `references/human-communication.md` before 
 
 ## Orchestration mandate
 
-- **Delegate** = spawn gate in `../ns-harness/references/subagent-dispatch.md`. **Tasks, implementation (Quick, handoff, units, slices) and review all run in this session** — host manages context. Spawn a bridge only on explicit user request.
+- **Delegate** = spawn gate in `../ns-harness/references/subagent-dispatch.md`. **Tasks and implementation (Quick, handoff, units, slices) run in this session** — host manages context. Closure review: per gate.
 - **Read** phase reference before that phase — never improvise from memory.
 - **Do not** ask "continue to next phase?" between phases in same sized pipeline.
 - **Do not** invoke `/ns-harness prepare` or brownfield prepare references.
@@ -141,7 +141,7 @@ Chat short, natural language. **Read `references/human-communication.md` before 
 
 ## Execute routing
 
-Worker dispatch: spawn gate — `../ns-harness/references/subagent-dispatch.md`. **Everything is in-session** — tasks, implementation, review (no subagents unless the user explicitly asks). Context compaction/reset = host harness; state on disk.
+Worker dispatch: spawn gate — `../ns-harness/references/subagent-dispatch.md`. Tasks + implementation in-session. Context compaction/reset = host harness; state on disk.
 
 | Context                                    | Worker                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -9,7 +9,8 @@ import { syncSkills } from '../src/syncSkills.js';
 import { syncDockerignore, buildDockerignoreBlock } from '../src/syncDockerignore.js';
 import { syncGitignore, buildGitignoreBlock } from '../src/syncGitignore.js';
 import { generateAgentsMd } from '../src/generateAgentsMd.js';
-import { AGENTS_MD_REFRESH_COMMAND, qaRoutingWarning } from '../src/qaRoutingCheck.js';
+import { AGENTS_MD_REFRESH_COMMAND, REVIEW_GATE_HEADING, agentsMdWarnings } from '../src/agentsMdChecks.js';
+import { REVIEW_HOOK_COMMAND, syncClaudeHooks } from '../src/syncClaudeHooks.js';
 import { skillInstallWarnings } from '../src/skillInstallWarnings.js';
 import { pruneRetiredSkills, assessPruneRetiredSkills } from '../src/pruneRetiredSkills.js';
 import { migrateRetiredSkillRefs } from '../src/migrateRetiredSkillRefs.js';
@@ -253,7 +254,7 @@ try {
     // 6b. legacy stub upgraded in place; hand-edited CLAUDE.md left alone
     const legacyDir = join(tempDir, 'claude-legacy');
     mkdirSync(legacyDir, { recursive: true });
-    writeFileSync(join(legacyDir, 'CLAUDE.md'), LEGACY_CLAUDE_MD_CONTENTS[0], 'utf8');
+    writeFileSync(join(legacyDir, 'CLAUDE.md'), LEGACY_CLAUDE_MD_CONTENTS.at(-1), 'utf8');
     const legacyCheck = syncClaudeMd(legacyDir, { agents: ['claude-code'], check: true });
     assert(legacyCheck.drifts.includes('CLAUDE.md'), 'sync --check should report legacy CLAUDE.md stub as drift');
     const legacySync = syncClaudeMd(legacyDir, { agents: ['claude-code'] });
@@ -1217,7 +1218,7 @@ Should not land in canonical.
         agentsContent.includes('spawn gate') &&
         agentsContent.includes('subagent-dispatch.md') &&
         agentsContent.includes('FORBIDDEN') &&
-        agentsContent.includes('only when the user explicitly asks') &&
+        agentsContent.includes('except the closure review') &&
         agentsContent.includes('current session'),
         'AGENTS.md subagents section should cite spawn gate, forbid inherit stand-in',
       );
@@ -1297,15 +1298,84 @@ Should not land in canonical.
     }
 
     // Existing project adds ns-qa-homologation: AGENTS.md kept, routing gap warned, refresh needs --force
+    // review gate: AGENTS.md section + Claude Code Stop hook
+    const reviewDir = mkdtempSync(join(tmpdir(), 'harness-review-gate-'));
+    try {
+      const receiptScript = join(reviewDir, AGENTS_HOME, 'skills', 'ns-reviewer', 'scripts', 'review_receipt.py');
+      const settingsPath = join(reviewDir, '.claude', 'settings.json');
+      const readSettings = () => JSON.parse(readFileSync(settingsPath, 'utf8'));
+      const withClaude = { agents: ['claude-code'] };
+
+      assert(syncClaudeHooks(reviewDir, withClaude).written.length === 0, 'no hook without ns-reviewer');
+      mkdirSync(dirname(receiptScript), { recursive: true });
+      copyFileSync(join(harnessRoot, '..', '..', 'skills', 'ns-reviewer', 'scripts', 'review_receipt.py'), receiptScript);
+      writeFileSync(join(reviewDir, AGENTS_HOME, 'skills', 'ns-reviewer', 'SKILL.md'), '---\nname: ns-reviewer\n---\n', 'utf8');
+      assert(syncClaudeHooks(reviewDir, { agents: ['cursor'] }).written.length === 0, 'no hook for cursor-only projects');
+
+      mkdirSync(join(reviewDir, '.claude'));
+      const teamSettings = {
+        permissions: { allow: ['Bash(ls:*)'] },
+        hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo team' }] }] },
+      };
+      writeFileSync(settingsPath, JSON.stringify(teamSettings), 'utf8');
+      assert(syncClaudeHooks(reviewDir, { ...withClaude, check: true }).drifts.length === 1, 'check reports missing hook');
+      syncClaudeHooks(reviewDir, withClaude);
+      const merged = readSettings();
+      assert(merged.permissions.allow[0] === 'Bash(ls:*)', 'hook merge keeps team permissions');
+      assert(merged.hooks.Stop[0].hooks[0].command === 'echo team', 'hook merge keeps team hooks');
+      assert(merged.hooks.Stop[1].hooks[0].command === REVIEW_HOOK_COMMAND, 'hook merge adds the review hook');
+      assert(syncClaudeHooks(reviewDir, withClaude).written.length === 0, 'hook sync is idempotent');
+
+      const runHook = (message, projectDir = reviewDir) => spawnSync('sh', ['-c', REVIEW_HOOK_COMMAND], {
+        input: JSON.stringify({ last_assistant_message: message, cwd: reviewDir }),
+        env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
+        encoding: 'utf8',
+      });
+      assert(JSON.parse(runHook('Code Review: Approved').stdout).decision === 'block', 'hook blocks an unbacked verdict');
+      assert(runHook('Done.').stdout === '', 'hook ignores other messages');
+      assert(runHook('Code Review: Approved', tmpdir()).status === 0, 'hook must not block when the skill is not installed');
+
+      syncClaudeHooks(reviewDir, { agents: ['cursor'] });
+      assert(JSON.stringify(readSettings()) === JSON.stringify(teamSettings), 'excluding claude-code restores team settings');
+
+      writeFileSync(settingsPath, '{ // comment\n}', 'utf8');
+      const unreadable = syncClaudeHooks(reviewDir, withClaude);
+      assert(unreadable.warning && readFileSync(settingsPath, 'utf8') === '{ // comment\n}', 'unparseable settings are left alone');
+
+      rmSync(settingsPath);
+      syncClaudeHooks(reviewDir, withClaude);
+      runUninstall(reviewDir);
+      assert(!existsSync(settingsPath), 'uninstall removes a settings file that held only the review hook');
+
+      mkdirSync(dirname(receiptScript), { recursive: true });
+      writeFileSync(join(reviewDir, AGENTS_HOME, 'skills', 'ns-reviewer', 'SKILL.md'), '---\nname: ns-reviewer\n---\n', 'utf8');
+      writeFileSync(join(reviewDir, 'AGENTS.md'), '# Old agents\n', 'utf8');
+      assert(agentsMdWarnings(reviewDir)[0].includes(REVIEW_GATE_HEADING), 'old AGENTS.md without review gate should warn');
+      generateAgentsMd(reviewDir, { force: true, agents: ['cursor'] });
+      const reviewAgentsMd = readFileSync(join(reviewDir, 'AGENTS.md'), 'utf8');
+      const reviewSection = (md) => md.slice(md.indexOf(REVIEW_GATE_HEADING), md.indexOf('## Workflows'));
+      const agentsMdTemplate = readFileSync(
+        join(harnessRoot, '..', '..', 'skills', 'ns-harness', 'references', 'agents-md', 'template.md'),
+        'utf8',
+      );
+      assert(reviewAgentsMd.includes(REVIEW_GATE_HEADING), 'AGENTS.md carries the review gate');
+      assert(
+        reviewSection(reviewAgentsMd) === reviewSection(agentsMdTemplate),
+        'review gate text must match between generateAgentsMd.js and agents-md/template.md',
+      );
+    } finally {
+      rmSync(reviewDir, { recursive: true, force: true });
+    }
+
     const qaRoutingDir = mkdtempSync(join(tmpdir(), 'harness-qa-routing-'));
     try {
       const qaSkillDir = join(qaRoutingDir, AGENTS_HOME, 'skills', 'ns-qa-homologation');
-      assert(qaRoutingWarning(qaRoutingDir) === null, 'no routing warning without ns-qa-homologation');
+      assert(agentsMdWarnings(qaRoutingDir).length === 0, 'no routing warning without ns-qa-homologation');
       mkdirSync(qaSkillDir, { recursive: true });
       writeFileSync(join(qaSkillDir, 'SKILL.md'), '# stub\n', 'utf8');
-      assert(qaRoutingWarning(qaRoutingDir) === null, 'no routing warning before AGENTS.md exists (init writes it)');
+      assert(agentsMdWarnings(qaRoutingDir).length === 0, 'no routing warning before AGENTS.md exists (init writes it)');
       writeFileSync(join(qaRoutingDir, 'AGENTS.md'), '# Old agents\n\nGitLab `ISSUE_URL` → `ns-execution-gitlab-issue`.\n', 'utf8');
-      const gap = qaRoutingWarning(qaRoutingDir);
+      const [gap] = agentsMdWarnings(qaRoutingDir);
       assert(
         gap?.includes('ns-qa-homologation') && gap.includes(AGENTS_MD_REFRESH_COMMAND),
         'old AGENTS.md without QA routing must warn with the --force refresh command',
@@ -1316,7 +1386,7 @@ Should not land in canonical.
       );
       generateAgentsMd(qaRoutingDir, { force: true, agents: ['cursor'] });
       const refreshed = readFileSync(join(qaRoutingDir, 'AGENTS.md'), 'utf8');
-      assert(qaRoutingWarning(qaRoutingDir) === null, 'regenerated AGENTS.md carries the QA routing');
+      assert(agentsMdWarnings(qaRoutingDir).length === 0, 'regenerated AGENTS.md carries the QA routing');
       assert(
         refreshed.includes(`Refresh this file: \`${AGENTS_MD_REFRESH_COMMAND}\``),
         'AGENTS.md refresh line must include --force (plain agents-md never overwrites)',

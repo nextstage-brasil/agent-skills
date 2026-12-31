@@ -22,7 +22,7 @@ Do **not** run E2E unless the user explicitly asks. Otherwise tell the user E2E 
 
 Follow `../../ns-reviewer/references/review-gate-workflow.md` (each `Approved` = score **10** only).
 
-1. **MUST** run `ns-reviewer` in-session at version closure. See `../../ns-harness/references/subagent-dispatch.md`. Reviewer does **not** dispatch judge.
+1. **MUST** run `ns-reviewer` at version closure, per **Spawn gate** (`../../ns-harness/references/subagent-dispatch.md`). Reviewer does **not** dispatch judge.
 2. No `code-review-report.md`. On `Code Review: Rejected`/`Blocked`, follow `review-gate-workflow.md` (exhaustive map → one coder → `delta` re-review) until `Approved` or **blocked**. **Do not** run `ns-judge` until `Code Review: Approved`.
 3. On `Code Review: Approved` only: read `../../ns-judge/SKILL.md` in-session (`--mode closure --version {version_san}` or `--requirements` path). Python optional. `Delivery Review: Approved` only at 10. Judge Rejected: fix map; if product files changed, code review again then judge again.
 4. Update handoff only on Pass (both Approved) or Stop:

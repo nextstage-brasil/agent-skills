@@ -4,7 +4,7 @@ description: "(NS) Execute a GitLab issue end-to-end — status gates, worktree 
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.10"
+  version: "1.11"
 depends:
   - ns-harness
   - ns-reviewer
@@ -27,7 +27,7 @@ Entry priority **1**. Harness table: `../ns-harness/references/code-skill-routin
 | Phase 2 execution (external, multi-unit) | `ns-autonomous` (Engine mode) |
 | Phase 2 execution (SDD unit) | `../ns-coder/references/run-implementation.md` (unit tasks only) |
 | MR / status / time / comments | `mcp-gitlab-usage` |
-| Phase 4 review gate | `ns-reviewer` in-session; then `ns-judge` in-session only if `Code Review: Approved` |
+| Phase 4 review gate | `ns-reviewer` (spawn gate); then `ns-judge` in-session only if `Code Review: Approved` |
 | Rejected fix loop (external, single unit) | `ns-coder` in-session (same worktree; no A) |
 | Rejected fix loop (external, multi-unit) | `ns-autonomous` → `C2` (same worktree; no re-entry to this skill from `A`/`C2`) |
 | Rejected fix loop (SDD unit) | `ns-coder` / `run-implementation` in-session (same worktree; no `coder-agent`, no `ns-autonomous`) |
@@ -165,13 +165,13 @@ Never under `.cursor/`. Abort if a worktree already exists for this id and is in
 
 Canonical rules: `../ns-reviewer/references/review-gate-workflow.md`.
 
-1. **MUST** run **`ns-reviewer`** in-session in **Issue review mode** — pass `ISSUE_URL` **or** `project_id` + `issue_iid` (SDD unit mode). Read-only **code** gate; posts internal GitLab comment. **Does not** parse ACs / `requirements.md`. **Forbidden:** Task subagents (`senior-tech-lead-reviewer`, `bugbot`, `security-review`) or substitute unless human explicitly requests this run. **Allowed:** harness `reviewer-agent` only on explicit user request. See `../ns-harness/references/subagent-dispatch.md`. Reviewer **MUST NOT** dispatch judge.
+1. **MUST** run **`ns-reviewer`** in **Issue review mode**, per **Spawn gate** (`../ns-harness/references/subagent-dispatch.md`), `--repo WORKTREE_ROOT --base origin/{target}` — pass `ISSUE_URL` **or** `project_id` + `issue_iid` (SDD unit mode). Read-only **code** gate; posts internal GitLab comment. **Does not** parse ACs / `requirements.md`. **Forbidden:** host built-in review or other substitute unless human explicitly requests this run. Reviewer **MUST NOT** dispatch judge.
 2. Code loop = `review-gate-workflow.md` **Code** ordered contract (max **3**; `Approved` = **10**). One coder target per map — never split:
-   - Call 1 / call 2 `Rejected` with rounds left → pass map **verbatim** to **external single-unit:** `ns-coder` in-session (same worktree); **external multi-unit:** `ns-autonomous` (same worktree) as **one** fix unit (no map split); **SDD unit:** `run-implementation` in-session (same worktree). Next reviewer prompt = `delta` + prior map IDs via `ns-reviewer` in-session. Keep `START_TIME`; no spent/Dev 100% yet. **No judge.**
+   - Call 1 / call 2 `Rejected` with rounds left → pass map **verbatim** to **external single-unit:** `ns-coder` in-session (same worktree); **external multi-unit:** `ns-autonomous` (same worktree) as **one** fix unit (no map split); **SDD unit:** `run-implementation` in-session (same worktree). Next reviewer prompt = `delta` + prior map IDs + prior evidence table, same dispatch. Keep `START_TIME`; no spent/Dev 100% yet. **No judge.**
    - Call 3 only after that second coder (delta found residual and/or introduced Critical). Call 3 not score **10**, or `Blocked`, or rounds exhausted → `status_blocked` (Em Impedimento), post findings, stop. No coder on `Blocked`. No `END_TIME`, spent, or Dev 100%. No judge.
 3. On `Code Review: Approved` only: read `../ns-judge/SKILL.md` in-session (`--mode issue --ac-file` from synthesis). Python optional. `Delivery Review: Approved` only at 10. Judge Rejected: fix map; product files changed → code review again (must Approved) then judge again. Max 3 judge rounds.
 4. Both Approved → Phase 3 step 4 (END + spent + Dev 100% + delivery comment).
-5. Phase 5 handoff (Approved only). Final output: `Fatto!` + `MR_URLS` + `Code Review: {verdict}` + `Delivery Review: {verdict}` — exact strings returned. `WORKTREE_MODE = reused`: also Step 0 local test commands (`git fetch origin && git switch {WORK_BRANCH}`).
+5. Phase 5 handoff (Approved only). Final output: `Fatto!` + `MR_URLS` + `Review receipt:` line + `Code Review: {verdict}` + `Delivery Review: {verdict}` — exact strings returned. `WORKTREE_MODE = reused`: also Step 0 local test commands (`git fetch origin && git switch {WORK_BRANCH}`).
 
 ## Phase 5 — QA handoff (after both Approved)
 
@@ -202,7 +202,7 @@ See `mcp-gitlab-usage` for MCP tool contracts and confirmation gates.
 | `/ns-requirements-enricher` | Optional pre-step when AC incomplete — before Phase 1 |
 | `mcp-gitlab-usage`  | All GitLab tools                 |
 | `ns-gitlab-board-sync` | Status label semantics           |
-| `ns-reviewer`     | Phase 4 code gate (in-session) |
+| `ns-reviewer`     | Phase 4 code gate |
 | `ns-judge`        | Phase 4 delivery proof in-session after `Code Review: Approved` |
 | `ns-autonomous`   | Phase 2 Engine when multi-unit only |
 | `ns-coder`        | External single-unit + SDD unit coding; non-GitLab ad-hoc |

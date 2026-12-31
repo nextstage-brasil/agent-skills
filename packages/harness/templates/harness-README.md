@@ -43,7 +43,7 @@ npx @nextstage-brasil/harness <command>
 | `.cursor/agents/*.md` | Cursor subagent bridges | **No** — generated; set `model` in manifest; gitignored |
 | `.claude/agents/*.md` | Claude subagent bridges | **No** — generated; set `model` in manifest; gitignored |
 | `.claude/skills/` | Claude skill symlinks | **No** — generated when `claude-code` is active; gitignored |
-| `.claude/settings.json` | Team Claude Code settings (permissions, hooks) | **Yes** — not managed by the harness |
+| `.claude/settings.json` | Team Claude Code settings (permissions, hooks) | **Yes** — the harness manages one entry only: the review `Stop` hook (below) |
 
 **Mental model:** truth = `.nextstage-harness/` + `.agents/skills/` · mirrors = `.cursor/` + `.claude/` + `.agents/rules/` (regenerated via `harness sync`; gitignored).
 
@@ -94,7 +94,7 @@ Canonical bodies live in `agents/{name}.md`. Metadata (skill link, model, readon
 
 **Project owns `model`.** Edit `manifest.json`, then `harness sync`. `harness update` refreshes adapter bodies but **never** resets your model values.
 
-Orchestrators follow spawn gate in `ns-harness` → `references/subagent-dispatch.md`: **Default = everything in-session** (Tasks, Execute, Review); spawn an adapter by **exact** `name` **only on explicit user request**, so YAML `model` applies. Cursor Task types `coder` and `reviewer` are **not** these bridges. Spawning Task with `inherit` (or `coder` / `reviewer` / `generalPurpose` / `general-purpose`) uses the **parent** model / platform persona — forbidden when a spawn was requested. If the platform cannot bind `{name}`, stop and ask the human to invoke `/{name}`.
+Orchestrators follow spawn gate in `ns-harness` → `references/subagent-dispatch.md`: **Default = in-session** (Tasks, Execute); the closure review runs in `reviewer-agent`, so the implementer does not approve its own diff. Other adapters: **only on explicit user request**. Always spawn by **exact** `name`, so YAML `model` applies. Cursor Task types `coder` and `reviewer` are **not** these bridges. Spawning Task with `inherit` (or `coder` / `reviewer` / `generalPurpose` / `general-purpose`) uses the **parent** model / platform persona — forbidden when a spawn was requested. If the platform cannot bind `{name}`, stop and ask the human to invoke `/{name}`.
 
 ```json
 "subagents": [
@@ -108,6 +108,12 @@ Orchestrators follow spawn gate in `ns-harness` → `references/subagent-dispatc
   }
 ]
 ```
+
+### Review hook (Claude Code)
+
+When `ns-reviewer` is installed and `claude-code` is active, `harness sync` adds a `Stop` hook to `.claude/settings.json`. It blocks a final message with `Code Review: Approved` unless the message carries a `Review receipt:` line that matches the current files. The receipt is written by `ns-reviewer/scripts/review_receipt.py` after it checks that every touched file has a row with an existing `path:line`. It needs `python3`; without it the hook does nothing. Receipts live in `.git/nextstage-review/`.
+
+The receipt proves that every file was covered, not that the review was good.
 
 ### Add a subagent
 

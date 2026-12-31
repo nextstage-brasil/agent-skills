@@ -123,7 +123,7 @@ Autonomous run: use boot defaults for scope; English for reverse-spec; skip reco
 Refresh AGENTS.md from installed skills and artifacts produced in this session.
 Link to architecture-rules.md, brownfield-map.md, system-reverse-spec.md, and system-reverse-spec.agent.md — do not duplicate their bodies.
 Preserve hand-edited sections unless recon proves them wrong.
-Include Project subagents from manifest (`subagent-dispatch.md`: **MUST** spawn exact `{name}` so YAML `model` applies; **FORBIDDEN** inherit / platform stand-in). Do not drop that contract on refresh.
+Include Project subagents from manifest (exact `{name}`; when to spawn = `subagent-dispatch.md`) and the Review gate section when `ns-reviewer` is installed. Do not drop either on refresh.
 Before Write: apply ./agent-artifact-compress.md — target ~95–110 lines.
 ```
 

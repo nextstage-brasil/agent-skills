@@ -114,7 +114,7 @@ Tasks added or removed after generation: **regenerate** preserving statuses by t
 | After task generation | This phase (generate handoff) |
 | Classic implementation | `../../ns-coder/references/run-implementation.md` — in-session `ns-coder` (no `coder-agent`) |
 | Partitioned implementation | `orchestrator.md` (slice handoffs + master closure) |
-| End-of-version review | `ns-reviewer` in-session, then `ns-judge` after `Code Review: Approved` — each `Approved` = **10** (`../../ns-reviewer/references/review-gate-workflow.md`) |
+| End-of-version review | `ns-reviewer`, then `ns-judge` after `Code Review: Approved` — each `Approved` = **10** (`../../ns-reviewer/references/review-gate-workflow.md`) |
 | Living specs | `ns-living-spec` after `Delivery Review: Approved` |
 | GitLab board sync | `ns-gitlab-board-sync` (when config exists) |
 

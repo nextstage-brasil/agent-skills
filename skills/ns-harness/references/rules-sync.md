@@ -103,7 +103,7 @@ Cursor subagents use same skill catalog as parent — no `.cursor/skills/` copy.
 | `task-writer-agent` | `ns-spec-driven` (`references/task-generator.md`) | `inherit` / `haiku` / `inherit` | `false` |
 | `qa-agent` | `ns-qa-homologation` | `inherit` / `sonnet` / `inherit` | `false` |
 
-Presets get bridges on `init` / `sync` / `update`. Bridge body: obey `AGENTS.md` (no tool-Read) → Session boot (`session-boot.md`) → skill. Seeded bridges: spawn by **exact `{name}`** when spawn gate requires — `subagent-dispatch.md` (no child `inherit`). Cheap execute = in-session.
+Presets get bridges on `init` / `sync` / `update`. Bridge body: obey `AGENTS.md` (no tool-Read) → Session boot (`session-boot.md`) → skill. When to spawn: `subagent-dispatch.md`.
 
 New canonical rule: manifest entry + `sync`. Prefer:
 
@@ -151,7 +151,7 @@ Marker (first body line):
 
 Commit canonical only: `.nextstage-harness/` (`rules/`, `agents/`, `manifest.json` + `subagents`); project-authored skills in `.agents/skills/` (harness-installed `ns-*` / external skills and `skills-lock.json` are gitignored — `harness update` restores them from `manifest.json` → `skills`); `AGENTS.md`, `CLAUDE.md`.
 
-Generated `.cursor/rules/`, `.cursor/agents/`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/` (plus `.claude/worktrees/`, `.claude/settings.local.json`) **gitignored** — `harness sync` adds to `.gitignore` on init/update and drops the legacy blanket `/.claude/` entry. Team-shared `.claude/settings.json` (permissions, hooks) can be committed. After clone:
+Generated `.cursor/rules/`, `.cursor/agents/`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/` (plus `.claude/worktrees/`, `.claude/settings.local.json`) **gitignored** — `harness sync` adds to `.gitignore` on init/update and drops the legacy blanket `/.claude/` entry. Team-shared `.claude/settings.json` (permissions, hooks) can be committed; `sync` manages one entry there — review `Stop` hook (`ns-reviewer/scripts/review_receipt.py`, present when `ns-reviewer` installed + `claude-code` active). After clone:
 
 ```bash
 npx @nextstage-brasil/harness sync

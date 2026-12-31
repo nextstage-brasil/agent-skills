@@ -17,13 +17,14 @@ import { syncSkills } from './syncSkills.js';
 import { syncRules } from './syncRules.js';
 import { syncSubagents } from './syncSubagents.js';
 import { syncClaudeMd } from './syncClaudeMd.js';
+import { syncClaudeHooks } from './syncClaudeHooks.js';
 import { pruneExcludedAgentAdapters } from './pruneExcludedAgentAdapters.js';
 import { HARNESS_ROOT, resolveAgents } from './agentsLayout.js';
 import { logResolvedAgents } from './logResolvedAgents.js';
 import { refreshHarnessReadme } from './refreshHarnessReadme.js';
 import { syncRootReadme } from './syncRootReadme.js';
 import { planSkillUpdates } from './skillUpdateDiff.js';
-import { qaRoutingWarning } from './qaRoutingCheck.js';
+import { agentsMdWarnings } from './agentsMdChecks.js';
 
 function isManaged(name) {
   return allSkillNames().includes(name);
@@ -77,10 +78,9 @@ function reconcileSkillTracking(projectRoot, skills) {
   return details;
 }
 
-/** update never regenerates AGENTS.md: say so when it still lacks the QA routing. */
-function warnQaRouting(projectRoot) {
-  const warning = qaRoutingWarning(projectRoot);
-  if (warning) {
+/** update never regenerates AGENTS.md: say so when it lacks a section installed skills rely on. */
+function warnStaleAgentsMd(projectRoot) {
+  for (const warning of agentsMdWarnings(projectRoot)) {
     p.log.warn(warning);
   }
 }
@@ -164,7 +164,7 @@ export async function runUpdate(argv = {}) {
     if (pruneOnly.removed.length > 0) {
       p.log.message(`Retired skills removed: ${pruneOnly.removable.map((e) => e.oldName).join(', ')}`);
     }
-    warnQaRouting(projectRoot);
+    warnStaleAgentsMd(projectRoot);
     return { skills: [], upToDate: diff.upToDate, skipped: false, migration };
   }
 
@@ -215,6 +215,12 @@ export async function runUpdate(argv = {}) {
     details.push(claudeMd.upgraded ? 'Upgraded CLAUDE.md (legacy Claude Code boot stub)' : 'Created CLAUDE.md (Claude Code boot stub)');
   }
 
+  const claudeHooks = syncClaudeHooks(projectRoot, { agents });
+  if (claudeHooks.warning) details.push(claudeHooks.warning);
+  if (claudeHooks.written.length > 0) {
+    details.push('Updated .claude/settings.json (review Stop hook)');
+  }
+
   const readmeResult = refreshHarnessReadme(projectRoot);
   if (readmeResult.updated) {
     details.push(`Refreshed ${HARNESS_ROOT}/README.md`);
@@ -228,7 +234,7 @@ export async function runUpdate(argv = {}) {
     p.log.message(line);
   }
 
-  warnQaRouting(projectRoot);
+  warnStaleAgentsMd(projectRoot);
 
   const installed = listInstalledSkillNames(projectRoot);
   if (installed.includes('ns-harness')) {

@@ -220,6 +220,26 @@ class ScanBypassesTests(unittest.TestCase):
         self.assertIn("test-skip", kinds)
         self.assertGreaterEqual(len(json.loads(out)["bypasses"]), 3)
 
+    def test_repo_mode_covers_untracked_and_committed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            identity = ["-c", "user.name=t", "-c", "user.email=t@t"]
+
+            def git(*args: str) -> None:
+                subprocess.run(["git", *identity, *args], cwd=tmp, check=True, capture_output=True)
+
+            git("init", "-q", "-b", "main")
+            git("commit", "-q", "--allow-empty", "-m", "init")
+            git("switch", "-q", "-c", "feature")
+            (root / "done.py").write_text("a = 1  # noqa\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-q", "-m", "work")
+            (root / "new.py").write_text("ok = 1\nb = 2  # noqa\n", encoding="utf-8")
+            code, out, _ = run_py(SCAN, ["--repo", tmp, "--base", "main"])
+            self.assertEqual(code, 0)
+            found = {(b["path"], b["line"]) for b in json.loads(out)["bypasses"]}
+            self.assertEqual(found, {("done.py", 1), ("new.py", 2)})
+
 
 class ReviewGateTests(unittest.TestCase):
     def _write(self, tmp: str, payload: dict) -> Path:
@@ -265,12 +285,23 @@ class ReviewGateTests(unittest.TestCase):
                     "score": 10,
                     "verdict": "Approved",
                     "findings": [],
+                    "checks": [{"claim": "score is set", "evidence": [{"type": "internal", "ref": "findings.json:1"}]}],
                     "report": "ok\nDelivery Review: Approved",
                 },
             )
-            code, out, _ = run_py(GATE, [str(path)])
+            code, out, _ = run_py(GATE, [str(path), "--repo", tmp])
             self.assertEqual(code, 0, out)
             self.assertTrue(json.loads(out)["ok"])
+
+    def test_approved_without_real_checks_fails(self):
+        ghost = [{"claim": "x", "evidence": [{"type": "internal", "ref": "ghost.py:1"}]}]
+        beyond = [{"claim": "x", "evidence": [{"type": "internal", "ref": "findings.json:99"}]}]
+        for checks in (None, [], [{"claim": "x"}], ghost, beyond):
+            with self.subTest(checks=checks), tempfile.TemporaryDirectory() as tmp:
+                path = self._write(tmp, {"score": 10, "verdict": "Approved", "findings": [], "checks": checks})
+                code, out, _ = run_py(GATE, [str(path), "--repo", tmp])
+                self.assertEqual(code, 1)
+                self.assertTrue(any("checks" in item for item in json.loads(out)["errors"]))
 
 
 if __name__ == "__main__":

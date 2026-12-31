@@ -2,7 +2,7 @@
 
 Fixed close for implementation skills. **Two sequential gates.** Code first (`ns-reviewer`), then delivery (`ns-judge`). Each `Approved` only at score **10**/10.
 
-**Not** "run any review". Code path = `ns-reviewer` **in-session** (`reviewer-agent` only if the user explicitly asks — `../../ns-harness/references/subagent-dispatch.md`). Judge path = **same parent** reads `../../ns-judge/SKILL.md` **in-session** after the code review returns `Code Review: Approved`. No `judge-agent` in v1. Human `/ns-judge` = session face only.
+**Not** "run any review". Code path = `ns-reviewer`; who runs it = **Spawn gate** in `../../ns-harness/references/subagent-dispatch.md`. Judge path = **same parent** reads `../../ns-judge/SKILL.md` **in-session** after the code review returns `Code Review: Approved`. No `judge-agent` in v1. Human `/ns-judge` = session face only.
 
 `ns-reviewer` is **read-only** and **MUST NOT** dispatch `ns-judge`.
 
@@ -33,22 +33,23 @@ Judge Rejected → fix map → implement. Product files changed → code review 
 
 ## Invocation (code — only allowed path)
 
-1. Follow `ns-reviewer` **in-session**, read-only, grounded on the diff (`../../ns-harness/references/subagent-dispatch.md` **In-session rules**). Spawn `reviewer-agent` only on explicit user request.
-2. **Else** (bridge missing) read `../SKILL.md`; follow active mode (ad-hoc diff, version closure, Issue review).
+1. Dispatch per **Spawn gate** (`../../ns-harness/references/subagent-dispatch.md`), with its **Review dispatch input**.
+2. Self-review fallback: read `../SKILL.md` now, even if read before; follow active mode (ad-hoc diff, version closure, Issue review).
 3. Reviewer run = this skill (bridge or direct) — not paraphrase, not platform persona.
 4. Last line from reviewer: `Code Review: {Approved|Rejected|Blocked}`.
+5. **Accept check (caller):** Evidence table present; `Approved` also has `Review receipt:` line. Missing = review not done: re-run reviewer, does not consume a round. Never add table or receipt on reviewer's behalf.
 
 **Forbidden substitutes** (unless the human explicitly requests that substitute for this run):
 
-- Cursor Task subagents: `senior-tech-lead-reviewer`, `bugbot`, `security-review`
+- Host built-in review: commands and skills (Claude Code `/code-review`, `/security-review`), Cursor Task subagents (`senior-tech-lead-reviewer`, `bugbot`, `security-review`)
 - Any other persona, generic "code review", or improvised checklist in place of `ns-reviewer`
 
-**Allowed:** in-session `ns-reviewer`; `reviewer-agent` (harness thin bridge) on explicit user request.
+**Allowed:** `reviewer-agent` (harness thin bridge); in-session `ns-reviewer` as self-review fallback.
 
 ## Invocation (judge)
 
 1. Last line from reviewer **must** be `Code Review: Approved`. Else stop. No judge.
-2. Read `../../ns-judge/SKILL.md` in-session (`references/workflow.md` for CLI). Python optional; missing `python3` or script exit 1 → skip scripts, residual still runs. Never Blocked because Python absent.
+2. Read `../../ns-judge/SKILL.md` in-session (`references/workflow.md` for CLI). Python optional; missing `python3` or `prove_ac.py` exit 1 → skip scripts, residual still runs. Never Blocked because Python absent.
 3. Last line from judge: `Delivery Review: {Approved|Rejected|Blocked}`. Adhoc with no AC source: AC proof `n/a`; residual still emits the line.
 
 ## Verdict vs caller close
@@ -113,16 +114,21 @@ Every closure response **must** include:
 | Field | Required value |
 | ----- | -------------- |
 | Active skill | e.g. `ns-coder` |
-| Reviewer skill | `ns-reviewer` only (in-session; `reviewer-agent` on explicit request) |
+| Reviewer skill | `ns-reviewer` only |
+| Review mode | Value per `subagent-dispatch.md` **Review dispatch input** |
 | Review round | Last code round: `1`, `2`, or `3` |
 | Code score | Last overall score from reviewer |
+| Review receipt | Line printed by `review_receipt.py`, verbatim \| `unavailable (no python3)` \| `n/a` (not Approved) |
 | Code verdict | Exact parseable line: `Code Review: {Approved\|Rejected\|Blocked}` |
 | Judge skill | `ns-judge` (in-session; `n/a` if code never Approved) |
 | Judge round | Last delivery round: `1`, `2`, or `3` \| `n/a` |
+| Judge gate | `review_gate.py exit {code}` \| `skipped ({reason})` \| `n/a` (code never Approved) |
 | Delivery score | Last overall score from judge \| `n/a` |
 | Delivery verdict | Exact line: `Delivery Review: {Approved\|Rejected\|Blocked}` \| `n/a` (code not Approved). Adhoc AC proof may be `n/a` inside judge report when no `--requirements` / `--ac-file` |
 | Living specs | When caller is `ns-coder`: `updated` \| `skipped: {reason}` \| `n/a` |
 | Layout SSoT | When caller is `ns-coder`: `{path} read` \| `none registered` |
-| Skipped / not checked / risk | One or two lines; `none` when nothing skipped |
+| Skipped / not checked / risk | `Skipped: {step} ({reason})` per mandatory step not executed; `none` when nothing skipped |
+
+Mandatory step skipped = that gate's verdict **cannot** be `Approved`; report **blocked**. Documented skips (no Python, no AC source, conditional living specs) do not count.
 
 Then: summary of changes, follow-ups, and blocked items if applicable.

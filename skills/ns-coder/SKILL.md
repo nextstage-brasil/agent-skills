@@ -4,7 +4,7 @@ description: "(NS) Ad-hoc coding — bug fixes, refactors, scripts, migrations �
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "2.7"
+  version: "2.8"
 depends:
   - ns-harness
   - ns-investigator
@@ -26,9 +26,9 @@ Central **execution worker** for ad-hoc diffs (and `C2` under `ns-autonomous`). 
 
 ## Workflow mode (mandatory)
 
-**Fixed workflow**, not loose checklist. Steps in order; handoffs = **named skills**, run in-session (bridges `coder-agent` / `reviewer-agent` only on explicit user request — `../ns-harness/references/subagent-dispatch.md`). No platform Task personas or improvised review.
+**Fixed workflow**, not loose checklist. Steps in order; handoffs = **named skills**, in-session or bridge per `../ns-harness/references/subagent-dispatch.md`. No platform Task personas or improvised review.
 
-Canonical review gate: `../ns-reviewer/references/review-gate-workflow.md` — steps 7–9 **ad-hoc / C2 only**. Code review **only** via `ns-reviewer` in-session; then `ns-judge` in-session **only if** `Code Review: Approved`. Max **3** rounds per gate; **`Approved` = score 10 only**. Score **9** = `Rejected` (Lift + mandatory re-review). No success without **both** `Approved` or **blocked**. After `Delivery Review: Approved`: Living specs (8) if match, then Final report (9).
+Canonical review gate: `../ns-reviewer/references/review-gate-workflow.md` — steps 7–9 **ad-hoc / C2 only**. Code review **only** via `ns-reviewer` (**Spawn gate**); then `ns-judge` in-session **only if** `Code Review: Approved`. Max **3** rounds per gate; **`Approved` = score 10 only**. Score **9** = `Rejected` (Lift + mandatory re-review). No success without **both** `Approved` or **blocked**. After `Delivery Review: Approved`: Living specs (8) if match, then Final report (9).
 
 **Exception — SDD handoff mode:** caller `run-implementation` / `execution-handoff.md` (or dispatch says SDD task mode): **skip** review gate + living specs. Parent owns review at version closure. See **When invoked under execution-handoff**.
 
@@ -36,12 +36,12 @@ Canonical review gate: `../ns-reviewer/references/review-gate-workflow.md` — s
 
 | Signal | Redirect |
 | ------ | -------- |
-| GitLab `ISSUE_URL` detected | **Stop** — `ns-execution-gitlab-issue` |
+| GitLab `ISSUE_URL`, or issue reference (`#123`) to implement | **Stop** — `ns-execution-gitlab-issue` (owns worktree, status, issue comments) |
 | Multi-day / version / SDD scope | `ns-spec-driven` |
 | Product bug report / screen expected vs actual **without** `diagnosis_complete` | `ns-bug-report-diagnosis` |
 | BRD handoff with `diagnosis_complete: true` | Implement — **do not** return to `ns-bug-report-diagnosis` |
 | Obscure bug, root cause unclear (stack/CI) | `ns-investigator` |
-| Ad-hoc diff ready | `ns-reviewer` in-session; `ns-judge` only if `Code Review: Approved` |
+| Ad-hoc diff ready | `ns-reviewer` (**Spawn gate**); `ns-judge` only if `Code Review: Approved` |
 
 Entry priority **5** (default). Harness table: `../ns-harness/references/code-skill-routing.md`. Trigger phrases: `references/entry-triggers.md`.
 
@@ -154,7 +154,7 @@ MR/SOLID review stays **`ns-reviewer`** only. Missing complement: continue with 
 4. Identify minimal diff — apply `references/minimal-change.md`
 5. Apply (or plan if large-change gate)
 6. Run tests if in scope + public-export grep (**Pre-review**)
-7. **Review loop** — ad-hoc only: `ns-reviewer` in-session; then `ns-judge` in-session only if `Code Review: Approved`; `../ns-reviewer/references/review-gate-workflow.md`. Skip when SDD handoff / engine defer.
+7. **Review loop** — ad-hoc only: `ns-reviewer` (**Spawn gate**); then `ns-judge` in-session only if `Code Review: Approved`; `../ns-reviewer/references/review-gate-workflow.md`. Skip when SDD handoff / engine defer.
 8. **Living specs (conditional)** — see below
 9. **Final report** — mandatory fields; never skip verdict or round count
 
@@ -171,10 +171,10 @@ MR/SOLID review stays **`ns-reviewer`** only. Missing complement: continue with 
 
 After step 6, run `../ns-reviewer/references/review-gate-workflow.md` before done — **except** SDD handoff **or** caller says defer review / engine C2 / G single-unit dispatch (return to parent; no reviewer, no judge). Rejected map/fix/re-review path: that workflow only (exhaustive → one coder → `delta` + prior IDs) — no restated rubric here.
 
-- **MUST** run **`ns-reviewer`** in-session on working-tree diff (`git diff`); no `ISSUE_URL`, no version-closure path. Ad-hoc diff only. Reviewer **MUST NOT** dispatch judge.
+- **MUST** run **`ns-reviewer`** per **Spawn gate** (`../ns-harness/references/subagent-dispatch.md`) on working tree (`git diff` + untracked files); apply its **Accept check**; no `ISSUE_URL`, no version-closure path. Ad-hoc diff only. Reviewer **MUST NOT** dispatch judge.
 - **Max 3 code rounds.** `Code Review: Approved` = score **10** only. `Rejected`/`Blocked`: **do not** run `ns-judge`.
   - **Pass:** `Code Review: Approved` (score **= 10**, zero Criticals). Then read `../ns-judge/SKILL.md` in-session (`adhoc`). Skip AC proof unless `--requirements` / `--ac-file`. Max 3 judge rounds. `Delivery Review: Approved` only at 10. Product files changed after judge Rejected: code review again (must Approved) then judge again.
-  - **Rejected with rounds left:** apply map per `review-gate-workflow.md` **Code** rounds (one coder, map verbatim, re-review prompt = `delta` + prior map IDs). `reviewer-agent` / `ns-reviewer` / `ns-judge` read-only — this skill applies fixes. Re-review via `ns-reviewer` in-session.
+  - **Rejected with rounds left:** apply map per `review-gate-workflow.md` **Code** rounds (one coder, map verbatim, re-review prompt = `delta` + prior map IDs). `reviewer-agent` / `ns-reviewer` / `ns-judge` read-only — this skill applies fixes. Re-review = same dispatch.
   - **Stop:** `Blocked` or call 3 not score **10** or 3 rounds exhausted → **report blocked**. No coder on `Blocked`. List unresolved Criticals and/or last score. No success. Skip step 8.
 - Fixes within original task scope. Critical (or score-blocking Warning) needs changes outside scope (public contract, cross-product, multi-day): stop, escalate per **Stop conditions**.
 - Suggestions (P2) alone do **not** block when code `Approved`. Score **9** still Lift even if only P2.
@@ -230,7 +230,7 @@ Then: what changed, follow-ups, blocked Criticals if applicable.
 - Secrets/keys/connection strings in versioned files
 - Commits without explicit request
 - Refactors outside task scope
-- **Review substitutes** — Cursor Task subagents (`senior-tech-lead-reviewer`, `bugbot`, `security-review`) or any review not via `ns-reviewer` `SKILL.md`. Harness `reviewer-agent` allowed only on explicit user request. Judge = in-session `ns-judge` after Approved; no `judge-agent` in v1
+- **Review substitutes** — host built-in review (command, skill, persona) or any review not via `ns-reviewer` `SKILL.md`. Judge = in-session `ns-judge` after Approved; no `judge-agent` in v1
 - **Judge before code Approved** — `ns-judge` while last `Code Review:` is not `Approved`
 - **Skipping re-review** — success after `Rejected` (including score **9**) without a new `Approved` round on that gate (ad-hoc / C2)
 - **Success without verdict** — ad-hoc / C2 closure without mandatory **Final report** fields and parseable `Code Review:` + `Delivery Review:` lines

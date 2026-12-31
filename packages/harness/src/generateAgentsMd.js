@@ -6,7 +6,12 @@ import { writeClaudeMdIfMissing } from './syncClaudeMd.js';
 import { listCategories } from './catalog.js';
 import { loadManifest } from './manifest.js';
 import { DEFAULT_SUBAGENTS } from './subagentsCatalog.js';
-import { AGENTS_MD_REFRESH_COMMAND, QA_SKILL } from './qaRoutingCheck.js';
+import {
+  AGENTS_MD_REFRESH_COMMAND,
+  QA_SKILL,
+  REVIEW_GATE_HEADING,
+  REVIEW_SKILL,
+} from './agentsMdChecks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DOCKER_TESTING_SECTION = readFileSync(
@@ -67,7 +72,7 @@ function buildSubagentsSection(projectRoot, installed) {
     return '_No harness subagent bridges (install coder/reviewer/task skills via a preset)._';
   }
 
-  return `Invoke via Cursor/Claude project agents (e.g. \`/coder-agent\`, \`/reviewer-agent\`, \`/task-writer-agent\`) — **exact** \`name\` from this table, **only when the user explicitly asks** for a subagent (\`subagent-dispatch.md\`). Per the spawn gate, default = Tasks, Execute and Review all run in the current session; the host harness manages context. **FORBIDDEN:** child Task \`inherit\` / \`coder\` / \`reviewer\` / \`generalPurpose\` / \`general-purpose\` as stand-in for a requested bridge. Each bridge obeys this \`AGENTS.md\` (already in context — no tool-Read), boots rules per \`session-boot.md\`, then the mapped skill. Edit \`model\` in \`.nextstage-harness/manifest.json\` → \`subagents\`; \`harness update\` never resets your model.
+  return `Invoke via Cursor/Claude project agents (e.g. \`/coder-agent\`, \`/reviewer-agent\`, \`/task-writer-agent\`) — **exact** \`name\` from this table, per the spawn gate in \`ns-harness\` → \`subagent-dispatch.md\`: everything runs in the current session, except the closure review; other bridges only on user request. **FORBIDDEN:** child Task \`inherit\` / \`coder\` / \`reviewer\` / \`generalPurpose\` / \`general-purpose\` as stand-in for a requested bridge. Each bridge obeys this \`AGENTS.md\` (already in context — no tool-Read), boots rules per \`session-boot.md\`, then the mapped skill. Edit \`model\` in \`.nextstage-harness/manifest.json\` → \`subagents\`; \`harness update\` never resets your model.
 
 | Agent | Skill | Model (cursor / claude) |
 | ----- | ----- | ----------------------- |
@@ -144,7 +149,7 @@ function buildImplementationRoutingTable(installed) {
       signal: 'Explicit homologation keyword ("homologate" / "homologar" / "acceptance QA" / `/ns-qa-homologation`) + issue URL or IID — not a bare `ISSUE_URL`',
       skill: 'ns-qa-homologation',
     },
-    { priority: 1, signal: 'GitLab `ISSUE_URL` or "implement this issue"', skill: 'ns-execution-gitlab-issue' },
+    { priority: 1, signal: 'GitLab `ISSUE_URL`, issue reference (`#123`), or "implement this issue"', skill: 'ns-execution-gitlab-issue' },
     { priority: 2, signal: 'Feature / version / SDD / multi-day scope', skill: 'ns-spec-driven' },
     { priority: 3, signal: 'Autonomous local plan, no issue', skill: 'ns-autonomous' },
     { priority: '4a', signal: 'Product bug report — screen story, no implement', skill: 'ns-bug-report-diagnosis' },
@@ -160,9 +165,25 @@ function buildImplementationRoutingTable(installed) {
 
 /** Homologation routing exception is embedded only when the skill it routes to is installed. */
 function buildIssueUrlHardStop(installed) {
-  const base = `GitLab \`ISSUE_URL\` → ${skillRef(installed, 'ns-execution-gitlab-issue')} — never ad-hoc coder on the main checkout.`;
+  const base = `GitLab \`ISSUE_URL\` or issue reference to implement → ${skillRef(installed, 'ns-execution-gitlab-issue')} — never ad-hoc coder on the main checkout.`;
   if (!installed.includes(QA_SKILL)) return base;
   return `${base} Exception: homologation keyword + issue URL → \`${QA_SKILL}\` (keyword wins; no URL-only routing to QA).`;
+}
+
+/** Always in context, so it holds even when the agent never opens a skill file. */
+function buildReviewGateSection(installed) {
+  if (!installed.includes(REVIEW_SKILL)) return '';
+  return `${REVIEW_GATE_HEADING}
+
+Applies to every code, PR, or issue review: asked by the human, or required to close an implementation.
+
+- Load the \`${REVIEW_SKILL}\` \`SKILL.md\` before reviewing. No findings, score, or \`Code Review:\` line without it in context.
+- Host built-in review commands, skills, and personas do not replace it, unless the human names one for this run.
+- Closure review runs in \`reviewer-agent\`. This is a standing user request to spawn it: do not ask again. Cannot spawn: review in-session and report \`Review mode: self-review ({reason})\`.
+- \`Code Review: Approved\` needs the evidence table and the \`Review receipt:\` line. Step not executed: say so; no \`Approved\`.
+- Two harness instructions conflict: stop and report both. Never pick one silently.
+
+`;
 }
 
 function buildQaRoutingNote(installed) {
@@ -326,7 +347,7 @@ Priority scan ${installed.includes(QA_SKILL) ? '**0 → 5**' : '**1 → 5**'}; f
 | -------- | ------ | ----- |
 ${buildImplementationRoutingTable(installed)}${buildQaRoutingNote(installed)}
 
-## Workflows
+${buildReviewGateSection(installed)}## Workflows
 
 ### Brownfield / context (manual)
 

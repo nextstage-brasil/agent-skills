@@ -24,7 +24,7 @@ import { syncSubagents } from './syncSubagents.js';
 import { syncDockerignore } from './syncDockerignore.js';
 import { syncGitignore } from './syncGitignore.js';
 import { generateAgentsMd } from './generateAgentsMd.js';
-import { qaRoutingWarning } from './qaRoutingCheck.js';
+import { agentsMdWarnings } from './agentsMdChecks.js';
 import { skillInstallWarnings } from './skillInstallWarnings.js';
 import { buildPostInstallNotes } from './postInstallNotes.js';
 import { pruneRetiredSkills } from './pruneRetiredSkills.js';
@@ -37,6 +37,7 @@ import { syncRootReadme } from './syncRootReadme.js';
 import { logResolvedAgents } from './logResolvedAgents.js';
 import { pruneExcludedAgentAdapters } from './pruneExcludedAgentAdapters.js';
 import { syncClaudeMd } from './syncClaudeMd.js';
+import { syncClaudeHooks } from './syncClaudeHooks.js';
 import { resolveRepoRoot, listPresetDocuments } from './presets.js';
 import { join } from 'node:path';
 
@@ -227,9 +228,8 @@ export async function runInit(argv = {}) {
     }
   }
 
-  const routingWarning = qaRoutingWarning(detection.projectRoot);
-  if (routingWarning) {
-    p.log.warn(routingWarning);
+  for (const warning of agentsMdWarnings(detection.projectRoot)) {
+    p.log.warn(warning);
   }
 
   try {
@@ -253,6 +253,16 @@ export async function runInit(argv = {}) {
     const claudeMd = syncClaudeMd(detection.projectRoot, { agents });
     if (claudeMd.written.length > 0) {
       p.log.success(claudeMd.upgraded ? 'Upgraded CLAUDE.md (legacy Claude Code boot stub)' : 'Created CLAUDE.md (Claude Code boot stub)');
+    }
+  } catch (error) {
+    p.log.warn(error instanceof Error ? error.message : String(error));
+  }
+
+  try {
+    const claudeHooks = syncClaudeHooks(detection.projectRoot, { agents });
+    if (claudeHooks.warning) p.log.warn(claudeHooks.warning);
+    if (claudeHooks.written.length > 0) {
+      p.log.success('Updated .claude/settings.json (review Stop hook)');
     }
   } catch (error) {
     p.log.warn(error instanceof Error ? error.message : String(error));

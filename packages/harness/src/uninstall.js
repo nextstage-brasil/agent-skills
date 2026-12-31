@@ -21,6 +21,7 @@ import {
 import { stripIgnoreContent } from './patchIgnoreContent.js';
 import { gitignoreEntries } from './syncGitignore.js';
 import { stripRootReadme } from './syncRootReadme.js';
+import { applySettingsPlan, planReviewHookRemoval } from './syncClaudeHooks.js';
 import { GENERATION_MARKER } from './syncRules.js';
 
 function removePath(path) {
@@ -226,13 +227,16 @@ export function assessUninstall(projectRoot, options = {}) {
   for (const patch of ignorePatches) {
     patched.push(patch.path);
   }
+  const settingsPlan = planReviewHookRemoval(projectRoot);
+  if (settingsPlan) patched.push(settingsPlan.path);
 
   return {
     removable: uniqueRemovable,
     patched,
     ignorePatches,
+    settingsPlan,
     skillNames,
-    found: uniqueRemovable.length > 0 || ignorePatches.length > 0,
+    found: uniqueRemovable.length > 0 || patched.length > 0,
   };
 }
 
@@ -259,6 +263,11 @@ export function runUninstall(projectRoot, options = {}) {
   for (const patch of assessment.ignorePatches) {
     writeFileSync(patch.path, patch.next, 'utf8');
     patchedWritten.push(patch.path);
+  }
+
+  if (assessment.settingsPlan) {
+    applySettingsPlan(assessment.settingsPlan);
+    patchedWritten.push(assessment.settingsPlan.path);
   }
 
   const emptied = removeEmptyDirs(projectRoot, false);
@@ -301,7 +310,7 @@ export function formatUninstallReport(projectRoot, result) {
     const patchLabel = result.dryRun ? 'Would patch' : 'Patched';
     lines.push(`${patchLabel}:`);
     for (const path of patchPaths) {
-      lines.push(`  ${rel(path)} (strip harness ignore block)`);
+      lines.push(`  ${rel(path)} (strip harness content)`);
     }
   }
 
@@ -346,7 +355,7 @@ export async function runUninstallCommand(projectRoot, options = {}) {
     p.intro('NextStage harness uninstall');
     p.log.warn(
       `This removes ${assessment.removable.length} path(s)`
-        + (assessment.patched.length ? ` and patches ${assessment.patched.length} ignore file(s)` : '')
+        + (assessment.patched.length ? ` and patches ${assessment.patched.length} file(s)` : '')
         + '.',
     );
     const confirmed = await p.confirm({

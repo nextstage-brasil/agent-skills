@@ -4,7 +4,7 @@ description: "(NS) Delivery proof after Code Review: Approved. AC tokens, spec-c
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.1"
+  version: "1.2"
 depends:
   - ns-harness
   - ns-reviewer
@@ -46,11 +46,12 @@ Details + CLI: `references/workflow.md`. Token regex lives in `scripts/prove_ac.
 1. Confirm last code verdict is `Code Review: Approved`. Else stop.
 2. Probe Python. If present:
    - `prove_ac.py` for active mode
-   - `git diff \| python3 scripts/scan_bypasses.py` (always exit 0)
+   - `python3 scripts/scan_bypasses.py --repo . [--base REF]` (always exit 0; includes untracked files)
 3. `prove_ac.py` exit **2** → format fix map (`../ns-reviewer/references/review-fix-map.template.md`), last line `Delivery Review: Rejected`. **No** residual LLM.
 4. Residual LLM (scripts skipped **or** prove exit 0): leftover that tests did **not** already catch. Do **not** restate phpunit/lint. Naked suppressions from `scan_bypasses.py` = judge in residual. Claim needs evidence (Pass E, stricter: AC tokens).
-5. Write `findings.json`. Run `review_gate.py`. Gate fail → edit JSON, re-run. Not product `Blocked`.
-6. Last line: `Delivery Review: {Approved|Rejected|Blocked}`. Score in Executive Summary.
+5. Write `findings.json` in git dir (`references/workflow.md`). Run `review_gate.py`; gate fail → verify claim again, edit JSON, re-run. Not product `Blocked`.
+6. Report `review_gate: exit {code}` or `review_gate: skipped ({reason})`. Verdict without it = judge not done.
+7. Last line: `Delivery Review: {Approved|Rejected|Blocked}`. Score in Executive Summary.
 
 ## Score gate (same table as ns-reviewer)
 
@@ -72,7 +73,7 @@ Missing AC token / unmet ledger / missing testid → Critical **or** cap ≤8 �
 
 Skip-Python residual: same 10-only rule. LLM still emits score + verdict.
 
-`review_gate.py` rejects JSON that claims `Approved` with score ≠ 10 or with P0 findings.
+`review_gate.py` rejects JSON that claims `Approved` with score ≠ 10, P0 findings, no `checks`, or evidence pointing at missing `path:line`.
 
 ## Modes
 
@@ -102,6 +103,7 @@ Skip AC proof unless `--requirements` or `--ac-file`. Residual still runs. Paren
 - One sentence vs rubric
 - Two-line assessment
 - AC proof: `pass` \| `n/a` (adhoc, no source)
+- `review_gate: exit 0` \| `review_gate: skipped ({reason})`
 
 Then: `Delivery Review: Approved`
 
@@ -135,5 +137,5 @@ Then: `Delivery Review: Rejected` or `Delivery Review: Blocked`
 | `../ns-reviewer/references/review-gate-workflow.md` | Parent sequence (code then judge) |
 | `../ns-reviewer/references/review-fix-map.template.md` | Rejected body |
 | `scripts/prove_ac.py` | AC / ledger / ui-contract / visual law |
-| `scripts/scan_bypasses.py` | Diff stdin candidates |
+| `scripts/scan_bypasses.py` | Suppression candidates (checkout or diff stdin) |
 | `scripts/review_gate.py` | findings.json gate |

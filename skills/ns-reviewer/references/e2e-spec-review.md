@@ -44,4 +44,4 @@ E2E repo own rules win on conflict (generic list = floor). Score 10 = zero findi
 
 ## Output
 
-Executive Summary (score, one sentence vs table, two-line assessment) → fix map when not Approved → last line `Code Review: {Approved|Rejected|Blocked}`. Caller records verdict + score.
+Executive Summary (score, one sentence vs table, two-line assessment) → Evidence table (`../SKILL.md`) → fix map when not Approved, `Review receipt:` line when Approved → last line `Code Review: {Approved|Rejected|Blocked}`. Caller records verdict + score.

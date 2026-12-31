@@ -1,6 +1,8 @@
 # Harness project subagent dispatch
 
-Harness **thin bridges** exist for optional isolation. Skills do **not** spawn them by default — only on explicit user request (see **Default: one session**).
+Only source of spawn rule. Other files link here; never restate. Sole summary: consumer `AGENTS.md` (always in context) — must match this file.
+
+Harness **thin bridges** = isolation. Default in-session; one exception: closure review (**Spawn gate**).
 
 **Spawn vehicle:** project agent whose **`name` equals** `manifest.json` `subagents[].name`. That YAML `model:` is bound model.
 
@@ -26,19 +28,24 @@ Defaults: `rules-sync.md` Default subagents. Project owns `model` in `.nextstage
 
 ## Default: one session
 
-**Default = everything runs in the current session.** No subagent, no bridge spawn — for Tasks, Execute, Review, Close alike. Reason: each spawned worker re-pays cold start (boot, rules, `source/`, cards) in a fresh context, so N workers cost more tokens than one session that keeps context. Context management (auto-compaction, `/clear`, new chat) is the **host harness's job** (Claude Code, Cursor, …); skills never simulate it with subagents.
+**Default = current session.** No subagent, no bridge spawn for Tasks, Execute, Judge. Reason: each spawned worker re-pays cold start (boot, rules, `source/`, cards) in a fresh context, so N workers cost more tokens than one session that keeps context. Context management (auto-compaction, `/clear`, new chat) is the **host harness's job** (Claude Code, Cursor, …); skills never simulate it with subagents.
 
-**Spawn only when the user explicitly asks** (e.g. "use a subagent", "run `/reviewer-agent`", "parallel workers", Gate 4 `parallel`). Approval for one spawn does not extend to later phases. When spawning on request, say once that it trades tokens for isolation/speed.
+**Exception — Review.** Implementer judging own diff repeats own blind spots; fresh context pays for itself once per closure. Spawn `reviewer-agent` without asking: installed harness + `AGENTS.md` **Review gate** = standing user request.
+
+**Every other bridge: only when the user explicitly asks** (e.g. "use a subagent", "run `/coder-agent`", "parallel workers", Gate 4 `parallel`). Approval for one spawn does not extend to later phases. When spawning on request, say once that it trades tokens for isolation/speed.
 
 ## Spawn gate
 
 Callers cite this table — no second table.
 
-| Phase | Default | Only on explicit user request |
-| ----- | ------- | ----------------------------- |
-| Tasks (task files) | Parent follows `task-generator.md` in-session | `task-writer-agent` |
-| Execute (any size, SDD or not) | Parent follows `ns-coder` in-session | `coder-agent` (e.g. Gate 4 `parallel`) |
-| Review / Close | Parent follows `ns-reviewer` in-session | `reviewer-agent` |
+| Phase | Default | Other option |
+| ----- | ------- | ------------ |
+| Tasks (task files) | Parent follows `task-generator.md` in-session | `task-writer-agent` — explicit user request |
+| Execute (any size, SDD or not) | Parent follows `ns-coder` in-session | `coder-agent` — explicit user request (e.g. Gate 4 `parallel`) |
+| Review of diff this session produced (closure gate, every round) | `reviewer-agent` | In-session `ns-reviewer` = **self-review** fallback: bridge missing, host or current agent cannot spawn, or project rule / user forbids spawn |
+| Review of diff this session did not produce | Parent follows `ns-reviewer` in-session | `reviewer-agent` — explicit user request |
+
+**Review dispatch input:** checkout path, base ref, mode, task text or `ISSUE_URL`; round 2+: `delta`, prior map IDs, prior evidence table. **Never** implementation notes or own opinion of the diff. **Report:** `Review mode: reviewer-agent` \| `self-review ({reason})` \| `in-session (not the author)`.
 
 Clarify / Specify / Consistency / Partition: always in-session.
 
@@ -48,21 +55,21 @@ Clarify / Specify / Consistency / Partition: always in-session.
 
 - **State lives on disk** (`execution-handoff.md`, `delivery-units.md`, roadmap, git). Update as each task completes so a host compaction/restart resumes from files.
 - Do not re-read rules, `AGENTS.md`, or full `source/` per batch; read only the task card and cited anchors.
-- **Review independence:** in-session review must be **read-only and diff-grounded** — judge the diff against `AGENTS.md` + rules + cited contracts, not against your own implementation notes. Do not fix inside the review step; apply the `Rejected` map afterward per `review-gate-workflow.md`.
+- **Self-review fallback:** must be **read-only and diff-grounded** — judge the diff against `AGENTS.md` + rules + cited contracts, not against your own implementation notes. Do not fix inside the review step; apply the `Rejected` map afterward per `review-gate-workflow.md`.
 - Engine `C2` / SDD handoff batches = implement only — **no** per-unit / per-batch review. One review at closure (G Phase 4, A standalone step 5, `run-implementation` Step 5). Ad-hoc `/ns-coder` = one review after diff.
 - `ns-execution-gitlab-issue` external Phase 2: single-unit (≤5 files / one-paragraph AC) → follow `ns-coder` in the worktree, skip `ns-autonomous`; multi-unit → `ns-autonomous` Engine (`../../ns-autonomous/references/planning-decision.md`), units executed sequentially in-session.
 
-## Dispatch rules (when the user did ask for a spawn)
+## Dispatch rules (every spawn)
 
 1. Spawn the project agent whose `name` equals the bridge (exact). Presence: `.cursor/agents/{name}.md`, `.claude/agents/{name}.md`, or `manifest.json` `subagents[]` + `.agents/skills/{skill}/` installed.
 2. **Do not** paraphrase skill into a custom persona; **do not** use Task `inherit` / `coder` / `reviewer` / `generalPurpose` / `general-purpose` as stand-in; no Cursor Task personas (`senior-tech-lead-reviewer`, `bugbot`, `security-review`).
 3. Pass task context (paths, `ISSUE_URL`, unit scope, mode) in the dispatch message; bridge boots then skill. Child runs adapter `model` from manifest.
-4. Platform cannot spawn `{name}`: tell the human to invoke `/{name}`; do not spawn inherit-as-bridge.
+4. Platform cannot spawn `{name}`: `reviewer-agent` → self-review fallback; others → tell the human to invoke `/{name}`. Never spawn inherit-as-bridge.
 5. Parallel units: only Gate 4 `parallel` + `A ∥ B` + `max_parallel_units`.
 
 ## Callers
 
-Cite this gate (default in-session):
+Cite this gate:
 
 - `ns-spec-driven` (Tasks / Execute / Quick / Close / partitioned)
 - `../../ns-coder/references/run-implementation.md`

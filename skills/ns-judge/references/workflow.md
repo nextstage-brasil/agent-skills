@@ -17,10 +17,10 @@ Script dir: skill `scripts/` (installed copy under `.agents/skills/ns-judge/scri
 | Script | Command | Exit |
 | ------ | ------- | ---- |
 | AC law | `python3 scripts/prove_ac.py --mode adhoc\|closure\|issue [--repo .] [--version VERSION_SAN] [--requirements PATH] [--ac-file PATH]` | **0** none missing; **2** Rejected (skip residual LLM); **1** skip scripts, continue LLM |
-| Bypasses | `git diff \| python3 scripts/scan_bypasses.py` | **always 0** |
-| Output gate | `python3 scripts/review_gate.py findings.json` | **0** JSON ok; **1** edit JSON, not product Blocked |
+| Bypasses | `python3 scripts/scan_bypasses.py --repo . [--base REF]` — `--base` = target branch when work is committed; includes untracked. Diff on stdin still works | **always 0** |
+| Output gate | `python3 scripts/review_gate.py {findings.json} [--repo .]` | **0** JSON ok; **1** edit JSON, not product Blocked |
 
-Any script **1** (except prove **2**) → skip remaining scripts; residual still runs.
+`prove_ac.py` **1** → skip it; residual + `review_gate.py` still run.
 
 `prove_ac.py` **2**: caller formats fix map, `Delivery Review: Rejected`, **no** judge LLM.
 
@@ -59,6 +59,8 @@ Skip-Python: still emit score 1–10 + `Delivery Review:` line. `Approved` only 
 
 ## findings.json
 
+Path: `$(git rev-parse --git-path ns-judge-findings.json)`. Never in working tree — new untracked file makes code review receipt stale.
+
 ```json
 {
   "score": 10,
@@ -71,11 +73,17 @@ Skip-Python: still emit score 1–10 + `Delivery Review:` line. `Approved` only 
       "evidence": [{ "type": "internal", "ref": "path:line" }]
     }
   ],
+  "checks": [
+    {
+      "claim": "what was verified",
+      "evidence": [{ "type": "internal", "ref": "path:line" }]
+    }
+  ],
   "report": "…\nDelivery Review: Approved"
 }
 ```
 
-P0/P1 **need** `evidence` `type:internal` + `ref` matching `path:line`. `Delivery Review:` last line **must** match `verdict`. `Approved` requires `score == 10` and zero P0. Gate fail → edit JSON, re-run `review_gate.py`.
+P0/P1 **need** `evidence` `type:internal` + `ref` matching `path:line`. `Delivery Review:` last line **must** match `verdict`. `Approved` requires `score == 10`, zero P0, ≥1 `checks` entry: one per AC or per delivered behavior (no AC source). Every `ref` must exist under `--repo`. Gate fail → re-verify claim, edit JSON, re-run `review_gate.py`.
 
 ## Parent sequence
 

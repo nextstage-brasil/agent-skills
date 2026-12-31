@@ -4,7 +4,7 @@ description: (NS) Autonomous execution engine — plans depth, resolves doubts f
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "1.5"
+  version: "1.6"
 depends:
   - ns-harness
   - ns-reviewer
@@ -17,7 +17,7 @@ Harness-aware execution engine: planning depth, doubt resolution, multi-agent di
 
 ## Workflow mode (mandatory)
 
-Fixed workflow — named skill handoffs or harness bridges (`../ns-harness/references/subagent-dispatch.md` spawn gate). Review gate: `../ns-reviewer/references/review-gate-workflow.md`. `ns-reviewer` in-session; then `ns-judge` in-session only if `Code Review: Approved`. No Task persona substitutes. **Every** unit (1 or ≥2) → follow `ns-coder` in A's session (worktree), sequentially — **MUST NOT** spawn `coder-agent` unless the user explicitly asks. C2 / single-unit workers = implement only; **no** per-unit review — parent owns REV at closure.
+Fixed workflow — named skill handoffs or harness bridges (`../ns-harness/references/subagent-dispatch.md` spawn gate). Review gate: `../ns-reviewer/references/review-gate-workflow.md`. `ns-reviewer` (spawn gate); then `ns-judge` in-session only if `Code Review: Approved`. No Task persona substitutes. **Every** unit (1 or ≥2) → follow `ns-coder` in A's session (worktree), sequentially — **MUST NOT** spawn `coder-agent` unless the user explicitly asks. C2 / single-unit workers = implement only; **no** per-unit review — parent owns REV at closure.
 
 ## Isolation invariant (non-negotiable)
 
@@ -64,7 +64,7 @@ Same internals as Engine mode, but this skill owns the whole run:
 2. Infer `change_kind` (fix/feat), allocate `{version_san}`, create `docs/versions/{version_san}/sdd/` when artifacts needed.
 3. **Resolve its own worktree** per `../ns-harness/references/worktree-setup.md` **Step 0**: reuse pre-existing linked worktree when Step 0 allows; else create `.worktrees/{version_san}/` + branch `work/{version_san}` from resolved base branch. Path under **repo root**, never under `.cursor/`. On failure → abort (do not fall back to the main checkout) — see `references/standalone-pipeline.md`.
 4. Planning-depth self-decision, doubt protocol (destructive doubt → chat-only gate, no GitLab actions available), multi-agent dispatch — identical logic to Engine mode.
-5. **Internal review loop** — `../ns-reviewer/references/review-gate-workflow.md` (exhaustive map → one coder → `delta`; **`Approved` = 10** only): `ns-reviewer` in-session, version-closure **code** mode. **Do not** run `ns-judge` until code `Approved`. Then in-session `../ns-judge/SKILL.md` (`closure`). Product files changed after judge Rejected: code review again then judge again.
+5. **Internal review loop** — `../ns-reviewer/references/review-gate-workflow.md` (exhaustive map → one coder → `delta`; **`Approved` = 10** only): `ns-reviewer` (spawn gate), version-closure **code** mode. **Do not** run `ns-judge` until code `Approved`. Then in-session `../ns-judge/SKILL.md` (`closure`). Product files changed after judge Rejected: code review again then judge again.
 6. Report per `review-gate-workflow.md` **Final report** fields plus `{version_san}`, worktree path, commit(s), and follow-ups. No GitLab board, no MR — unless `docs/context/gitlab-sync-config.md` exists and the human explicitly asked for one (out of scope for v1; standalone stays local-only otherwise).
 
 See `references/standalone-pipeline.md` for the full flow.
@@ -89,7 +89,7 @@ See `references/standalone-pipeline.md` for the full flow.
 | ---------------------- | ------------------------------------------------------------ |
 | `ns-execution-gitlab-issue` | GitLab flow owner — calls this skill for Phase 2             |
 | `ns-coder`           | Implement in-session (any number of units) |
-| `ns-reviewer`        | Closure code gate, in-session — not per unit |
+| `ns-reviewer`        | Closure code gate — not per unit |
 | `ns-judge`           | Delivery proof in-session after `Code Review: Approved` |
 | `ns-harness`    | Artifact layout, worktree mechanics, discovery               |
 
@@ -106,7 +106,7 @@ See `references/standalone-pipeline.md` for the full flow.
 
 ## Forbidden
 
-- Review substitutes (`senior-tech-lead-reviewer`, `bugbot`, `security-review`, or any non-`ns-reviewer` code gate) — harness `reviewer-agent` allowed only on explicit user request; see `../ns-reviewer/references/review-gate-workflow.md`
+- Review substitutes (`senior-tech-lead-reviewer`, `bugbot`, `security-review`, or any non-`ns-reviewer` code gate) — see `../ns-reviewer/references/review-gate-workflow.md`
 - `ns-judge` before `Code Review: Approved`
 - Reporting success without both `Approved`, or explicit **blocked** state
 - Skipping re-review after a `Rejected` fix before closure

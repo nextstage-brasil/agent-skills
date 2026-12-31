@@ -133,6 +133,9 @@ jobs:
           python3 skills/ns-judge/scripts/test_prove_ac.py
           python3 skills/ns-judge/scripts/mutate_prove_ac.py
 
+      - name: ns-reviewer script tests
+        run: python3 skills/ns-reviewer/scripts/test_review_receipt.py
+
   qa-homologation-tests:
     # One discover command for CI and maintainers: no hand-kept file list.
     # 3.9 = floor the skill promises; 3.12 = current.

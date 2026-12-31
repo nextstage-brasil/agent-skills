@@ -1,10 +1,10 @@
 ---
 name: ns-reviewer
-description: "(NS) Code quality gate: SOLID, clean code, performance, security, testability. `Approved` only at score 10; score 9 = `Rejected`. Use after code changes, before PRs, at implementation closure, or code/PR/issue review — even without naming this skill. Delivery proof is ns-judge after Code Review: Approved. GitLab `ISSUE_URL`: Issue review mode. Do NOT parse requirements.md. Do NOT write code-review-report.md. Do NOT debug root-cause (ns-investigator)."
+description: "(NS) Code quality gate: SOLID, clean code, performance, security, testability. `Approved` only at score 10; score 9 = `Rejected`. Load BEFORE any code/PR/issue review — user says review, or implementation closes — even without naming this skill; host built-in review never replaces it. Delivery proof is ns-judge after Code Review: Approved. GitLab `ISSUE_URL`: Issue review mode. Do NOT parse requirements.md. Do NOT write code-review-report.md. Do NOT debug root-cause (ns-investigator)."
 license: Apache-2.0
 metadata:
   author: nextstage-brasil
-  version: "2.9"
+  version: "3.0"
 depends:
   - ns-harness
 ---
@@ -15,9 +15,9 @@ Deep constructive review vs project rules. **Code only.** Delivery proof (`requi
 
 ## Caller contract (workflow callers)
 
-Invoker: `ns-coder`, `ns-autonomous`, `ns-execution-gitlab-issue` (in-session by default; harness **`reviewer-agent`** only on explicit user request):
+Invoker: `ns-coder`, `ns-autonomous`, `ns-execution-gitlab-issue`, `run-implementation`. Who runs it (`reviewer-agent` or self-review): `../ns-harness/references/subagent-dispatch.md` **Spawn gate**.
 
-- Caller **must** run this skill — read this `SKILL.md` in-session (`reviewer-agent` only on explicit user request; `../ns-harness/references/subagent-dispatch.md`). No Cursor Task personas (`senior-tech-lead-reviewer`, `bugbot`, `security-review`) or improvised review.
+- Caller **must** run this skill. No host built-in review (command, skill, persona) or improvised review.
 - Gate rules: `references/review-gate-workflow.md`.
 - Every response to workflow caller **must** end exact line: `Code Review: {Approved|Rejected|Blocked}`. Overall score in **Executive Summary**.
 
@@ -27,16 +27,16 @@ See `../ns-harness/references/session-boot.md`. **Complete Session boot (blockin
 
 ## Workflow
 
-1. **Session boot** — Cold start of this skill (or `reviewer-agent` if explicitly requested): Session boot steps 1–6 in `session-boot.md`. Already booted same agent run (1–6 done), files unchanged: no re-read. Still judge diff vs `AGENTS.md` (in context) + project rules.
-2. `git diff` (`git status` if needed).
-3. Focus modified files + surrounding context.
+1. **Session boot** — Cold start of this skill (session or `reviewer-agent`): Session boot steps 1–6 in `session-boot.md`. Already booted same agent run (1–6 done), files unchanged: no re-read. Still judge diff vs `AGENTS.md` (in context) + project rules.
+2. Touched files: `python3 scripts/review_receipt.py files [--repo PATH] [--base REF]` — tracked changes **and untracked**. `--base` = target branch when work is committed. No `python3`: `git status --short` + `git diff --name-only`.
+3. Open **every** touched file: diff hunks + surrounding context. Untracked file has no hunk — read whole file. Fill its **Evidence table** row while file is open, not at the end.
 4. Start immediately — no permission ask.
 
 ### Ad-hoc diff mode (from `ns-coder`)
 
 Invoker passes working-tree diff only (no `ISSUE_URL`, no version-closure path):
 
-1. Review `git diff` on working tree.
+1. Review working tree: `git diff` + untracked files.
 2. Apply **Score gate** + severity below.
 3. Last line to parent: `Code Review: {Approved|Rejected|Blocked}`
 
@@ -46,14 +46,14 @@ Invoker passes working-tree diff only (no `ISSUE_URL`, no version-closure path):
 2. **Do not** parse `requirements.md`. **Do not** walk `spec-coverage.md` / `ui-contract.md` / visual checklist — parent runs `ns-judge` after `Approved` (`../ns-judge/SKILL.md`).
 3. **Do not** write `code-review-report.md` (or any persistent review report).
 4. `Rejected` / `Blocked`: emit fix map per **Fix map rounds** (`references/review-fix-map.template.md`). No human prose, no positive findings, no history.
-5. `Approved`: Executive Summary + score + verdict line only (no fix map). Parent may then invoke `ns-judge`.
+5. `Approved`: output per **Required output format** (no fix map). Parent may then invoke `ns-judge`.
 
 ### Issue review mode
 
 Invoker passes `ISSUE_URL` (or `project_id` + `issue_iid`):
 
 1. Delegate issue context to `ns-execution-gitlab-issue` context flow or `gitlab-issue-context-agent` — no `read_issue` if synthesis block provided.
-2. Diff `origin/<target>...origin/<source>` from synthesis — never wrong branch.
+2. Diff `origin/<target>...origin/<source>` from synthesis — never wrong branch. Receipt: `--repo` = checkout of source branch, `--base origin/<target>`.
 3. **Code only.** Do not run Requirement proof / AC token scan — `ns-judge` **issue** mode after `Approved` (`--ac-file`). Producer-only unused **export** still uses orphan-export cap below.
 4. **Verdict (exactly one):** `Approved` | `Rejected` | `Blocked` — **Score gate** below.
 5. Post internal GitLab comment via `mcp-gitlab-usage` — first line: `Code Review | YYYY-MM-DD HH:MM (UTC) | Verdict: {Approved|Rejected|Blocked}`
@@ -66,9 +66,9 @@ Invoker `ns-qa-homologation` Q8 passes generated E2E specs + lint JSON (no `ISSU
 
 ### Fix map rounds
 
-**Round 1 (exhaustive):** before write map, walk **every** touched file vs **Score caps** table. Emit **every** Critical **and** every Warning that would still cap score after other rows fixed — duplicate members already in a touched file each get a row (same smell class, multiple symbols). Template: `references/review-fix-map.template.md`. Omit P2 that does not block gate.
+**Round 1 (exhaustive):** before write map, walk **every** touched file vs **Score caps** table (one Evidence row each). Emit **every** Critical **and** every Warning that would still cap score after other rows fixed — duplicate members already in a touched file each get a row (same smell class, multiple symbols). Template: `references/review-fix-map.template.md`. Omit P2 that does not block gate.
 
-**Round 2+ (delta):** only when parent prompt says `delta` **and** names prior map IDs. Check those rows + hunks fixer changed. New Warning outside that set = round-1 miss — **do not** emit, **do not** reject for it. New Critical **inside** those hunks = only new row allowed. Else residual open IDs only.
+**Round 2+ (delta):** only when parent prompt says `delta` **and** names prior map IDs. Check those rows + hunks fixer changed. New Warning outside that set = round-1 miss — **do not** emit, **do not** reject for it. New Critical **inside** those hunks = only new row allowed. Else residual open IDs only. Evidence table: rows of files unchanged since prior round carry over; re-check rows of files fixer touched.
 
 ## Score gate (all modes)
 
@@ -113,6 +113,7 @@ Internal/private/nested helpers **do not** count. **Do not** cap on function cou
 ### Anti-inflation
 
 - **Forbidden:** “minimal diff / tests pass / AC ok ⇒ 10”
+- **Forbidden:** "tests pass" as evidence; row for file not opened this run
 - **Required** in Executive Summary: one sentence justifying score vs rubric (e.g. “cap 7 — apiKey outside preset”)
 
 ### Smell severity (SSoT / DRY / weak OCP / orphan public)
@@ -177,6 +178,38 @@ Before proposing change to session gate, middleware, or role check:
 - Diff introducing actor/gate spec never named in rules: **Warning**.
 - Gate/auth fix-map must cite **project-rule clause**.
 
+## Evidence table (every verdict)
+
+`Approved` with no findings looks same as skipped review. Table = visible difference.
+
+```
+| File | Checked against | Evidence | Result |
+| ---- | --------------- | -------- | ------ |
+| `src/a.ts` | reuse scan, DRY, validation | src/a.ts:42; src/shared/b.ts:10 | ok |
+```
+
+- One row per touched file: code, tests, docs, config, untracked.
+- **Checked against:** rubric rows / project rules applied to that file.
+- **Evidence:** `path:line` backing the claim, `;`-separated, ≥1 in the file itself. Deleted file: `deleted — {why safe}`. Binary/empty file: `n/a — {reason}`.
+- **Result:** `ok` or fix-map IDs.
+
+**Receipt (`Approved` only):** pipe table to script (path relative to this skill's dir; run from project root), copy printed line into reply. Several repos: one receipt per repo.
+
+```bash
+python3 scripts/review_receipt.py write [--repo PATH] [--base REF] <<'TABLE'
+{evidence table}
+TABLE
+```
+
+- Exit 1 = row missing or evidence false. Go back to that file, review it, fix row. Never invent line to pass.
+- Receipt binds verdict to file contents. Product file changed after = stale, review again. `docs/` changes after verdict do not count.
+- No `python3`: write `Review receipt: unavailable (no python3)`.
+- Published comment (GitLab): receipt ID only, no machine path.
+
+Missing table, or `Approved` without receipt line = **review not done**; caller must not accept.
+
+**Could not run a mandatory step:** never `Approved`. Emit `Blocked` + `Skipped: {step} ({reason})`.
+
 ## Required output format
 
 ### Approved
@@ -187,7 +220,7 @@ Before proposing change to session gate, middleware, or role check:
 - One sentence justifying score vs score-cap rubric
 - Two-line overall assessment
 
-Then: `Code Review: Approved`
+Then: Evidence table, `Review receipt:` line, last line `Code Review: Approved`
 
 ### Rejected / Blocked
 
@@ -197,17 +230,19 @@ Then: `Code Review: Approved`
 - One sentence justifying score
 - Two-line overall assessment
 
+### Evidence table
+
 ### Fix map (agent)
 
 Follow **Fix map rounds** + `references/review-fix-map.template.md` — actionable correction rows only.
-Omit positive findings, suggestions-only noise, history, long prose.
+Omit positive findings, suggestions-only noise, history, long prose (Evidence table = only place for `ok`).
 
 Then: `Code Review: Rejected` or `Code Review: Blocked`
 
 ## Constraints
 
-- **Read-only.** No edit/create/delete product files — including `code-review-report.md`
-- **Not substitutable.** Workflow callers must invoke this skill by name; platform review subagents not equivalent unless human explicitly requests them this run
+- **Read-only.** No edit/create/delete product files — including `code-review-report.md`. Receipt lands in git dir, not in tree
+- **Not substitutable.** Workflow callers must invoke this skill by name; host review commands, skills, subagents not equivalent unless human explicitly requests them this run
 - Direct, constructive; no personal criticism
 - No rewrite unrelated code
 - Findings from actual diff + rules read
@@ -219,6 +254,7 @@ Then: `Code Review: Rejected` or `Code Review: Blocked`
 | File | When |
 | ---- | ---- |
 | `references/review-fix-map.template.md` | Rejected/Blocked response body |
+| `scripts/review_receipt.py` | List touched files; write receipt; Claude Code `Stop` hook |
 | `references/e2e-spec-review.md` | E2E spec mode (Q8 generated specs) |
 | `../ns-harness/references/artifact-layout.md` | Artifact paths |
 | `mcp-gitlab-usage` | Posting internal review comments |

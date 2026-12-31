@@ -37,7 +37,7 @@ Invoke via Skills menu / slash **or** harness project subagents below. Skills = 
 
 When `.nextstage-harness/manifest.json` has `subagents`, include this table (name / skill / cursor model). Omit section if none.
 
-Invoke via Cursor/Claude project agents — **exact** `name` from this table. Orchestrators **MUST** spawn that agent file so YAML `model:` applies (`ns-harness` → `subagent-dispatch.md`). **FORBIDDEN:** child Task `inherit` / `coder` / `reviewer` / `generalPurpose` / `general-purpose` as stand-in (parent model leaks). Inline mapped skill while bridge present = forbidden.
+Invoke via Cursor/Claude project agents — **exact** `name` from this table, per the spawn gate in `ns-harness` → `subagent-dispatch.md`: everything runs in the current session, except the closure review; other bridges only on user request. **FORBIDDEN:** child Task `inherit` / `coder` / `reviewer` / `generalPurpose` / `general-purpose` as stand-in (parent model leaks).
 
 | Agent | Skill | Model (cursor) |
 | ----- | ----- | -------------- |
@@ -50,7 +50,7 @@ Priority scan **1 → 5**; first match wins. When `ns-qa-homologation` installed
 | Priority | Signal | Skill |
 | -------- | ------ | ----- |
 | 0 | *(only when `ns-qa-homologation` installed)* Explicit homologation keyword ("homologate" / "homologar" / "acceptance QA" / `/ns-qa-homologation`) + issue URL or IID — not a bare `ISSUE_URL` | `ns-qa-homologation` |
-| 1 | GitLab `ISSUE_URL` or "implement this issue" | `ns-execution-gitlab-issue` |
+| 1 | GitLab `ISSUE_URL`, issue reference (`#123`), or "implement this issue" | `ns-execution-gitlab-issue` |
 | 2 | Feature / version / SDD / multi-day scope | `ns-spec-driven` |
 | 3 | Autonomous local plan, no issue | `ns-autonomous` |
 | 4a | Product bug report — screen story; then `G` (URL) or `C`, unless diagnose-only | `ns-bug-report-diagnosis` |
@@ -58,6 +58,16 @@ Priority scan **1 → 5**; first match wins. When `ns-qa-homologation` installed
 | 5 | Default — quick fix, small ad-hoc diff | `ns-coder` |
 
 {qa_note — only when `ns-qa-homologation` installed, one line: keyword-only start; dev delivery never starts it; in-session; `qa-agent` only by name; `qa-agent` reply ending `PAUSED: <reason> <path>` = human pause → show `<path>` verbatim, re-invoke with human's literal reply; never answer/approve for human}
+
+## Review gate
+
+Applies to every code, PR, or issue review: asked by the human, or required to close an implementation.
+
+- Load the `ns-reviewer` `SKILL.md` before reviewing. No findings, score, or `Code Review:` line without it in context.
+- Host built-in review commands, skills, and personas do not replace it, unless the human names one for this run.
+- Closure review runs in `reviewer-agent`. This is a standing user request to spawn it: do not ask again. Cannot spawn: review in-session and report `Review mode: self-review ({reason})`.
+- `Code Review: Approved` needs the evidence table and the `Review receipt:` line. Step not executed: say so; no `Approved`.
+- Two harness instructions conflict: stop and report both. Never pick one silently.
 
 ## Workflows
 
@@ -79,7 +89,7 @@ Priority scan **1 → 5**; first match wins. When `ns-qa-homologation` installed
 - Do not invent folders, skills, or agent personas not listed here (harness `*-agent` bridges in Project subagents are allowed).
 - Do not skip `architecture-rules.md` before implementation.
 - Do not commit, push, or mutate GitLab state unless the active skill explicitly allows it for this run.
-- GitLab `ISSUE_URL` → `ns-execution-gitlab-issue` — never ad-hoc coder on the main checkout. Exception (only when `ns-qa-homologation` installed): homologation keyword + issue URL → `ns-qa-homologation`.
+- GitLab `ISSUE_URL` or issue reference to implement → `ns-execution-gitlab-issue` — never ad-hoc coder on the main checkout. Exception (only when `ns-qa-homologation` installed): homologation keyword + issue URL → `ns-qa-homologation`.
 - Do not fabricate `{version_san}` or `docs/versions/` unless the active skill's workflow requires it.
 
 ## Engineering guardrails

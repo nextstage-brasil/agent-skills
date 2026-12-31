@@ -13,13 +13,13 @@ node packages/harness/scripts/generate-coder-skill-routing-doc.mjs
 | Role | Skill | Notes |
 | ---- | ----- | ----- |
 | Front door | Host + descriptions + this file | Fixed priority — not dedicated skill |
-| Central execution | `ns-coder` / `C2` in-session (spawn only on explicit user request) | G, A, S converge — `subagent-dispatch.md` |
+| Central execution | `ns-coder` / `C2` in-session | G, A, S converge — `subagent-dispatch.md` |
 | GitLab lifecycle | `ns-execution-gitlab-issue` | External Phase 2 single-unit → `ns-coder` in-session; multi-unit → `A`; SDD unit → `run-implementation.md` |
 | Multi-unit engine | `ns-autonomous` | Standalone or Engine under G when multi-unit |
-| Spec / version planning | `ns-spec-driven` | Tasks, implementation and review all in-session; host manages context |
+| Spec / version planning | `ns-spec-driven` | Tasks + implementation in-session; review per `subagent-dispatch.md` |
 | Product report | `ns-bug-report-diagnosis` | Screen story; chat only; no patch **here**; then `G` (URL) or `C` unless diagnose-only |
 | Root-cause | `ns-investigator` | Stack/CI/log; diagnosis + Suggested Code; implement = separate user step |
-| Review gate | `ns-reviewer` in-session | Code path — `../../ns-reviewer/references/review-gate-workflow.md` |
+| Review gate | `ns-reviewer` (spawn gate: `subagent-dispatch.md`) | Code path — `../../ns-reviewer/references/review-gate-workflow.md` |
 | Acceptance QA | `ns-qa-homologation` | Keyword only; in-session; never auto-started by dev |
 | Delivery gate | `ns-judge` in-session after `Code Review: Approved` | Same parent; no `judge-agent` v1 — `../../ns-judge/SKILL.md` |
 
@@ -36,7 +36,7 @@ Row **0**: explicit keyword only, never URL-driven. Keyword + URL/IID ≠ bare `
 | Priority | Signal | Entry skill | Trigger phrases |
 | -------- | ------ | ----------- | ----------------- |
 | 0 | Explicit homologation keyword ("homologate" / "homologar" / "acceptance QA" / `/ns-qa-homologation`) + issue URL or IID | `ns-qa-homologation` | `../../ns-qa-homologation/references/entry-triggers.md` |
-| 1 | External GitLab `ISSUE_URL` or explicit "implement this issue" | `ns-execution-gitlab-issue` | `../../ns-execution-gitlab-issue/references/entry-triggers.md` |
+| 1 | External GitLab `ISSUE_URL`, issue reference (`#123`) with execution intent, or explicit "implement this issue" | `ns-execution-gitlab-issue` | `../../ns-execution-gitlab-issue/references/entry-triggers.md` |
 | 1b | *(not entry scan)* SDD `unit` + `issue_iid` from `delivery-units.md` | `ns-execution-gitlab-issue` SDD unit mode | Dispatched by `ns-spec-driven` / `run-implementation.md` — **not** external URL |
 | 2 | Feature / version / SDD / multi-day scope | `ns-spec-driven` | `../../ns-spec-driven/references/entry-triggers.md` |
 | 3 | "Run autonomously" with local plan, no issue | `ns-autonomous` | `../../ns-autonomous/references/entry-triggers.md` |
@@ -84,13 +84,13 @@ Detail in each `SKILL.md` routing section.
 
 | From | Condition | To |
 | ---- | --------- | -- |
-| `C` | `ISSUE_URL` detected | `G` |
+| `C` | `ISSUE_URL` or issue reference (`#123`) to implement | `G` |
 | `C` | too large / multi-day SDD | `S` |
 | `C` | product report, no implement, **no** `diagnosis_complete` | `BRD` |
 | `C` | `diagnosis_complete: true` (BRD payload) | Implement — **do not** return to `BRD` |
 | `G` | BRD handoff with URL + `diagnosis_complete` | Execution — **do not** return to 4a |
 | `C` | obscure bug (stack/CI) | `I` |
-| `C` | ad-hoc diff | `REV` then `JUDGE` if `Code Review: Approved` (`ns-reviewer` in-session; parent reads `ns-judge`) |
+| `C` | ad-hoc diff | `REV` then `JUDGE` if `Code Review: Approved` (parent reads `ns-judge`) |
 | `G` | Phase 2 external, single unit | `ns-coder` in-session in worktree (**skip** `A`) |
 | `G` | Phase 2 external, multi-unit | `A` (engine mode) |
 | `G` | Phase 2 SDD unit | `run-implementation.md` (unit tasks; **not** `A`) |
@@ -143,7 +143,7 @@ flowchart TD
   R -->|"4b stack / CI"| I[ns-investigator]
   R -->|"5 default"| C[ns-coder]
 
-  C -->|ISSUE_URL detected| G
+  C -->|ISSUE_URL or issue ref| G
   C -->|too large / multi-day| S
   C -->|product report| BRD
   C -->|obscure bug| I

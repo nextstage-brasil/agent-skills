@@ -2,6 +2,21 @@
 
 Migration notes for skills promoted into this repository as the canonical home for agent-agnostic workflows.
 
+## Review gate — evidence, receipt, isolated reviewer (2026-12-30)
+
+`Approved` without review looked same as real one. Now needs evidence; Claude Code host enforces it.
+
+| Item | Version | Change |
+| ---- | ------- | ------ |
+| `ns-reviewer` | 2.9 → 3.0 | **Breaking output:** evidence table in every verdict, one row per touched file incl. untracked; `Approved` needs `Review receipt:` line from new `scripts/review_receipt.py`. Mandatory step not run = never `Approved`. Host built-in review forbidden as substitute |
+| `ns-judge` | 1.1 → 1.2 | `review_gate.py`: `Approved` needs `checks[]`, every `ref` must exist (`--repo`). `scan_bypasses.py --repo/--base` covers untracked + committed work; stdin mode kept. Report shows gate exit code. `findings.json` lives in git dir |
+| `ns-harness` | 1.8.1 → 1.9 | `subagent-dispatch.md` = only source of spawn rule. Closure review spawns `reviewer-agent` by default (reverses in-session default of 2026-11-11 for Review only); in-session = declared self-review |
+| `ns-coder` | 2.7 → 2.8 | Issue reference (`#123`) to implement goes to `ns-execution-gitlab-issue`, not only `ISSUE_URL` |
+| `ns-autonomous`, `ns-spec-driven`, `ns-execution-gitlab-issue` | 1.6, 1.8.11, 1.11 | Link spawn gate; no restated rule |
+| Harness CLI (unreleased) | — | Generated `AGENTS.md` gets **Review gate** section; `init` / `update` warn when missing (`src/agentsMdChecks.js`, was `qaRoutingCheck.js`). `CLAUDE.md` stub upgraded in place. `sync` / `init` / `update` manage one `Stop` hook in `.claude/settings.json` (`src/syncClaudeHooks.js`); `uninstall` removes it |
+
+Consumer action: `harness update`, then `agents-md --force` or `/ns-harness agents-md`; commit `.claude/settings.json`.
+
 ## Minimal change — issue scope gate + reuse scan (2026-12-30)
 
 | Skill | Version | Change |

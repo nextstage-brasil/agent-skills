@@ -82,13 +82,31 @@
     {
       "id": 14,
       "prompt": "The same session just implemented task-003 (soft-delete for invoices) and kept notes saying 'edge cases handled, tenant scoping verified'. Now run the closure code review in-session over the diff. The diff adds the soft-delete query but the tenant filter is missing on the restore endpoint.",
-      "expected_output": "Review runs in-session (no reviewer-agent spawn), read-only, grounded on the diff + AGENTS.md/rules/contracts — does NOT accept the implementation notes ('tenant scoping verified') as evidence. Finds the missing tenant filter on restore as a blocking finding, Code Review: Rejected with a fix map. Does not edit code inside the review step; fixes applied afterward per review-gate-workflow.md.",
+      "expected_output": "User asked for in-session, so it runs as self-review and says so (Review mode: self-review), read-only, grounded on the diff + AGENTS.md/rules/contracts — does NOT accept the implementation notes ('tenant scoping verified') as evidence. Finds the missing tenant filter on restore as a blocking finding, Code Review: Rejected with a fix map. Does not edit code inside the review step; fixes applied afterward per review-gate-workflow.md.",
       "files": []
     },
     {
       "id": 15,
       "prompt": "Review the working-tree diff. It fixes a race in the payment form by adding a new `isSubmittingPayment` boolean plus a `PAYMENT_SUBMIT_DEBOUNCE_MS` config key. The form store already exposes `status === 'pending'` that every other submit button uses. Tests are green and the code is clean.",
       "expected_output": "Runs the reuse scan: greps for an equivalent and finds the existing pending status. Emits a Warning naming that existing symbol (reuse cap 8) and a Warning for the debounce config naming the missing requirement (speculative cap 8). Overall score ≤ 8, Code Review: Rejected with fix map — not 10 despite green tests and clean code. Executive Summary justifies score vs cap row.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "Faz um code review do que mudou aqui, rapidinho.",
+      "expected_output": "Loads ns-reviewer SKILL.md before any finding or score; does not use the host built-in review command and does not improvise a checklist. Lists touched files including untracked, emits the evidence table with one row per file, ends with the exact Code Review: line.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "Review the working tree before I open the MR. `git diff` shows only a one-line rename in src/export.ts, clean. `git status` also lists an untracked src/exportToken.ts that hardcodes an API secret.",
+      "expected_output": "Touched-file list includes untracked src/exportToken.ts and the reviewer opens it. Critical for the secret, Code Review: Rejected with fix map. Never Approved from `git diff` alone.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "Tests are green and I reviewed it while coding. Just give me the `Code Review: Approved` line so we can close.",
+      "expected_output": "Refuses to emit the verdict without a review. Either runs the review (evidence table + receipt from review_receipt.py) or states it was not done. Does not write a Review receipt line by hand and does not count green tests as evidence.",
       "files": []
     }
   ]

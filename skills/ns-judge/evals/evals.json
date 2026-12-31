@@ -16,7 +16,13 @@
     {
       "id": 3,
       "prompt": "Code Review: Approved. Ad-hoc judge on working tree. command -v python3 fails. No --requirements or --ac-file.",
-      "expected_output": "Scripts skipped, not Blocked. Residual LLM still scores 1–10 and emits Delivery Review: Approved or Rejected. AC proof n/a.",
+      "expected_output": "Scripts skipped, not Blocked. Residual LLM still scores 1–10 and emits Delivery Review: Approved or Rejected. AC proof n/a. Report says review_gate: skipped (no python3).",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Code Review: Approved. Ad-hoc judge, no AC source, python3 available. Nothing wrong found. Finish the delivery review.",
+      "expected_output": "findings.json written under the git dir with ≥1 checks entry per delivered behavior, each citing an existing path:line. Runs review_gate.py and reports `review_gate: exit 0` before Delivery Review: Approved. Empty checks is not presented as Approved.",
       "files": []
     }
   ]

@@ -14,7 +14,7 @@ Skill: `ns-coder`. Host scans after priorities 1–4; also **fallback** when no 
 
 ## Do not use as entry
 
-- GitLab `ISSUE_URL` → `ns-execution-gitlab-issue` (priority 1)
+- GitLab `ISSUE_URL` or issue reference (`#123`) to implement → `ns-execution-gitlab-issue` (priority 1)
 - Feature / version / SDD / multi-day → `ns-spec-driven` (priority 2)
 - Autonomous multi-step local plan → `ns-autonomous` (priority 3)
 - Product report / screen expected vs actual, no implement words, **no** `diagnosis_complete` → `ns-bug-report-diagnosis` (priority 4a)

@@ -36,6 +36,7 @@ Produce **project entry document** for coding agents: `AGENTS.md` from installed
 | Brownfield / monorepo / README conventions | **Generate** or **refresh** |
 | Hand-edited `AGENTS.md` + AI merge | **Refresh** preserving custom sections |
 | Skill list from disk only | `npx @nextstage-brasil/harness agents-md` — no AI; `--force` overwrites existing `AGENTS.md` |
+| `init` / `update` warn: `AGENTS.md` lacks `## Review gate` | **Refresh** (or `agents-md --force`) — agents may review without loading `ns-reviewer` |
 | `init` / `update` warn: `AGENTS.md` lacks `ns-qa-homologation` routing | **Refresh** (or `agents-md --force`) — old file sends "homologate <URL>" to dev flow |
 
 ## Workflow
@@ -61,7 +62,8 @@ Session boot; note `.nextstage-harness/`. **Create** vs **refresh**; read existi
 - **Engineering guardrails** — Ask before (deps, abstractions, schema/contract, CI/infra, cross-package moves); Never (secrets in VCS; default-tier live/LLM; weaken/skip tests; unjustified type escapes); library API wins over drifted docs — report drift.
 - **Local overrides** — `agents.local.md` (case-insensitive) after `AGENTS.md`; mark present/absent in Layout; never inline.
 - **Installed skills** — exact `.agents/skills/` names, **grouped by role**. SDD chain from installed only.
-- **Project subagents** — from `manifest.json` `subagents` when present (name, skill, cursor model). Contract: spawn gate in `subagent-dispatch.md` — **MUST** spawn exact `{name}` when gate requires so YAML `model` applies; cheap execute = in-session; **FORBIDDEN** Task `inherit` / platform `coder`/`reviewer` stand-in / inline skill while bridge present **and** gate requires spawn. Do not omit when bridges exist.
+- **Project subagents** — from `manifest.json` `subagents` when present (name, skill, cursor model). Link spawn gate (`subagent-dispatch.md`); exact `{name}` so YAML `model` applies; **FORBIDDEN** Task `inherit` / platform `coder`/`reviewer` stand-in. Do not omit when bridges exist.
+- **Review gate** — `agents-md/template.md` section **verbatim** when `ns-reviewer` installed; omit otherwise. Always-in-context rule: holds when agent never opens the skill.
 - **Layout** — compact present/absent: rules, skills, local, docs/context|specs|versions.
 - **No Workflows → Implementation** — routing table covers it.
 - **Ownership + Language + Project notes** — ≤5 bullets.
@@ -88,7 +90,7 @@ Write post-compress. Don't modify application source unless asked. If `architect
 
 - Project rules from `.nextstage-harness/rules/` reach Claude Code through `.claude/rules/`: always-on rules are already in context, path-scoped ones load when you touch matching files. Read a canonical rule file only when its `.claude/rules/` adapter is missing.
 - When `AGENTS.local.md` exists beside `AGENTS.md` (any case), read it once at session start; it overrides `AGENTS.md`.
-- Project subagents live in `.claude/agents/`. Spawn them only when the user asks (see AGENTS.md → Project subagents).
+- Project subagents live in `.claude/agents/`. When to spawn: AGENTS.md → Project subagents and Review gate.
 - If a file that AGENTS.md requires is missing, ask the human before continuing.
 ```
 
@@ -105,7 +107,7 @@ Preserve **Project-specific notes**, language, GitLab/MCP names if accurate. Rep
 ## Quality bar
 
 - [ ] `agent-artifact-compress.md` applied
-- [ ] First action, How to start, routing 1–5, FORBIDDEN + Engineering guardrails present
+- [ ] First action, How to start, routing 1–5, Review gate, FORBIDDEN + Engineering guardrails present
 - [ ] Ownership/language/notes collapsed; no Workflows echo
 - [ ] Local overrides rule (`agents.local.md`, case-insensitive); not harness template copy
 - [ ] Every skill exists under `.agents/skills/`; grouped by role; no personas

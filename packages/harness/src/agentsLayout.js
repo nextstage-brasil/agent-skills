@@ -33,7 +33,7 @@ export const CLAUDE_MD_CONTENT = `\
 
 - Project rules from \`.nextstage-harness/rules/\` reach Claude Code through \`.claude/rules/\`: always-on rules are already in context, path-scoped ones load when you touch matching files. Read a canonical rule file only when its \`.claude/rules/\` adapter is missing.
 - When \`AGENTS.local.md\` exists beside \`AGENTS.md\` (any case), read it once at session start; it overrides \`AGENTS.md\`.
-- Project subagents live in \`.claude/agents/\`. Spawn them only when the user asks (see AGENTS.md → Project subagents).
+- Project subagents live in \`.claude/agents/\`. When to spawn: AGENTS.md → Project subagents and Review gate.
 - If a file that AGENTS.md requires is missing, ask the human before continuing.
 `;
 
@@ -58,6 +58,18 @@ Then skills / subagents / task as AGENTS.md says.
 ## Subagents
 
 \`@.claude/agents\` — use them; model optional per agent.
+`,
+  `\
+# Claude Code entry
+
+@AGENTS.md
+
+\`AGENTS.md\` (imported above) is the project contract — follow its First action, routing, and hard stops.
+
+- Project rules from \`.nextstage-harness/rules/\` reach Claude Code through \`.claude/rules/\`: always-on rules are already in context, path-scoped ones load when you touch matching files. Read a canonical rule file only when its \`.claude/rules/\` adapter is missing.
+- When \`AGENTS.local.md\` exists beside \`AGENTS.md\` (any case), read it once at session start; it overrides \`AGENTS.md\`.
+- Project subagents live in \`.claude/agents/\`. Spawn them only when the user asks (see AGENTS.md → Project subagents).
+- If a file that AGENTS.md requires is missing, ask the human before continuing.
 `,
 ];
 

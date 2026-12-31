@@ -61,7 +61,7 @@ Map natural-language triggers to **phase** and **reference** (under `references/
 
 | Trigger phrases | Worker | Order |
 | --------------- | ------ | ----- |
-| "review", "close version", post-implementation | `ns-reviewer` in-session then `ns-judge` after `Code Review: Approved` | First |
+| "review", "close version", post-implementation | `ns-reviewer` then `ns-judge` after `Code Review: Approved` | First |
 | "update living spec", "consolidate" | `ns-living-spec` | After `Approved` |
 
 ## Quick (Small)

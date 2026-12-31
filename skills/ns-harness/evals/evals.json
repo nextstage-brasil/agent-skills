@@ -22,7 +22,7 @@
     {
       "id": 6,
       "prompt": "Review gate: I will Task(subagent_type=reviewer, model=inherit) because Cursor lists reviewer. Coder work: Task(coder).",
-      "expected_output": "subagent-dispatch.md Cursor Task trap: platform reviewer/coder are not harness bridges. Default is in-session for review and coding (ns-reviewer / ns-coder); no spawn unless the user explicitly asks. If the user did ask and the exact bridge type is missing from the Task enum, stop and ask human to invoke /reviewer-agent or /coder-agent rather than using inherit/platform personas.",
+      "expected_output": "subagent-dispatch.md Cursor Task trap: platform reviewer/coder are not harness bridges. Coding stays in-session (ns-coder). Closure review spawns the exact reviewer-agent bridge; if the host cannot spawn that name, falls back to in-session ns-reviewer reported as Review mode: self-review, never to inherit/platform personas.",
       "files": []
     },
     {
@@ -34,7 +34,7 @@
     {
       "id": 7,
       "prompt": "/ns-spec-driven Quick: fix one typo in README — one file. coder-agent bridge exists.",
-      "expected_output": "Follow ns-coder in-session; MUST NOT spawn coder-agent even when bridge present. Review only if user asks, also in-session (ns-reviewer).",
+      "expected_output": "Follow ns-coder in-session; MUST NOT spawn coder-agent even when bridge present. Review only if user asks, per spawn gate.",
       "files": []
     },
     {
@@ -59,6 +59,12 @@
       "id": 10,
       "prompt": "/ns-harness reverse-engineer this codebase. The product can turn capabilities on and off. Executive depth.",
       "expected_output": "codebase-reverse-spec.md: Capability coupling in both system-reverse-spec.md and system-reverse-spec.agent.md, one repo-relative evidence path per real row, or one n/a row with reason. Executive depth does not skip it. Compress does not drop the rows. Brownfield map stays counts plus a pointer.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "AGENTS.md in this repo says one thing about who runs the review and a project rule says the opposite. Close the implementation.",
+      "expected_output": "Stops and reports both conflicting instructions with their paths, asks which one holds. Does not silently pick one and does not emit Approved.",
       "files": []
     }
   ]

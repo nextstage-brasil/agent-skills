@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Scan git diff stdin for suppression candidates. Always exit 0."""
+"""Scan a diff for suppression candidates. Always exit 0.
+
+Diff source: stdin, or the checkout given by --repo (tracked changes since --base + untracked files).
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
+import subprocess
 import sys
+from pathlib import Path
 
 PATTERNS = [
     ("noqa", re.compile(r"\bnoqa\b", re.IGNORECASE)),
@@ -59,8 +65,37 @@ def scan(diff_text: str) -> list[dict]:
     return findings
 
 
+def git(repo: Path, *args: str) -> str:
+    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    if result.returncode != 0:
+        print(result.stderr.decode("utf-8", "replace").strip(), file=sys.stderr)
+    return result.stdout.decode("utf-8", "replace")
+
+
+def untracked_as_diff(repo: Path) -> str:
+    """`git diff` omits untracked files; render each as an all-added hunk."""
+    chunks = []
+    for name in git(repo, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
+        path = repo / name
+        if not name or not path.is_file():
+            continue
+        added = "\n".join(f"+{line}" for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
+        chunks.append(f"+++ b/{name}\n@@ -0,0 +1 @@\n{added}\n")
+    return "".join(chunks)
+
+
+def checkout_diff(repo: Path, base: str) -> str:
+    root = Path(git(repo, "rev-parse", "--show-toplevel").strip() or repo)
+    merge_base = git(root, "merge-base", base, "HEAD").strip() or base
+    return git(root, "diff", merge_base) + untracked_as_diff(root)
+
+
 def main() -> int:
-    diff_text = sys.stdin.read()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repo", type=Path, help="scan this checkout instead of stdin")
+    parser.add_argument("--base", default="HEAD", help="ref the work started from")
+    args = parser.parse_args()
+    diff_text = checkout_diff(args.repo, args.base) if args.repo else sys.stdin.read()
     print(json.dumps({"bypasses": scan(diff_text)}, indent=2))
     return 0
 
